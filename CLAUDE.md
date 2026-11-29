@@ -33,7 +33,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **eponym** | Etymology dictionary (store Wordroot) · 6794988021 |
 | **coda** | Quote guessing game (store Quotestreak) · 6804394619 |
 | **bugle** | RSS reader, store name "Bugle News" · 6787759999 |
-| **plaintxt** | Plain text editor, iOS + macOS + CLI |
+| **plain** | Plain text editor, iOS + macOS + CLI (store Plaintxt) |
 | **blackcomb** | WebKit browser (bundle `lucarne`) · 6809355192 |
 | **airwell** | Guided breathing, folder `breathe` · 6810806058 |
 | **scrounger** | Craigslist browser · 6809031662 |
