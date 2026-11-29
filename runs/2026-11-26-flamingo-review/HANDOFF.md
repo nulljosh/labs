@@ -14,4 +14,6 @@ Not done
 
 Fixed at 02:05: tabs work when pressed through accessibility (AXPress on the button whose description is Map/Story/Settings). Window sits at (448,71), 1024x800. A third take was recording to /private/tmp/cyl-flam/rec/review.mov via drive4.sh when the session hit 98%: check its frames, then upload (e.g. a gh release asset on nulljosh/flamingo), fill answer 1, and send. Answer 1 should say truthfully that it was recorded on an Apple silicon Mac running the iPhone app, not on an iPhone.
 
+Take 3 result: map, six regions, Search, and the Vice Beach place card all recorded well. It then sat on the place card for the rest of the take: Escape did not close it, and the Story and Settings presses never landed. Close the card with its X button first, then press the tabs.
+
 Scripts: /private/tmp/cyl-flam/drive4.sh (tmp, may be gone after a reboot).
