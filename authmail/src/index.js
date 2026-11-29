@@ -3,7 +3,7 @@
 // ponytail: theme is a static map keyed on the redirect URL. Add a row per app, nothing else.
 
 const THEMES = {
-  tonchi:    { name: "Tonchi",          accent: "#5B9BD5", match: ["tonchi", "lexly", "lingo"] },
+  patois:    { name: "Patois",          accent: "#5B9BD5", match: ["patois", "tonchi", "lexly", "lingo"] },
   intake:    { name: "Intake",          accent: "#5B9BD5", match: ["intake", "healstack", "dose"] },
   themis:    { name: "Themis",          accent: "#2B3550", match: ["themis", "atticus", "litigate", "docket"], icon: "https://themis.jaybulb.com/apple-touch-icon.png", paper: "white" },
   homeward:  { name: "Homeward",        accent: "#FF851B", match: ["homeward", "pets"] },
