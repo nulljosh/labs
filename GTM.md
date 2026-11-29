@@ -35,7 +35,7 @@ Every app is free or a dollar. Paid upfront unlocks everything, nobody pays twic
 | Blackcomb | 6809355192 | free | free | free on purpose, a browser | `blackcomb/MONEY.md` |
 | Scrounger | 6809031662 | free | free | catalogue | `scrounger/MONEY.md` |
 | Hamurapi | 6819131590 | free | free | catalogue | `hamurapi/MONEY.md` |
-| Plaintxt | 6809841903 | free | free | free on purpose, a text editor | `plaintxt/MONEY.md` |
+| Plaintxt | 6809841903 | free | free | free on purpose, a text editor | `plain/MONEY.md` |
 | Temida | 6787857503 | free | free | free on purpose, a public good | `temida/MONEY.md` |
 | Doorstock (bcgd) | 6791106082 | free | free | client work | `bcgd/MONEY.md` |
 | Elah | 6829146794 | free | free | free on purpose, public domain Bibles | none yet |
