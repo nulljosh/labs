@@ -11,4 +11,3 @@
 - [ ] Decide the Open-Meteo paid plan or another data source before submission (free API is non-commercial)
 
 ## Ingested 2026-11-30
-- [ ] The Mac app is ahead of iOS and web; sync its features into the iOS app and the web page
