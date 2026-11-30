@@ -39,7 +39,11 @@ struct ForecastView: View {
     }
 
     private var background: some View {
-        let f = store.forecast, code = f?.current.weather_code ?? 0, day = f?.isDay ?? true
+        let f = store.forecast
+        var code = f?.current.weather_code ?? 0, day = f?.isDay ?? true
+        #if DEBUG
+        if let o = ProcessInfo.processInfo.environment["WEATHER_FX"] { let p = o.split(separator: ","); code = Int(p[0]) ?? code; day = p.count > 1 ? p[1] == "1" : day }
+        #endif
         return ZStack {
             LinearGradient(colors: Sky.colors(code, day: day), startPoint: .top, endPoint: .bottom)
             if f != nil { WeatherFX(code: code, day: day).transition(.opacity) }
@@ -114,7 +118,7 @@ struct Dashboard: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .refreshable { await store.load() }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.never)
     }
 
     private var header: some View {
@@ -154,6 +158,7 @@ struct Dashboard: View {
                 }
                 .padding(.vertical, 2)
             }
+            .scrollIndicators(.never)
         }
     }
 
