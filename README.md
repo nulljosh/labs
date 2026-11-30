@@ -33,7 +33,9 @@ Deploys are by hand with `wrangler`. A push deploys nothing. Native builds tag `
 
 Every app on the App Store and every bigger project is its own repo: Nimble, Epiphany, Talli, Patois, Kernel, Stormy, Joshua Tree, Turing and the rest. Recent moves out, history kept: weather became [stormy](https://github.com/nulljosh/stormy) on 2026-11-30. On 2026-11-21 bcgd split into [bcgd](https://github.com/nulljosh/bcgd), the website, and [doorstock](https://github.com/nulljosh/doorstock), the app, and dotfiles and plan left too. [keyrate](https://github.com/nulljosh/keyrate) left on 2026-11-17, [tripwire](https://github.com/nulljosh/tripwire) on 2026-10-30, and coda, bugle, horula, hamurapi, noema, toroid, journal, numen, costanza and seamark on 2026-10-29.
 
-Cadence is gone, it lives at jaybulb.com/cadence now. `CLAUDE.md` has the full map with what each repo is.
+Cadence is gone, it lives at jaybulb.com/cadence now. `CLAUDE.md` has the full map with what each repo is, and here is all of it on one page:
+
+<img src="fleet.svg" alt="Map of every project, grouped, with the shared services each one uses">
 
 ## Root files
 
@@ -42,7 +44,7 @@ Cadence is gone, it lives at jaybulb.com/cadence now. `CLAUDE.md` has the full m
 - `GTM.md`: the revenue ledger and what every app costs
 - `SHIPPING.md`: how an app gets from Xcode to the App Store with `asc`
 - `README-TEMPLATE.md`: how a project README is written
-- `fleet.svg`: map of the fleet. `progress.svg`: commit history, made by `scripts/progress-svg.py`
+- `fleet.svg`: map of the fleet, rebuilt by `runs/2026-11-30-fleet-map/render.py`. `progress.svg`: commit history, made by `scripts/progress-svg.py`
 
 Nothing else lives loose at the root. Old prompts and logs go in `_attic/`, which is never pushed.
 

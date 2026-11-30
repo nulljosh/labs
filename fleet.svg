@@ -1,292 +1,349 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="972" viewBox="0 0 1200 972" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Helvetica,Arial,sans-serif"><style>.bg{fill:#f5f0e4}.band{fill:#ebe4d3;fill-opacity:.6}.t{fill:#1f1b16}.t2{fill:rgba(31,27,22,.6)}.glass{fill:rgba(255,252,245,.66);stroke:#dcd2bd}.edge{fill:none;stroke:rgba(255,255,255,.9)}.gate{fill:#f5f0e4;stroke:#1f1b16;stroke-width:1.5}.ln{stroke:rgba(31,27,22,.28);fill:none}.tip{fill:rgba(31,27,22,.28)}.ink{fill:#1f1b16}.tint-clay{fill:#b3461f;fill-opacity:0.15;stroke:#b3461f;stroke-opacity:.6}.ln-clay{stroke:#b3461f;stroke-opacity:.6;fill:none}.f-clay{fill:#b3461f}.t-clay{fill:#b3461f}.dash-clay{stroke:#b3461f;fill:none;stroke-dasharray:4 3}.st-clay{fill:#b3461f;fill-opacity:0.12;stroke:#b3461f;stroke-opacity:.4}.flow-clay{stroke:#b3461f;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-clay{flood-color:#b3461f;flood-opacity:.5}.tint-leaf{fill:#4f6b34;fill-opacity:0.15;stroke:#4f6b34;stroke-opacity:.6}.ln-leaf{stroke:#4f6b34;stroke-opacity:.6;fill:none}.f-leaf{fill:#4f6b34}.t-leaf{fill:#4f6b34}.dash-leaf{stroke:#4f6b34;fill:none;stroke-dasharray:4 3}.st-leaf{fill:#4f6b34;fill-opacity:0.12;stroke:#4f6b34;stroke-opacity:.4}.flow-leaf{stroke:#4f6b34;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-leaf{flood-color:#4f6b34;flood-opacity:.5}.tint-gold{fill:#ffca30;fill-opacity:0.2;stroke:#8a6412;stroke-opacity:.6}.ln-gold{stroke:#8a6412;stroke-opacity:.6;fill:none}.f-gold{fill:#8a6412}.t-gold{fill:#8a6412}.dash-gold{stroke:#8a6412;fill:none;stroke-dasharray:4 3}.st-gold{fill:#ffca30;fill-opacity:0.24;stroke:#8a6412;stroke-opacity:.4}.flow-gold{stroke:#8a6412;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-gold{flood-color:#8a6412;flood-opacity:.5}.tint-ink{fill:#1f1b16;fill-opacity:0.15;stroke:#1f1b16;stroke-opacity:.6}.ln-ink{stroke:#1f1b16;stroke-opacity:.6;fill:none}.f-ink{fill:#1f1b16}.t-ink{fill:#1f1b16}.dash-ink{stroke:#1f1b16;fill:none;stroke-dasharray:4 3}.st-ink{fill:#1f1b16;fill-opacity:0.12;stroke:#1f1b16;stroke-opacity:.4}.flow-ink{stroke:#1f1b16;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-ink{flood-color:#1f1b16;flood-opacity:.5}.hollow{fill:none;stroke:#1f1b16;stroke-width:1.2}@media (prefers-color-scheme:dark){.bg{fill:#1c1a17}.band{fill:#26231f;fill-opacity:.6}.t{fill:#f3ede0}.t2{fill:rgba(243,237,224,.6)}.glass{fill:rgba(70,63,54,.5);stroke:#3a352e}.edge{fill:none;stroke:rgba(255,255,255,.16)}.gate{fill:#1c1a17;stroke:#f3ede0;stroke-width:1.5}.ln{stroke:rgba(243,237,224,.3);fill:none}.tip{fill:rgba(243,237,224,.3)}.ink{fill:#f3ede0}.tint-clay{fill:#e07856;fill-opacity:0.15;stroke:#e07856;stroke-opacity:.6}.ln-clay{stroke:#e07856;stroke-opacity:.6;fill:none}.f-clay{fill:#e07856}.t-clay{fill:#e07856}.dash-clay{stroke:#e07856;fill:none;stroke-dasharray:4 3}.st-clay{fill:#e07856;fill-opacity:0.12;stroke:#e07856;stroke-opacity:.4}.flow-clay{stroke:#e07856;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-clay{flood-color:#e07856;flood-opacity:.5}.tint-leaf{fill:#8fb06a;fill-opacity:0.15;stroke:#8fb06a;stroke-opacity:.6}.ln-leaf{stroke:#8fb06a;stroke-opacity:.6;fill:none}.f-leaf{fill:#8fb06a}.t-leaf{fill:#8fb06a}.dash-leaf{stroke:#8fb06a;fill:none;stroke-dasharray:4 3}.st-leaf{fill:#8fb06a;fill-opacity:0.12;stroke:#8fb06a;stroke-opacity:.4}.flow-leaf{stroke:#8fb06a;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-leaf{flood-color:#8fb06a;flood-opacity:.5}.tint-gold{fill:#ffca30;fill-opacity:0.2;stroke:#ffca30;stroke-opacity:.6}.ln-gold{stroke:#ffca30;stroke-opacity:.6;fill:none}.f-gold{fill:#ffca30}.t-gold{fill:#ffca30}.dash-gold{stroke:#ffca30;fill:none;stroke-dasharray:4 3}.st-gold{fill:#ffca30;fill-opacity:0.24;stroke:#ffca30;stroke-opacity:.4}.flow-gold{stroke:#ffca30;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-gold{flood-color:#ffca30;flood-opacity:.5}.tint-ink{fill:#f3ede0;fill-opacity:0.15;stroke:#f3ede0;stroke-opacity:.6}.ln-ink{stroke:#f3ede0;stroke-opacity:.6;fill:none}.f-ink{fill:#f3ede0}.t-ink{fill:#f3ede0}.dash-ink{stroke:#f3ede0;fill:none;stroke-dasharray:4 3}.st-ink{fill:#f3ede0;fill-opacity:0.12;stroke:#f3ede0;stroke-opacity:.4}.flow-ink{stroke:#f3ede0;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-ink{flood-color:#f3ede0;flood-opacity:.5}.hollow{fill:none;stroke:#f3ede0;stroke-width:1.2}}[class^=flow-]{animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-15.1}}.march{animation:march .9s linear infinite}@keyframes march{to{stroke-dashoffset:-14}}@media (prefers-reduced-motion:reduce){[class^=flow-],.march{animation:none}}</style><defs><filter id="sh" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="rgb(60,40,20)" flood-opacity=".13"/></filter><filter id="sh1" x="-10%" y="-20%" width="120%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="rgb(60,40,20)" flood-opacity=".12"/></filter><filter id="gl-clay" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-clay"/></filter><filter id="gl-leaf" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-leaf"/></filter><filter id="gl-gold" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-gold"/></filter><filter id="gl-ink" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-ink"/></filter></defs><rect class="bg" width="1200" height="972"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1012" viewBox="0 0 1200 1012" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Helvetica,Arial,sans-serif"><style>.bg{fill:#ffffff}.band{fill:#eef1f5;fill-opacity:.6}.t{fill:#111827}.t2{fill:rgba(17,24,39,.62)}.glass{fill:rgba(255,255,255,.8);stroke:#d5dbe3}.edge{fill:none;stroke:rgba(255,255,255,.95)}.gate{fill:#ffffff;stroke:#111827;stroke-width:1.5}.ln{stroke:rgba(17,24,39,.25);fill:none}.tip{fill:rgba(17,24,39,.25)}.ink{fill:#111827}.tint-clay{fill:#ea580c;fill-opacity:0.15;stroke:#ea580c;stroke-opacity:.6}.ln-clay{stroke:#ea580c;stroke-opacity:.6;fill:none}.f-clay{fill:#ea580c}.t-clay{fill:#ea580c}.dash-clay{stroke:#ea580c;fill:none;stroke-dasharray:4 3}.st-clay{fill:#ea580c;fill-opacity:0.12;stroke:#ea580c;stroke-opacity:.4}.flow-clay{stroke:#ea580c;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-clay{flood-color:#ea580c;flood-opacity:.5}.tint-leaf{fill:#16a34a;fill-opacity:0.15;stroke:#16a34a;stroke-opacity:.6}.ln-leaf{stroke:#16a34a;stroke-opacity:.6;fill:none}.f-leaf{fill:#16a34a}.t-leaf{fill:#16a34a}.dash-leaf{stroke:#16a34a;fill:none;stroke-dasharray:4 3}.st-leaf{fill:#16a34a;fill-opacity:0.12;stroke:#16a34a;stroke-opacity:.4}.flow-leaf{stroke:#16a34a;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-leaf{flood-color:#16a34a;flood-opacity:.5}.tint-gold{fill:#facc15;fill-opacity:0.2;stroke:#a16207;stroke-opacity:.6}.ln-gold{stroke:#a16207;stroke-opacity:.6;fill:none}.f-gold{fill:#a16207}.t-gold{fill:#a16207}.dash-gold{stroke:#a16207;fill:none;stroke-dasharray:4 3}.st-gold{fill:#facc15;fill-opacity:0.24;stroke:#a16207;stroke-opacity:.4}.flow-gold{stroke:#a16207;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-gold{flood-color:#a16207;flood-opacity:.5}.tint-ink{fill:#111827;fill-opacity:0.15;stroke:#111827;stroke-opacity:.6}.ln-ink{stroke:#111827;stroke-opacity:.6;fill:none}.f-ink{fill:#111827}.t-ink{fill:#111827}.dash-ink{stroke:#111827;fill:none;stroke-dasharray:4 3}.st-ink{fill:#111827;fill-opacity:0.12;stroke:#111827;stroke-opacity:.4}.flow-ink{stroke:#111827;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-ink{flood-color:#111827;flood-opacity:.5}.tint-sky{fill:#2563eb;fill-opacity:0.15;stroke:#2563eb;stroke-opacity:.6}.ln-sky{stroke:#2563eb;stroke-opacity:.6;fill:none}.f-sky{fill:#2563eb}.t-sky{fill:#2563eb}.dash-sky{stroke:#2563eb;fill:none;stroke-dasharray:4 3}.st-sky{fill:#2563eb;fill-opacity:0.12;stroke:#2563eb;stroke-opacity:.4}.flow-sky{stroke:#2563eb;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-sky{flood-color:#2563eb;flood-opacity:.5}.tint-plum{fill:#7c3aed;fill-opacity:0.15;stroke:#7c3aed;stroke-opacity:.6}.ln-plum{stroke:#7c3aed;stroke-opacity:.6;fill:none}.f-plum{fill:#7c3aed}.t-plum{fill:#7c3aed}.dash-plum{stroke:#7c3aed;fill:none;stroke-dasharray:4 3}.st-plum{fill:#7c3aed;fill-opacity:0.12;stroke:#7c3aed;stroke-opacity:.4}.flow-plum{stroke:#7c3aed;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-plum{flood-color:#7c3aed;flood-opacity:.5}.hollow{fill:none;stroke:#111827;stroke-width:1.2}@media (prefers-color-scheme:dark){.bg{fill:#0f1115}.band{fill:#1b1f26;fill-opacity:.6}.t{fill:#e8ebf0}.t2{fill:rgba(232,235,240,.62)}.glass{fill:rgba(42,47,56,.6);stroke:#2d333c}.edge{fill:none;stroke:rgba(255,255,255,.14)}.gate{fill:#0f1115;stroke:#e8ebf0;stroke-width:1.5}.ln{stroke:rgba(232,235,240,.28);fill:none}.tip{fill:rgba(232,235,240,.28)}.ink{fill:#e8ebf0}.tint-clay{fill:#fb923c;fill-opacity:0.15;stroke:#fb923c;stroke-opacity:.6}.ln-clay{stroke:#fb923c;stroke-opacity:.6;fill:none}.f-clay{fill:#fb923c}.t-clay{fill:#fb923c}.dash-clay{stroke:#fb923c;fill:none;stroke-dasharray:4 3}.st-clay{fill:#fb923c;fill-opacity:0.12;stroke:#fb923c;stroke-opacity:.4}.flow-clay{stroke:#fb923c;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-clay{flood-color:#fb923c;flood-opacity:.5}.tint-leaf{fill:#4ade80;fill-opacity:0.15;stroke:#4ade80;stroke-opacity:.6}.ln-leaf{stroke:#4ade80;stroke-opacity:.6;fill:none}.f-leaf{fill:#4ade80}.t-leaf{fill:#4ade80}.dash-leaf{stroke:#4ade80;fill:none;stroke-dasharray:4 3}.st-leaf{fill:#4ade80;fill-opacity:0.12;stroke:#4ade80;stroke-opacity:.4}.flow-leaf{stroke:#4ade80;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-leaf{flood-color:#4ade80;flood-opacity:.5}.tint-gold{fill:#facc15;fill-opacity:0.2;stroke:#facc15;stroke-opacity:.6}.ln-gold{stroke:#facc15;stroke-opacity:.6;fill:none}.f-gold{fill:#facc15}.t-gold{fill:#facc15}.dash-gold{stroke:#facc15;fill:none;stroke-dasharray:4 3}.st-gold{fill:#facc15;fill-opacity:0.24;stroke:#facc15;stroke-opacity:.4}.flow-gold{stroke:#facc15;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-gold{flood-color:#facc15;flood-opacity:.5}.tint-ink{fill:#e8ebf0;fill-opacity:0.15;stroke:#e8ebf0;stroke-opacity:.6}.ln-ink{stroke:#e8ebf0;stroke-opacity:.6;fill:none}.f-ink{fill:#e8ebf0}.t-ink{fill:#e8ebf0}.dash-ink{stroke:#e8ebf0;fill:none;stroke-dasharray:4 3}.st-ink{fill:#e8ebf0;fill-opacity:0.12;stroke:#e8ebf0;stroke-opacity:.4}.flow-ink{stroke:#e8ebf0;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-ink{flood-color:#e8ebf0;flood-opacity:.5}.tint-sky{fill:#60a5fa;fill-opacity:0.15;stroke:#60a5fa;stroke-opacity:.6}.ln-sky{stroke:#60a5fa;stroke-opacity:.6;fill:none}.f-sky{fill:#60a5fa}.t-sky{fill:#60a5fa}.dash-sky{stroke:#60a5fa;fill:none;stroke-dasharray:4 3}.st-sky{fill:#60a5fa;fill-opacity:0.12;stroke:#60a5fa;stroke-opacity:.4}.flow-sky{stroke:#60a5fa;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-sky{flood-color:#60a5fa;flood-opacity:.5}.tint-plum{fill:#a78bfa;fill-opacity:0.15;stroke:#a78bfa;stroke-opacity:.6}.ln-plum{stroke:#a78bfa;stroke-opacity:.6;fill:none}.f-plum{fill:#a78bfa}.t-plum{fill:#a78bfa}.dash-plum{stroke:#a78bfa;fill:none;stroke-dasharray:4 3}.st-plum{fill:#a78bfa;fill-opacity:0.12;stroke:#a78bfa;stroke-opacity:.4}.flow-plum{stroke:#a78bfa;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 15}.gl-plum{flood-color:#a78bfa;flood-opacity:.5}.hollow{fill:none;stroke:#e8ebf0;stroke-width:1.2}}[class^=flow-]{animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-15.1}}.march{animation:march .9s linear infinite}@keyframes march{to{stroke-dashoffset:-14}}@media (prefers-reduced-motion:reduce){[class^=flow-],.march{animation:none}}</style><defs><filter id="sh" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="rgb(60,40,20)" flood-opacity=".13"/></filter><filter id="sh1" x="-10%" y="-20%" width="120%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="rgb(60,40,20)" flood-opacity=".12"/></filter><filter id="gl-clay" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-clay"/></filter><filter id="gl-leaf" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-leaf"/></filter><filter id="gl-gold" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-gold"/></filter><filter id="gl-ink" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-ink"/></filter><filter id="gl-sky" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-sky"/></filter><filter id="gl-plum" x="-30%" y="-70%" width="160%" height="240%"><feDropShadow dx="0" dy="0" stdDeviation="4" class="gl-plum"/></filter></defs><rect class="bg" width="1200" height="1012"/>
 <text class="t" x="600" y="34" font-size="16" font-weight="600" text-anchor="middle">The Fleet</text>
-<rect class="band" x="20" y="56" width="832" height="364" rx="18"/>
-<rect class="band" x="20" y="432" width="832" height="76" rx="18"/>
-<rect class="band" x="20" y="520" width="832" height="76" rx="18"/>
-<rect class="band" x="20" y="608" width="832" height="124" rx="18"/>
-<rect class="band" x="20" y="744" width="832" height="172" rx="18"/>
-<path class="ln-gold" d="M146 118V122H854C907 122 907 113 960 113"/>
-<path class="ln-gold" d="M282 118V122H854C907 122 907 113 960 113"/>
-<path class="ln-gold" d="M554 118V122H854C907 122 907 113 960 113"/>
-<path class="ln-gold" d="M826 118V122H854C907 122 907 113 960 113"/>
-<path class="ln-gold" d="M146 166V170H854C907 170 907 113 960 113"/>
-<path class="ln-leaf" d="M139 118V125H860C910 125 910 307 960 307"/>
-<path class="ln-leaf" d="M547 118V125H860C910 125 910 307 960 307"/>
-<path class="ln-leaf" d="M683 118V125H860C910 125 910 307 960 307"/>
-<path class="ln-leaf" d="M819 118V125H860C910 125 910 307 960 307"/>
-<path class="ln-leaf" d="M139 166V173H860C910 173 910 307 960 307"/>
-<path class="ln-leaf" d="M547 166V173H860C910 173 910 307 960 307"/>
-<path class="ln-leaf" d="M819 166V173H860C910 173 910 307 960 307"/>
-<path class="ln-leaf" d="M139 262V269H860C910 269 910 307 960 307"/>
-<path class="ln-leaf" d="M275 262V269H860C910 269 910 307 960 307"/>
-<path class="ln-leaf" d="M411 310V317H860C910 317 910 307 960 307"/>
-<path class="ln-leaf" d="M411 670V677H860C910 677 910 307 960 307"/>
-<path class="ln-leaf" d="M683 854V861H860C910 861 910 307 960 307"/>
-<path class="ln-leaf" d="M819 854V861H860C910 861 910 307 960 307"/>
-<path class="ln-ink" d="M132 118V128H866C913 128 913 371 960 371"/>
-<path class="ln-ink" d="M132 166V176H866C913 176 913 371 960 371"/>
-<path class="ln-ink" d="M132 262V272H866C913 272 913 371 960 371"/>
-<path class="ln-ink" d="M404 670V680H866C913 680 913 371 960 371"/>
-<path class="ln-ink" d="M132 494V504H866C913 504 913 371 960 371"/>
-<path class="ln-clay" d="M125 166V179H872C916 179 916 435 960 435"/>
-<path class="ln-clay" d="M533 166V179H872C916 179 916 435 960 435"/>
-<path class="ln-clay" d="M261 310V323H872C916 323 916 435 960 435"/>
-<path class="ln-clay" d="M533 310V323H872C916 323 916 435 960 435"/>
-<path class="ln-clay" d="M805 310V323H872C916 323 916 435 960 435"/>
-<path class="ln-clay" d="M805 358V371H872C916 371 916 435 960 435"/>
-<path class="ln-clay" d="M125 494V507H872C916 507 916 435 960 435"/>
-<path class="ln-clay" d="M125 582V595H872C916 595 916 435 960 435"/>
-<path class="ln-clay" d="M397 582V595H872C916 595 916 435 960 435"/>
-<path class="flow-gold" style="animation-delay:-0.00s" d="M146 118V122H854C907 122 907 113 960 113"/>
-<path class="flow-gold" style="animation-delay:-0.37s" d="M282 118V122H854C907 122 907 113 960 113"/>
-<path class="flow-gold" style="animation-delay:-0.74s" d="M554 118V122H854C907 122 907 113 960 113"/>
-<path class="flow-gold" style="animation-delay:-1.11s" d="M826 118V122H854C907 122 907 113 960 113"/>
-<path class="flow-gold" style="animation-delay:-0.08s" d="M146 166V170H854C907 170 907 113 960 113"/>
-<path class="flow-leaf" style="animation-delay:-0.45s" d="M139 118V125H860C910 125 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.82s" d="M547 118V125H860C910 125 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-1.19s" d="M683 118V125H860C910 125 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.16s" d="M819 118V125H860C910 125 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.53s" d="M139 166V173H860C910 173 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.90s" d="M547 166V173H860C910 173 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-1.27s" d="M819 166V173H860C910 173 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.24s" d="M139 262V269H860C910 269 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.61s" d="M275 262V269H860C910 269 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.98s" d="M411 310V317H860C910 317 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-1.35s" d="M411 670V677H860C910 677 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.32s" d="M683 854V861H860C910 861 910 307 960 307"/>
-<path class="flow-leaf" style="animation-delay:-0.69s" d="M819 854V861H860C910 861 910 307 960 307"/>
-<path class="flow-ink" style="animation-delay:-1.06s" d="M132 118V128H866C913 128 913 371 960 371"/>
-<path class="flow-ink" style="animation-delay:-0.03s" d="M132 166V176H866C913 176 913 371 960 371"/>
-<path class="flow-ink" style="animation-delay:-0.40s" d="M132 262V272H866C913 272 913 371 960 371"/>
-<path class="flow-ink" style="animation-delay:-0.77s" d="M404 670V680H866C913 680 913 371 960 371"/>
-<path class="flow-ink" style="animation-delay:-1.14s" d="M132 494V504H866C913 504 913 371 960 371"/>
-<path class="flow-clay" style="animation-delay:-0.11s" d="M125 166V179H872C916 179 916 435 960 435"/>
-<path class="flow-clay" style="animation-delay:-0.48s" d="M533 166V179H872C916 179 916 435 960 435"/>
-<path class="flow-clay" style="animation-delay:-0.85s" d="M261 310V323H872C916 323 916 435 960 435"/>
-<path class="flow-clay" style="animation-delay:-1.22s" d="M533 310V323H872C916 323 916 435 960 435"/>
-<path class="flow-clay" style="animation-delay:-0.19s" d="M805 310V323H872C916 323 916 435 960 435"/>
-<path class="flow-clay" style="animation-delay:-0.56s" d="M805 358V371H872C916 371 916 435 960 435"/>
-<path class="flow-clay" style="animation-delay:-0.93s" d="M125 494V507H872C916 507 916 435 960 435"/>
-<path class="flow-clay" style="animation-delay:-1.30s" d="M125 582V595H872C916 595 916 435 960 435"/>
-<path class="flow-clay" style="animation-delay:-0.27s" d="M397 582V595H872C916 595 916 435 960 435"/>
+<rect class="band" x="20" y="56" width="832" height="316" rx="18"/>
+<rect class="band" x="20" y="384" width="832" height="76" rx="18"/>
+<rect class="band" x="20" y="472" width="832" height="76" rx="18"/>
+<rect class="band" x="20" y="560" width="832" height="124" rx="18"/>
+<rect class="band" x="20" y="696" width="832" height="124" rx="18"/>
+<rect class="band" x="20" y="832" width="832" height="124" rx="18"/>
+<path class="ln-plum" d="M282 118V122H854C907 122 907 115 960 115"/>
+<path class="ln-plum" d="M826 118V122H854C907 122 907 115 960 115"/>
+<path class="ln-plum" d="M146 166V170H854C907 170 907 115 960 115"/>
+<path class="ln-plum" d="M418 118V122H854C907 122 907 115 960 115"/>
+<path class="ln-sky" d="M275 262V269H860C910 269 910 278 960 278"/>
+<path class="ln-sky" d="M411 758V765H860C910 765 910 278 960 278"/>
+<path class="ln-sky" d="M411 214V221H860C910 221 910 278 960 278"/>
+<path class="ln-sky" d="M139 446V453H860C910 453 910 278 960 278"/>
+<path class="ln-sky" d="M819 262V269H860C910 269 910 278 960 278"/>
+<path class="ln-sky" d="M411 262V269H860C910 269 910 278 960 278"/>
+<path class="ln-sky" d="M547 118V125H860C910 125 910 278 960 278"/>
+<path class="ln-sky" d="M275 118V125H860C910 125 910 278 960 278"/>
+<path class="ln-sky" d="M275 358V365H860C910 365 910 278 960 278"/>
+<path class="ln-sky" d="M411 446V453H860C910 453 910 278 960 278"/>
+<path class="ln-sky" d="M683 166V173H860C910 173 910 278 960 278"/>
+<path class="ln-sky" d="M411 166V173H860C910 173 910 278 960 278"/>
+<path class="ln-sky" d="M411 310V317H860C910 317 910 278 960 278"/>
+<path class="ln-sky" d="M819 118V125H860C910 125 910 278 960 278"/>
+<path class="ln-sky" d="M139 166V173H860C910 173 910 278 960 278"/>
+<path class="ln-sky" d="M275 758V765H860C910 765 910 278 960 278"/>
+<path class="ln-sky" d="M683 118V125H860C910 125 910 278 960 278"/>
+<path class="ln-sky" d="M683 262V269H860C910 269 910 278 960 278"/>
+<path class="ln-sky" d="M547 262V269H860C910 269 910 278 960 278"/>
+<path class="ln-leaf" d="M812 262V272H866C913 272 913 342 960 342"/>
+<path class="ln-leaf" d="M404 166V176H866C913 176 913 342 960 342"/>
+<path class="ln-leaf" d="M812 118V128H866C913 128 913 342 960 342"/>
+<path class="ln-leaf" d="M676 118V128H866C913 128 913 342 960 342"/>
+<path class="ln-leaf" d="M676 262V272H866C913 272 913 342 960 342"/>
+<path class="ln-leaf" d="M540 262V272H866C913 272 913 342 960 342"/>
+<path class="ln-leaf" d="M676 894V904H866C913 904 913 342 960 342"/>
+<path class="ln-leaf" d="M132 758V768H866C913 768 913 342 960 342"/>
+<path class="ln-clay" d="M261 262V275H872C916 275 916 406 960 406"/>
+<path class="ln-clay" d="M261 622V635H872C916 635 916 406 960 406"/>
+<path class="ln-clay" d="M669 166V179H872C916 179 916 406 960 406"/>
+<path class="ln-clay" d="M125 534V547H872C916 547 916 406 960 406"/>
+<path class="ln-clay" d="M397 166V179H872C916 179 916 406 960 406"/>
+<path class="ln-clay" d="M261 166V179H872C916 179 916 406 960 406"/>
+<path class="ln-clay" d="M125 166V179H872C916 179 916 406 960 406"/>
+<path class="ln-clay" d="M125 118V131H872C916 131 916 406 960 406"/>
+<path class="ln-clay" d="M125 262V275H872C916 275 916 406 960 406"/>
+<path class="ln-clay" d="M397 622V635H872C916 635 916 406 960 406"/>
+<path class="ln-clay" d="M669 622V635H872C916 635 916 406 960 406"/>
+<path class="ln-clay" d="M125 622V635H872C916 635 916 406 960 406"/>
+<path class="ln-clay" d="M125 894V907H872C916 907 916 406 960 406"/>
+<path class="ln-ink" d="M118 166V182H878C919 182 919 470 960 470"/>
+<path class="ln-ink" d="M118 262V278H878C919 278 919 470 960 470"/>
+<path class="ln-ink" d="M662 262V278H878C919 278 919 470 960 470"/>
+<path class="ln-ink" d="M662 894V910H878C919 910 919 470 960 470"/>
+<path class="ln-ink" d="M118 534V550H878C919 550 919 470 960 470"/>
+<path class="flow-plum" style="animation-delay:-0.00s" d="M282 118V122H854C907 122 907 115 960 115"/>
+<path class="flow-plum" style="animation-delay:-0.37s" d="M826 118V122H854C907 122 907 115 960 115"/>
+<path class="flow-plum" style="animation-delay:-0.74s" d="M146 166V170H854C907 170 907 115 960 115"/>
+<path class="flow-plum" style="animation-delay:-1.11s" d="M418 118V122H854C907 122 907 115 960 115"/>
+<path class="flow-sky" style="animation-delay:-0.08s" d="M275 262V269H860C910 269 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.45s" d="M411 758V765H860C910 765 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.82s" d="M411 214V221H860C910 221 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-1.19s" d="M139 446V453H860C910 453 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.16s" d="M819 262V269H860C910 269 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.53s" d="M411 262V269H860C910 269 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.90s" d="M547 118V125H860C910 125 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-1.27s" d="M275 118V125H860C910 125 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.24s" d="M275 358V365H860C910 365 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.61s" d="M411 446V453H860C910 453 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.98s" d="M683 166V173H860C910 173 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-1.35s" d="M411 166V173H860C910 173 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.32s" d="M411 310V317H860C910 317 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.69s" d="M819 118V125H860C910 125 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-1.06s" d="M139 166V173H860C910 173 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.03s" d="M275 758V765H860C910 765 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.40s" d="M683 118V125H860C910 125 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-0.77s" d="M683 262V269H860C910 269 910 278 960 278"/>
+<path class="flow-sky" style="animation-delay:-1.14s" d="M547 262V269H860C910 269 910 278 960 278"/>
+<path class="flow-leaf" style="animation-delay:-0.11s" d="M812 262V272H866C913 272 913 342 960 342"/>
+<path class="flow-leaf" style="animation-delay:-0.48s" d="M404 166V176H866C913 176 913 342 960 342"/>
+<path class="flow-leaf" style="animation-delay:-0.85s" d="M812 118V128H866C913 128 913 342 960 342"/>
+<path class="flow-leaf" style="animation-delay:-1.22s" d="M676 118V128H866C913 128 913 342 960 342"/>
+<path class="flow-leaf" style="animation-delay:-0.19s" d="M676 262V272H866C913 272 913 342 960 342"/>
+<path class="flow-leaf" style="animation-delay:-0.56s" d="M540 262V272H866C913 272 913 342 960 342"/>
+<path class="flow-leaf" style="animation-delay:-0.93s" d="M676 894V904H866C913 904 913 342 960 342"/>
+<path class="flow-leaf" style="animation-delay:-1.30s" d="M132 758V768H866C913 768 913 342 960 342"/>
+<path class="flow-clay" style="animation-delay:-0.27s" d="M261 262V275H872C916 275 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-0.64s" d="M261 622V635H872C916 635 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-1.01s" d="M669 166V179H872C916 179 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-1.38s" d="M125 534V547H872C916 547 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-0.35s" d="M397 166V179H872C916 179 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-0.72s" d="M261 166V179H872C916 179 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-1.09s" d="M125 166V179H872C916 179 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-0.06s" d="M125 118V131H872C916 131 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-0.43s" d="M125 262V275H872C916 275 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-0.80s" d="M397 622V635H872C916 635 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-1.17s" d="M669 622V635H872C916 635 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-0.14s" d="M125 622V635H872C916 635 916 406 960 406"/>
+<path class="flow-clay" style="animation-delay:-0.51s" d="M125 894V907H872C916 907 916 406 960 406"/>
+<path class="flow-ink" style="animation-delay:-0.88s" d="M118 166V182H878C919 182 919 470 960 470"/>
+<path class="flow-ink" style="animation-delay:-1.25s" d="M118 262V278H878C919 278 919 470 960 470"/>
+<path class="flow-ink" style="animation-delay:-0.22s" d="M662 262V278H878C919 278 919 470 960 470"/>
+<path class="flow-ink" style="animation-delay:-0.59s" d="M662 894V910H878C919 910 919 470 960 470"/>
+<path class="flow-ink" style="animation-delay:-0.96s" d="M118 534V550H878C919 550 919 470 960 470"/>
 <text class="t2" x="32" y="76" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">Apps</text>
-<text class="t2" x="32" y="452" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">Joshua Tree</text>
-<text class="t2" x="32" y="540" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">Samantha and AI</text>
-<text class="t2" x="32" y="628" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">Sites and infra</text>
-<text class="t2" x="32" y="764" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">Games, labs, client work</text>
-<rect class="st-gold" x="32" y="88" width="128" height="30" rx="9" filter="url(#gl-gold)"/><rect class="edge" x="33" y="89" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="107" font-size="11">epiphany</text>
-<circle class="f-gold" cx="149" cy="103.0" r="3"/>
-<rect class="st-gold" x="168" y="88" width="128" height="30" rx="9" filter="url(#gl-gold)"/><rect class="edge" x="169" y="89" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="107" font-size="11">talli</text>
-<circle class="f-gold" cx="285" cy="103.0" r="3"/>
-<rect class="st-gold" x="304" y="88" width="128" height="30" rx="9" filter="url(#gl-gold)"/><rect class="edge" x="305" y="89" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="107" font-size="11">notate</text>
-<circle class="f-gold" cx="421" cy="103.0" r="3"/>
-<rect class="st-leaf" x="440" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="89" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="107" font-size="11">patois</text>
-<circle class="f-leaf" cx="557" cy="103.0" r="3"/>
-<rect class="st-leaf" x="576" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="89" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="107" font-size="11">litigate</text>
-<circle class="f-leaf" cx="693" cy="103.0" r="3"/>
-<rect class="st-leaf" x="712" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="89" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="107" font-size="11">intake</text>
-<circle class="f-leaf" cx="829" cy="103.0" r="3"/>
-<rect class="st-leaf" x="32" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="137" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="155" font-size="11">thinkpond</text>
-<circle class="f-leaf" cx="149" cy="151.0" r="3"/>
-<rect class="st-leaf" x="168" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="137" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="155" font-size="11">curvely</text>
-<circle class="f-leaf" cx="285" cy="151.0" r="3"/>
+<text class="t2" x="32" y="404" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">Games</text>
+<text class="t2" x="32" y="492" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">Joshua Tree</text>
+<text class="t2" x="32" y="580" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">AI and agents</text>
+<text class="t2" x="32" y="716" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">Sites and infra</text>
+<text class="t2" x="32" y="852" font-size="11" font-weight="600" letter-spacing=".7" style="font-variant:small-caps">labs</text>
+<rect class="glass" x="32" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="89" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="107" font-size="11">nimble</text>
+<rect class="glass" x="168" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="89" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="107" font-size="11">epiphany</text>
+<circle class="ink" cx="285" cy="103.0" r="3"/>
+<rect class="glass" x="304" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="89" width="126" height="28" rx="8"/>
+<text class="t" x="315" y="107" font-size="11">talli</text>
+<circle class="ink" cx="421" cy="103.0" r="3"/>
+<rect class="glass" x="440" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="89" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="107" font-size="11">echo</text>
+<circle class="ink" cx="557" cy="103.0" r="3"/>
+<rect class="glass" x="576" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="89" width="126" height="28" rx="8"/>
+<text class="t" x="587" y="107" font-size="11">patois</text>
+<circle class="ink" cx="693" cy="103.0" r="3"/>
+<rect class="glass" x="712" y="88" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="89" width="126" height="28" rx="8"/>
+<text class="t" x="723" y="107" font-size="11">machaon</text>
+<circle class="ink" cx="829" cy="103.0" r="3"/>
+<rect class="glass" x="32" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="137" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="155" font-size="11">melete</text>
+<circle class="ink" cx="149" cy="151.0" r="3"/>
+<rect class="glass" x="168" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="137" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="155" font-size="11">mailbag</text>
+<circle class="ink" cx="285" cy="151.0" r="3"/>
 <rect class="glass" x="304" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="137" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="155" font-size="11">blockprint</text>
-<circle class="hollow" cx="421" cy="151.0" r="3"/>
-<rect class="st-gold" x="440" y="136" width="128" height="30" rx="9" filter="url(#gl-gold)"/><rect class="edge" x="441" y="137" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="155" font-size="11">bookrank</text>
-<circle class="f-gold" cx="557" cy="151.0" r="3"/>
-<rect class="st-leaf" x="576" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="137" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="155" font-size="11">wordroot</text>
-<circle class="f-leaf" cx="693" cy="151.0" r="3"/>
-<rect class="st-leaf" x="712" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="137" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="155" font-size="11">quotestreak</text>
-<circle class="f-leaf" cx="829" cy="151.0" r="3"/>
-<rect class="st-leaf" x="32" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="185" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="203" font-size="11">inkpress</text>
-<circle class="f-leaf" cx="149" cy="199.0" r="3"/>
-<rect class="st-leaf" x="168" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="185" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="203" font-size="11">sidewise</text>
-<circle class="f-leaf" cx="285" cy="199.0" r="3"/>
-<rect class="st-clay" x="304" y="184" width="128" height="30" rx="9" filter="url(#gl-clay)"/><rect class="edge" x="305" y="185" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="203" font-size="11">mailbag</text>
-<circle class="f-clay" cx="421" cy="199.0" r="3"/>
-<rect class="st-clay" x="440" y="184" width="128" height="30" rx="9" filter="url(#gl-clay)"/><rect class="edge" x="441" y="185" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="203" font-size="11">airwell</text>
-<circle class="f-clay" cx="557" cy="199.0" r="3"/>
-<rect class="st-clay" x="576" y="184" width="128" height="30" rx="9" filter="url(#gl-clay)"/><rect class="edge" x="577" y="185" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="203" font-size="11">plain</text>
-<circle class="f-clay" cx="693" cy="199.0" r="3"/>
-<rect class="st-clay" x="712" y="184" width="128" height="30" rx="9" filter="url(#gl-clay)"/><rect class="edge" x="713" y="185" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="203" font-size="11">blackcomb</text>
-<circle class="f-clay" cx="829" cy="199.0" r="3"/>
+<text class="t" x="315" y="155" font-size="11">kernel</text>
+<circle class="ink" cx="421" cy="151.0" r="3"/>
+<rect class="glass" x="440" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="137" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="155" font-size="11">pan</text>
+<circle class="ink" cx="557" cy="151.0" r="3"/>
+<rect class="glass" x="576" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="137" width="126" height="28" rx="8"/>
+<text class="t" x="587" y="155" font-size="11">icelus</text>
+<circle class="ink" cx="693" cy="151.0" r="3"/>
+<rect class="glass" x="712" y="136" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="137" width="126" height="28" rx="8"/>
+<text class="t" x="723" y="155" font-size="11">elah</text>
+<circle class="ink" cx="829" cy="151.0" r="3"/>
+<rect class="glass" x="32" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="185" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="203" font-size="11">cyllene</text>
+<circle class="ink" cx="149" cy="199.0" r="3"/>
+<rect class="glass" x="168" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="185" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="203" font-size="11">eponym</text>
+<circle class="ink" cx="285" cy="199.0" r="3"/>
+<rect class="glass" x="304" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="185" width="126" height="28" rx="8"/>
+<text class="t" x="315" y="203" font-size="11">bugle</text>
+<circle class="ink" cx="421" cy="199.0" r="3"/>
+<rect class="glass" x="440" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="185" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="203" font-size="11">plain</text>
+<rect class="glass" x="576" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="185" width="126" height="28" rx="8"/>
+<text class="t" x="587" y="203" font-size="11">blackcomb</text>
+<circle class="ink" cx="693" cy="199.0" r="3"/>
+<rect class="glass" x="712" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="185" width="126" height="28" rx="8"/>
+<text class="t" x="723" y="203" font-size="11">airwell</text>
+<circle class="ink" cx="829" cy="199.0" r="3"/>
 <rect class="glass" x="32" y="232" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="233" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="251" font-size="11">homeward</text>
+<text class="t" x="43" y="251" font-size="11">scrounger</text>
+<circle class="ink" cx="149" cy="247.0" r="3"/>
 <rect class="glass" x="168" y="232" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="233" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="251" font-size="11">costanza</text>
+<text class="t" x="179" y="251" font-size="11">atlin</text>
+<circle class="ink" cx="285" cy="247.0" r="3"/>
 <rect class="glass" x="304" y="232" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="233" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="251" font-size="11">seamark</text>
+<text class="t" x="315" y="251" font-size="11">doorstock</text>
+<circle class="ink" cx="421" cy="247.0" r="3"/>
 <rect class="glass" x="440" y="232" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="233" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="251" font-size="11">homeqi</text>
+<text class="t" x="451" y="251" font-size="11">temida</text>
+<circle class="ink" cx="557" cy="247.0" r="3"/>
 <rect class="glass" x="576" y="232" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="233" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="251" font-size="11">fieldbook</text>
-<rect class="st-leaf" x="712" y="232" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="233" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="251" font-size="11">toroid</text>
-<circle class="f-leaf" cx="829" cy="247.0" r="3"/>
+<text class="t" x="587" y="251" font-size="11">sighting</text>
+<circle class="ink" cx="693" cy="247.0" r="3"/>
+<rect class="glass" x="712" y="232" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="233" width="126" height="28" rx="8"/>
+<text class="t" x="723" y="251" font-size="11">costanza</text>
+<circle class="ink" cx="829" cy="247.0" r="3"/>
 <rect class="glass" x="32" y="280" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="281" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="299" font-size="11">numen</text>
-<rect class="st-leaf" x="168" y="280" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="281" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="299" font-size="11">curbfind</text>
-<circle class="f-leaf" cx="285" cy="295.0" r="3"/>
+<text class="t" x="43" y="299" font-size="11">cartons</text>
+<circle class="ink" cx="149" cy="295.0" r="3"/>
+<rect class="glass" x="168" y="280" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="281" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="299" font-size="11">tocks</text>
+<circle class="ink" cx="285" cy="295.0" r="3"/>
 <rect class="glass" x="304" y="280" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="281" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="299" font-size="11">brick</text>
-<rect class="st-leaf" x="440" y="280" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="281" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="299" font-size="11">nimble</text>
-<circle class="f-leaf" cx="557" cy="295.0" r="3"/>
+<text class="t" x="315" y="299" font-size="11">keyrate</text>
+<circle class="ink" cx="421" cy="295.0" r="3"/>
+<rect class="glass" x="440" y="280" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="281" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="299" font-size="11">stormy</text>
 <rect class="glass" x="576" y="280" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="281" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="299" font-size="11">cadence</text>
+<text class="t" x="587" y="299" font-size="11">numen</text>
 <rect class="glass" x="712" y="280" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="281" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="299" font-size="11">dream</text>
+<text class="t" x="723" y="299" font-size="11">homeroom</text>
 <rect class="glass" x="32" y="328" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="329" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="347" font-size="11">swing</text>
-<rect class="st-leaf" x="168" y="328" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="329" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="347" font-size="11">nyc</text>
-<circle class="f-leaf" cx="285" cy="343.0" r="3"/>
-<rect class="glass" x="304" y="328" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="329" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="347" font-size="11">keyrate</text>
-<rect class="glass" x="440" y="328" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="329" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="347" font-size="11">weather</text>
-<rect class="glass" x="576" y="328" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="329" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="347" font-size="11">hormuz</text>
-<rect class="glass" x="712" y="328" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="329" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="347" font-size="11">tripwire</text>
-<rect class="glass" x="32" y="376" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="377" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="395" font-size="11">cruise</text>
-<rect class="glass" x="168" y="376" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="377" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="395" font-size="11">homeroom</text>
-<rect class="glass" x="32" y="464" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="465" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="477" font-size="11">joshuatree</text>
-<text class="t2" x="43" y="488" font-size="9">uses turing</text>
-<rect class="glass" x="168" y="464" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="465" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="477" font-size="10">joshuatree-monitor</text>
-<text class="t2" x="179" y="488" font-size="9">uses joshuatree</text>
-<rect class="glass" x="304" y="464" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="465" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="483" font-size="11">plank</text>
-<rect class="glass" x="440" y="464" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="465" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="477" font-size="11">homebrew-plank</text>
-<text class="t2" x="451" y="488" font-size="9">uses plank</text>
-<rect class="glass" x="576" y="464" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="465" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="483" font-size="11">gato</text>
-<rect class="glass" x="32" y="552" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="553" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="565" font-size="11">turing</text>
-<text class="t2" x="43" y="576" font-size="9">uses brain</text>
-<rect class="glass" x="168" y="552" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="553" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="565" font-size="11">paintbar</text>
-<text class="t2" x="179" y="576" font-size="9">uses turing</text>
-<rect class="glass" x="304" y="552" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="553" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="565" font-size="11">brain</text>
-<text class="t2" x="315" y="576" font-size="9">uses notes</text>
-<rect class="glass" x="440" y="552" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="553" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="571" font-size="11">conveyer</text>
-<rect class="glass" x="576" y="552" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="553" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="571" font-size="11">secretary</text>
-<rect class="glass" x="712" y="552" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="553" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="571" font-size="11">agent-101</text>
+<text class="t" x="43" y="347" font-size="11">tether</text>
+<rect class="glass" x="168" y="328" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="329" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="347" font-size="11">flamingo</text>
+<rect class="glass" x="32" y="416" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="417" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="435" font-size="11">coda</text>
+<circle class="ink" cx="149" cy="431.0" r="3"/>
+<rect class="glass" x="168" y="416" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="417" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="435" font-size="11">toroid</text>
+<circle class="ink" cx="285" cy="431.0" r="3"/>
+<rect class="glass" x="304" y="416" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="417" width="126" height="28" rx="8"/>
+<text class="t" x="315" y="435" font-size="11">hamurapi</text>
+<circle class="ink" cx="421" cy="431.0" r="3"/>
+<rect class="glass" x="440" y="416" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="417" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="435" font-size="11">gastown</text>
+<circle class="ink" cx="557" cy="431.0" r="3"/>
+<rect class="glass" x="576" y="416" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="417" width="126" height="28" rx="8"/>
+<text class="t" x="587" y="435" font-size="11">vancouvervice</text>
+<rect class="glass" x="712" y="416" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="417" width="126" height="28" rx="8"/>
+<text class="t" x="723" y="435" font-size="11">joshemon</text>
+<rect class="glass" x="32" y="504" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="505" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="517" font-size="11">joshuatree</text>
+<text class="t2" x="43" y="528" font-size="9">uses turing</text>
+<rect class="glass" x="168" y="504" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="505" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="523" font-size="11">plank</text>
+<rect class="glass" x="304" y="504" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="505" width="126" height="28" rx="8"/>
+<text class="t" x="315" y="517" font-size="11">homebrew-tap</text>
+<text class="t2" x="315" y="528" font-size="9">uses plank</text>
+<rect class="glass" x="440" y="504" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="505" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="517" font-size="11">mirage</text>
+<text class="t2" x="451" y="528" font-size="9">uses joshuatree</text>
+<rect class="glass" x="32" y="592" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="593" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="605" font-size="11">turing</text>
+<text class="t2" x="43" y="616" font-size="9">uses brain</text>
+<rect class="glass" x="168" y="592" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="593" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="605" font-size="11">brain</text>
+<text class="t2" x="179" y="616" font-size="9">uses notes</text>
+<rect class="glass" x="304" y="592" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="593" width="126" height="28" rx="8"/>
+<text class="t" x="315" y="611" font-size="11">secretary</text>
+<rect class="glass" x="440" y="592" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="593" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="605" font-size="11">duke</text>
+<text class="t2" x="451" y="616" font-size="9">uses turing</text>
+<rect class="glass" x="576" y="592" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="593" width="126" height="28" rx="8"/>
+<text class="t" x="587" y="611" font-size="11">tripwire</text>
+<rect class="glass" x="712" y="592" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="593" width="126" height="28" rx="8"/>
+<text class="t" x="723" y="611" font-size="11">grouse</text>
 <rect class="glass" x="32" y="640" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="641" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="659" font-size="10">nulljosh.github.io</text>
+<text class="t" x="43" y="659" font-size="11">jmux</text>
 <rect class="glass" x="168" y="640" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="641" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="659" font-size="11">journal</text>
-<rect class="glass" x="304" y="640" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="641" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="659" font-size="11">authmail</text>
-<rect class="glass" x="440" y="640" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="641" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="659" font-size="11">notes</text>
-<rect class="glass" x="576" y="640" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="641" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="659" font-size="11">dotfiles</text>
-<rect class="glass" x="712" y="640" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="641" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="659" font-size="11">plan</text>
-<rect class="glass" x="32" y="688" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="689" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="707" font-size="11">launch</text>
+<text class="t" x="179" y="659" font-size="11">ebooks</text>
+<rect class="glass" x="32" y="728" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="729" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="747" font-size="11">jaybulb-api</text>
+<rect class="glass" x="168" y="728" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="729" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="747" font-size="10">nulljosh.github.io</text>
+<rect class="glass" x="304" y="728" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="729" width="126" height="28" rx="8"/>
+<text class="t" x="315" y="747" font-size="11">bcgd</text>
+<rect class="glass" x="440" y="728" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="729" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="747" font-size="11">journal</text>
+<rect class="glass" x="576" y="728" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="729" width="126" height="28" rx="8"/>
+<text class="t" x="587" y="747" font-size="11">notes</text>
+<rect class="glass" x="712" y="728" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="729" width="126" height="28" rx="8"/>
+<text class="t" x="723" y="747" font-size="11">noema</text>
 <rect class="glass" x="32" y="776" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="777" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="795" font-size="11">vancouvervice</text>
+<text class="t" x="43" y="795" font-size="11">dotfiles</text>
 <rect class="glass" x="168" y="776" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="777" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="795" font-size="11">hamurapi</text>
+<text class="t" x="179" y="795" font-size="11">plan</text>
 <rect class="glass" x="304" y="776" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="777" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="795" font-size="11">hackrange</text>
-<rect class="glass" x="440" y="776" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="777" width="126" height="28" rx="8"/>
-<rect class="glass" x="576" y="776" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="777" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="795" font-size="11">credis</text>
-<rect class="glass" x="712" y="776" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="777" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="795" font-size="11">erdos-targets</text>
-<rect class="glass" x="32" y="824" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="825" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="843" font-size="11">hessian4</text>
-<rect class="glass" x="168" y="824" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="825" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="843" font-size="11">bank</text>
-<rect class="glass" x="304" y="824" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="825" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="843" font-size="11">canlii-app</text>
-<rect class="glass" x="440" y="824" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="825" width="126" height="28" rx="8"/>
-<text class="t" x="451" y="843" font-size="11">video-speed-ext</text>
-<rect class="glass" x="576" y="824" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="825" width="126" height="28" rx="8"/>
-<text class="t" x="587" y="843" font-size="11">bbgd</text>
-<rect class="st-leaf" x="712" y="824" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="825" width="126" height="28" rx="8"/>
-<text class="t" x="723" y="843" font-size="11">bcgd</text>
-<circle class="f-leaf" cx="829" cy="839.0" r="3"/>
-<rect class="glass" x="32" y="872" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="873" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="891" font-size="11">logans-frenchies</text>
-<circle class="f-gold" cx="146" cy="118" r="2.5"/>
-<circle class="f-gold" cx="282" cy="118" r="2.5"/>
-<circle class="f-gold" cx="554" cy="118" r="2.5"/>
-<circle class="f-gold" cx="826" cy="118" r="2.5"/>
-<circle class="f-gold" cx="146" cy="166" r="2.5"/>
-<circle class="f-leaf" cx="139" cy="118" r="2.5"/>
-<circle class="f-leaf" cx="547" cy="118" r="2.5"/>
-<circle class="f-leaf" cx="683" cy="118" r="2.5"/>
-<circle class="f-leaf" cx="819" cy="118" r="2.5"/>
-<circle class="f-leaf" cx="139" cy="166" r="2.5"/>
-<circle class="f-leaf" cx="547" cy="166" r="2.5"/>
-<circle class="f-leaf" cx="819" cy="166" r="2.5"/>
-<circle class="f-leaf" cx="139" cy="262" r="2.5"/>
-<circle class="f-leaf" cx="275" cy="262" r="2.5"/>
-<circle class="f-leaf" cx="411" cy="310" r="2.5"/>
-<circle class="f-leaf" cx="411" cy="670" r="2.5"/>
-<circle class="f-leaf" cx="683" cy="854" r="2.5"/>
-<circle class="f-leaf" cx="819" cy="854" r="2.5"/>
-<circle class="f-ink" cx="132" cy="118" r="2.5"/>
-<circle class="f-ink" cx="132" cy="166" r="2.5"/>
-<circle class="f-ink" cx="132" cy="262" r="2.5"/>
-<circle class="f-ink" cx="404" cy="670" r="2.5"/>
-<circle class="f-ink" cx="132" cy="494" r="2.5"/>
+<text class="t" x="315" y="795" font-size="11">things</text>
+<rect class="glass" x="32" y="864" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="865" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="883" font-size="11">dream</text>
+<rect class="glass" x="168" y="864" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="865" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="883" font-size="11">fieldbook</text>
+<rect class="glass" x="304" y="864" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="865" width="126" height="28" rx="8"/>
+<text class="t" x="315" y="883" font-size="11">homeqi</text>
+<rect class="glass" x="440" y="864" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="441" y="865" width="126" height="28" rx="8"/>
+<text class="t" x="451" y="883" font-size="11">hormuz</text>
+<rect class="glass" x="576" y="864" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="577" y="865" width="126" height="28" rx="8"/>
+<text class="t" x="587" y="883" font-size="11">authmail</text>
+<rect class="glass" x="712" y="864" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="713" y="865" width="126" height="28" rx="8"/>
+<text class="t" x="723" y="883" font-size="11">bank</text>
+<rect class="glass" x="32" y="912" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="913" width="126" height="28" rx="8"/>
+<text class="t" x="43" y="931" font-size="11">credis</text>
+<rect class="glass" x="168" y="912" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="913" width="126" height="28" rx="8"/>
+<text class="t" x="179" y="931" font-size="11">agent-101</text>
+<rect class="glass" x="304" y="912" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="913" width="126" height="28" rx="8"/>
+<text class="t" x="315" y="931" font-size="11">video-speed-ext</text>
+<circle class="f-plum" cx="282" cy="118" r="2.5"/>
+<circle class="f-plum" cx="826" cy="118" r="2.5"/>
+<circle class="f-plum" cx="146" cy="166" r="2.5"/>
+<circle class="f-plum" cx="418" cy="118" r="2.5"/>
+<circle class="f-sky" cx="275" cy="262" r="2.5"/>
+<circle class="f-sky" cx="411" cy="758" r="2.5"/>
+<circle class="f-sky" cx="411" cy="214" r="2.5"/>
+<circle class="f-sky" cx="139" cy="446" r="2.5"/>
+<circle class="f-sky" cx="819" cy="262" r="2.5"/>
+<circle class="f-sky" cx="411" cy="262" r="2.5"/>
+<circle class="f-sky" cx="547" cy="118" r="2.5"/>
+<circle class="f-sky" cx="275" cy="118" r="2.5"/>
+<circle class="f-sky" cx="275" cy="358" r="2.5"/>
+<circle class="f-sky" cx="411" cy="446" r="2.5"/>
+<circle class="f-sky" cx="683" cy="166" r="2.5"/>
+<circle class="f-sky" cx="411" cy="166" r="2.5"/>
+<circle class="f-sky" cx="411" cy="310" r="2.5"/>
+<circle class="f-sky" cx="819" cy="118" r="2.5"/>
+<circle class="f-sky" cx="139" cy="166" r="2.5"/>
+<circle class="f-sky" cx="275" cy="758" r="2.5"/>
+<circle class="f-sky" cx="683" cy="118" r="2.5"/>
+<circle class="f-sky" cx="683" cy="262" r="2.5"/>
+<circle class="f-sky" cx="547" cy="262" r="2.5"/>
+<circle class="f-leaf" cx="812" cy="262" r="2.5"/>
+<circle class="f-leaf" cx="404" cy="166" r="2.5"/>
+<circle class="f-leaf" cx="812" cy="118" r="2.5"/>
+<circle class="f-leaf" cx="676" cy="118" r="2.5"/>
+<circle class="f-leaf" cx="676" cy="262" r="2.5"/>
+<circle class="f-leaf" cx="540" cy="262" r="2.5"/>
+<circle class="f-leaf" cx="676" cy="894" r="2.5"/>
+<circle class="f-leaf" cx="132" cy="758" r="2.5"/>
+<circle class="f-clay" cx="261" cy="262" r="2.5"/>
+<circle class="f-clay" cx="261" cy="622" r="2.5"/>
+<circle class="f-clay" cx="669" cy="166" r="2.5"/>
+<circle class="f-clay" cx="125" cy="534" r="2.5"/>
+<circle class="f-clay" cx="397" cy="166" r="2.5"/>
+<circle class="f-clay" cx="261" cy="166" r="2.5"/>
 <circle class="f-clay" cx="125" cy="166" r="2.5"/>
-<circle class="f-clay" cx="533" cy="166" r="2.5"/>
-<circle class="f-clay" cx="261" cy="310" r="2.5"/>
-<circle class="f-clay" cx="533" cy="310" r="2.5"/>
-<circle class="f-clay" cx="805" cy="310" r="2.5"/>
-<circle class="f-clay" cx="805" cy="358" r="2.5"/>
-<circle class="f-clay" cx="125" cy="494" r="2.5"/>
-<circle class="f-clay" cx="125" cy="582" r="2.5"/>
-<circle class="f-clay" cx="397" cy="582" r="2.5"/>
-<rect class="tint-gold" x="960" y="91" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="92" width="218" height="42" rx="21"/>
-<text class="t" x="1070" y="110" font-size="13" font-weight="600" text-anchor="middle">Stripe</text>
-<text class="t2" x="1070" y="125" font-size="10" text-anchor="middle">one account · 5</text>
-<rect class="tint-leaf" x="960" y="285" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="286" width="218" height="42" rx="21"/>
-<text class="t" x="1070" y="304" font-size="13" font-weight="600" text-anchor="middle">Supabase</text>
-<text class="t2" x="1070" y="319" font-size="10" text-anchor="middle">spark · 13</text>
-<rect class="tint-ink" x="960" y="349" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="350" width="218" height="42" rx="21"/>
-<text class="t" x="1070" y="368" font-size="13" font-weight="600" text-anchor="middle">Resend</text>
-<text class="t2" x="1070" y="383" font-size="10" text-anchor="middle">mail · 5</text>
-<rect class="tint-clay" x="960" y="413" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="414" width="218" height="42" rx="21"/>
-<text class="t" x="1070" y="432" font-size="13" font-weight="600" text-anchor="middle">Workers AI</text>
-<text class="t2" x="1070" y="447" font-size="10" text-anchor="middle">Cloudflare · 9</text>
-<circle class="f-leaf" cx="36" cy="950" r="3"/><text class="t2" x="46" y="954" font-size="10">live</text>
-<circle class="f-gold" cx="81.6" cy="950" r="3"/><text class="t2" x="91.6" y="954" font-size="10">pending</text>
-<circle class="f-clay" cx="143.4" cy="950" r="3"/><text class="t2" x="153.4" y="954" font-size="10">rejected</text>
-<circle class="hollow" cx="210.60000000000002" cy="950" r="3"/><text class="t2" x="220.60000000000002" y="954" font-size="10">draft</text>
-<text class="t2" x="267.6" y="954" font-size="10">App Store state, newest version per platform · lines carry a shared service · everything hosts on Cloudflare</text>
+<circle class="f-clay" cx="125" cy="118" r="2.5"/>
+<circle class="f-clay" cx="125" cy="262" r="2.5"/>
+<circle class="f-clay" cx="397" cy="622" r="2.5"/>
+<circle class="f-clay" cx="669" cy="622" r="2.5"/>
+<circle class="f-clay" cx="125" cy="622" r="2.5"/>
+<circle class="f-clay" cx="125" cy="894" r="2.5"/>
+<circle class="f-ink" cx="118" cy="166" r="2.5"/>
+<circle class="f-ink" cx="118" cy="262" r="2.5"/>
+<circle class="f-ink" cx="662" cy="262" r="2.5"/>
+<circle class="f-ink" cx="662" cy="894" r="2.5"/>
+<circle class="f-ink" cx="118" cy="534" r="2.5"/>
+<rect class="tint-plum" x="960" y="93" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="94" width="218" height="42" rx="21"/>
+<text class="t" x="1070" y="112" font-size="13" font-weight="600" text-anchor="middle">Stripe</text>
+<text class="t2" x="1070" y="127" font-size="10" text-anchor="middle">web payments · 4</text>
+<rect class="tint-sky" x="960" y="256" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="257" width="218" height="42" rx="21"/>
+<text class="t" x="1070" y="275" font-size="13" font-weight="600" text-anchor="middle">jaybulb-api</text>
+<text class="t2" x="1070" y="290" font-size="10" text-anchor="middle">sign-in and data · 19</text>
+<rect class="tint-leaf" x="960" y="320" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="321" width="218" height="42" rx="21"/>
+<text class="t" x="1070" y="339" font-size="13" font-weight="600" text-anchor="middle">Supabase</text>
+<text class="t2" x="1070" y="354" font-size="10" text-anchor="middle">spark, native builds · 8</text>
+<rect class="tint-clay" x="960" y="384" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="385" width="218" height="42" rx="21"/>
+<text class="t" x="1070" y="403" font-size="13" font-weight="600" text-anchor="middle">Workers AI</text>
+<text class="t2" x="1070" y="418" font-size="10" text-anchor="middle">Cloudflare · 13</text>
+<rect class="tint-ink" x="960" y="448" width="220" height="44" rx="22" filter="url(#sh)"/><rect class="edge" x="961" y="449" width="218" height="42" rx="21"/>
+<text class="t" x="1070" y="467" font-size="13" font-weight="600" text-anchor="middle">Resend</text>
+<text class="t2" x="1070" y="482" font-size="10" text-anchor="middle">mail · 5</text>
+<circle class="ink" cx="36" cy="990" r="3"/><text class="t2" x="46" y="994" font-size="10">on the App Store · coloured dot and line: uses that shared service · code scan and App Store lookup, 2026-11-30</text>
 </svg>

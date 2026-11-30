@@ -1,0 +1,248 @@
+{
+ "out": "fleet.svg (labs root, set by render.py)",
+ "title": "The Fleet",
+ "footer": "code scan and App Store lookup, 2026-11-30",
+ "groups": [
+  {
+   "name": "Apps",
+   "items": [
+    "nimble",
+    "epiphany",
+    "talli",
+    "echo",
+    "patois",
+    "machaon",
+    "melete",
+    "mailbag",
+    "kernel",
+    "pan",
+    "icelus",
+    "elah",
+    "cyllene",
+    "eponym",
+    "bugle",
+    "plain",
+    "blackcomb",
+    "airwell",
+    "scrounger",
+    "atlin",
+    "doorstock",
+    "temida",
+    "sighting",
+    "costanza",
+    "cartons",
+    "tocks",
+    "keyrate",
+    "stormy",
+    "numen",
+    "homeroom",
+    "tether",
+    "flamingo"
+   ]
+  },
+  {
+   "name": "Games",
+   "items": [
+    "coda",
+    "toroid",
+    "hamurapi",
+    "gastown",
+    "vancouvervice",
+    "joshemon"
+   ]
+  },
+  {
+   "name": "Joshua Tree",
+   "items": [
+    "joshuatree",
+    "plank",
+    "homebrew-tap",
+    "mirage"
+   ]
+  },
+  {
+   "name": "AI and agents",
+   "items": [
+    "turing",
+    "brain",
+    "secretary",
+    "duke",
+    "tripwire",
+    "grouse",
+    "jmux",
+    "ebooks"
+   ]
+  },
+  {
+   "name": "Sites and infra",
+   "items": [
+    "jaybulb-api",
+    "nulljosh.github.io",
+    "bcgd",
+    "journal",
+    "notes",
+    "noema",
+    "dotfiles",
+    "plan",
+    "things"
+   ]
+  },
+  {
+   "name": "labs",
+   "items": [
+    "dream",
+    "fieldbook",
+    "homeqi",
+    "hormuz",
+    "authmail",
+    "bank",
+    "credis",
+    "agent-101",
+    "video-speed-ext"
+   ]
+  }
+ ],
+ "services": [
+  {
+   "name": "jaybulb-api",
+   "detail": "sign-in and data",
+   "color": "sky",
+   "uses": [
+    "atlin",
+    "bcgd",
+    "bugle",
+    "coda",
+    "costanza",
+    "doorstock",
+    "echo",
+    "epiphany",
+    "flamingo",
+    "hamurapi",
+    "icelus",
+    "kernel",
+    "keyrate",
+    "machaon",
+    "melete",
+    "nulljosh.github.io",
+    "patois",
+    "sighting",
+    "temida"
+   ]
+  },
+  {
+   "name": "Supabase",
+   "detail": "spark, native builds",
+   "color": "leaf",
+   "uses": [
+    "costanza",
+    "kernel",
+    "machaon",
+    "patois",
+    "sighting",
+    "temida",
+    "authmail",
+    "jaybulb-api"
+   ]
+  },
+  {
+   "name": "Stripe",
+   "detail": "web payments",
+   "color": "plum",
+   "uses": [
+    "epiphany",
+    "machaon",
+    "melete",
+    "talli"
+   ]
+  },
+  {
+   "name": "Resend",
+   "detail": "mail",
+   "color": "ink",
+   "uses": [
+    "melete",
+    "scrounger",
+    "sighting",
+    "authmail",
+    "joshuatree"
+   ]
+  },
+  {
+   "name": "Workers AI",
+   "detail": "Cloudflare",
+   "color": "clay",
+   "uses": [
+    "atlin",
+    "brain",
+    "icelus",
+    "joshuatree",
+    "kernel",
+    "mailbag",
+    "melete",
+    "nimble",
+    "scrounger",
+    "secretary",
+    "tripwire",
+    "turing",
+    "dream"
+   ]
+  }
+ ],
+ "store": [
+  "epiphany",
+  "talli",
+  "echo",
+  "patois",
+  "machaon",
+  "melete",
+  "mailbag",
+  "kernel",
+  "pan",
+  "icelus",
+  "elah",
+  "cyllene",
+  "eponym",
+  "coda",
+  "bugle",
+  "blackcomb",
+  "airwell",
+  "scrounger",
+  "atlin",
+  "hamurapi",
+  "toroid",
+  "gastown",
+  "doorstock",
+  "temida",
+  "sighting",
+  "costanza",
+  "cartons",
+  "tocks",
+  "keyrate"
+ ],
+ "links": [
+  [
+   "joshuatree",
+   "turing"
+  ],
+  [
+   "turing",
+   "brain"
+  ],
+  [
+   "brain",
+   "notes"
+  ],
+  [
+   "mirage",
+   "joshuatree"
+  ],
+  [
+   "homebrew-tap",
+   "plank"
+  ],
+  [
+   "duke",
+   "turing"
+  ]
+ ]
+}
