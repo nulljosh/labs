@@ -652,3 +652,8 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] **Monetization**: How to setup stripe with all apps
   - And publish them etcetera
   - Distribution??? Marketing?
+
+## Ingested 2026-11-29
+- [ ] Labs README is stale (screenshot notes/attachments/2026-11-29/23339-1.png)
+- [ ] Notes screenshots only: Logo inspiration (23376-1.png), Cleanup (23558-1.png), Best in class, Scroll.show, Appslight; images saved in notes/attachments/2026-11-29/ if wanted
+- [ ] ASC: Sightings, Scrounger, Cartons (no detail given)
