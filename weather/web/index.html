@@ -71,6 +71,14 @@
   @keyframes snow{0%{transform:translate(-2px,-6px);opacity:0}25%{opacity:1}100%{transform:translate(2px,10px);opacity:0}}
   @keyframes flash{0%,60%,66%,100%{opacity:.15}62%,64%,70%{opacity:1}}
   @keyframes bob{from{transform:translateY(-1px) rotate(-3deg)}to{transform:translateY(1px) rotate(3deg)}}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:20px;text-align:left}
+  .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(0,0,0,.18)}
+  .card h3{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+  .card b{display:block;font-size:30px;font-weight:300}
+  .card small{color:var(--dim);font-size:13px}
+  html.sky body{background:linear-gradient(180deg,var(--sky1),var(--sky2)) fixed;transition:background .8s}
+  html.sky{--fg:#fff;--dim:rgba(255,255,255,.72);--line:rgba(255,255,255,.2);--cloud:#dfe8f5;--accent:#fff}
+  html.sky button:not(.ghost){color:#10243f}
   .status{color:var(--dim);font-size:14px;min-height:20px}
   footer{color:var(--dim);font-size:13px;padding:24px;text-align:center}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -126,6 +134,7 @@
     <div class="hours" id="hours" tabindex="0" role="region" aria-label="Hourly forecast"></div>
   </section>
   <div class="days" id="days"></div>
+  <div class="cards" id="cards"></div>
 
 <section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What is Weather?</summary><p>The forecast, and nothing else. The temperature now, what it feels like and the week ahead.</p></details><details><summary>How do I pick a place?</summary><p>Type a city or use your location.</p></details><details><summary>Do I need an account?</summary><p>No account, no ads and nothing to install.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Weather?", "acceptedAnswer": {"@type": "Answer", "text": "The forecast, and nothing else. The temperature now, what it feels like and the week ahead."}}, {"@type": "Question", "name": "How do I pick a place?", "acceptedAnswer": {"@type": "Answer", "text": "Type a city or use your location."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No account, no ads and nothing to install."}}]}</script></section>
 </main>
@@ -156,6 +165,15 @@ function icon(code,day=true){
     CLOUD+'<path class="b bolt" d="M34 40l-8 11h6l-3 9 11-13h-6z"/>';
   return `<svg class="wx" viewBox="0 0 64 64" role="img" aria-label="${CODES[code]||''}">${body}</svg>`;
 }
+// Same sky palette as the apps (ios/App/Model.swift Sky.colors): dark enough that white text holds contrast.
+function sky(c,day){
+  const p=[95,96,99].includes(c)?['1B2030','3A4156']:(c>=51&&c<=67)||(c>=80&&c<=82)?(day?['2B3A4F','4A5C74']:['131B2A','2A3A50']):
+    (c>=71&&c<=77)||c===85||c===86?(day?['465A78','6A7E9C']:['1B2740','3D5070']):[45,48,3].includes(c)?(day?['4A5A6E','6B7C90']:['182030','2F3C50']):
+    (day?['1D5FC4','3A86DA']:['0B1530','1B2D55']);
+  const s=document.documentElement.style; s.setProperty('--sky1','#'+p[0]); s.setProperty('--sky2','#'+p[1]);
+  document.documentElement.classList.add('sky'); document.querySelector('meta[name=theme-color]').content='#'+p[0];
+}
+const uvLabel=v=>v<3?'Low':v<6?'Moderate':v<8?'High':v<11?'Very high':'Extreme';
 const isDay=iso=>{const h=+iso.slice(11,13);return h>=6&&h<20};
 const say=m=>$('status').textContent=m;
 const t=c=>Math.round(unit==='F'?c*9/5+32:c)+'°';
@@ -167,7 +185,7 @@ async function geocode(name){
 }
 async function load(p){
   last=p; localStorage.setItem('place',JSON.stringify(p)); say('Loading…');
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=is_day,temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=is_day,temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto`;
   const j=await (await fetch(u)).json(); render(p,j); say('');
 }
 function render(p,j){
@@ -186,6 +204,11 @@ function render(p,j){
   $('days').innerHTML=j.daily.time.map((d,i)=>`<div class="day"><b>${i?new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short'}):'Today'}</b>
     ${icon(j.daily.weather_code[i])}<span class="hi">${t(j.daily.temperature_2m_max[i])}</span> <span class="lo">${t(j.daily.temperature_2m_min[i])}</span>
     <div class="d">${CODES[j.daily.weather_code[i]]||''}</div></div>`).join('');
+  sky(c.weather_code,c.is_day!==0);
+  const d=j.daily, uv=d.uv_index_max?.[0], hm=s=>s?s.slice(11,16):'—';
+  $('cards').innerHTML=(Number.isFinite(uv)?`<div class="card"><h3>UV index</h3><b>${Math.round(uv)}</b><small>${uvLabel(uv)}</small></div>`:'')+
+    (d.sunrise?`<div class="card"><h3>Sunrise</h3><b>${hm(d.sunrise[0])}</b><small>Sunset ${hm(d.sunset[0])}</small></div>`:'')+
+    `<div class="card"><h3>Humidity</h3><b>${c.relative_humidity_2m}%</b><small>Feels like ${t(c.apparent_temperature)}</small></div>`;
 }
 const run=f=>f().catch(e=>say(e.message));
 $('tool').onsubmit=e=>{e.preventDefault(); const q=$('q').value.trim(); if(q) run(async()=>load(await geocode(q)));};
