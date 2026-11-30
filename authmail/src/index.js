@@ -141,8 +141,9 @@ function send(env, t, type, to, link, token) {
 // the honeypot and the rate limits are the gates.
 // ponytail: one list. Joshua Tree's hardware waitlist lives in its own Worker's KV.
 const LIST = "154529c4-2064-4a20-876e-7a8269371987"; // Resend "General": new apps and updates
-// Only domains Joshua owns: heyitsmejosh.com until it lapses (2026-10-13) and jaybulb.com. An unowned name in this list is an open redirect.
-const OURS = /^https:\/\/(([a-z0-9-]+\.)*(heyitsmejosh|jaybulb)\.com|nulljosh\.github\.io)$/;
+// Only domains Joshua owns: jaybulb.com. An unowned name in this list is an open redirect, so heyitsmejosh.com
+// left it when it lapsed (2026-10-13); anyone can register it once it drops.
+const OURS = /^https:\/\/(([a-z0-9-]+\.)*jaybulb\.com|nulljosh\.github\.io)$/;
 const TOKEN_TTL = 48 * 3600;
 
 const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

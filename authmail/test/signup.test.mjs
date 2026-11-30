@@ -4,8 +4,8 @@ import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
 
-const BASE = "https://authmail.heyitsmejosh.com";
-const ORIGIN = "https://roost.heyitsmejosh.com";
+const BASE = "https://authmail.jaybulb.com";
+const ORIGIN = "https://roost.jaybulb.com";
 const realFetch = globalThis.fetch;
 const realNow = Date.now;
 let emails, contacts, requests, keys, deny, upserts, resendDown, env;
@@ -225,9 +225,9 @@ test("honeypot and bad emails send nothing", async () => {
 
 test("navigations get a redirect, and the return URL is checked against the allow-list", async () => {
   const nav = { "Sec-Fetch-Mode": "navigate" };
-  const ok = await signup({ email: "a@example.com", return: "https://roost.heyitsmejosh.com/pricing?x=1#frag" }, nav);
+  const ok = await signup({ email: "a@example.com", return: "https://roost.jaybulb.com/pricing?x=1#frag" }, nav);
   assert.equal(ok.status, 303);
-  assert.equal(ok.headers.get("location"), "https://roost.heyitsmejosh.com/pricing?x=1#signed-up");
+  assert.equal(ok.headers.get("location"), "https://roost.jaybulb.com/pricing?x=1#signed-up");
   const evil = await signup({ email: "b@example.com", return: "https://evil.example/phish" }, nav);
   assert.equal(evil.headers.get("location"), `${ORIGIN}#signed-up`);
   const fail = await signup({ email: "nope" }, nav);
@@ -235,17 +235,17 @@ test("navigations get a redirect, and the return URL is checked against the allo
   // the return URL rides inside the signed token, and the confirm click lands there
   const done = await confirm(tokenFrom(emails[0]));
   assert.equal(done.status, 303);
-  assert.equal(done.headers.get("location"), "https://roost.heyitsmejosh.com/pricing?x=1#subscribed");
+  assert.equal(done.headers.get("location"), "https://roost.jaybulb.com/pricing?x=1#subscribed");
   assert.equal(linkFrom(emails[0]).searchParams.has("r"), false, "the mailed link carries no editable return URL");
 });
 
 test("the confirm link cannot be pointed anywhere: an r parameter is ignored", async () => {
-  await signup({ email: "a@example.com", return: "https://roost.heyitsmejosh.com/pricing" }, { "Sec-Fetch-Mode": "navigate" });
+  await signup({ email: "a@example.com", return: "https://roost.jaybulb.com/pricing" }, { "Sec-Fetch-Mode": "navigate" });
   await signup({ email: "b@example.com" });
-  for (const r of ["https://evil.example/", "https://jaybulb.com/phish", "https://login.jaybulb.com/reset-password", "https://roost.heyitsmejosh.com/elsewhere"]) {
+  for (const r of ["https://evil.example/", "https://jaybulb.com/phish", "https://login.jaybulb.com/reset-password", "https://roost.jaybulb.com/elsewhere"]) {
     const t = tokenFrom(emails[0]);
     const res = await worker.fetch(new Request(`${BASE}/confirm`, { method: "POST", body: form({ t, r }) }), env);
-    assert.equal(res.headers.get("location"), "https://roost.heyitsmejosh.com/pricing#subscribed", `r=${r}`);
+    assert.equal(res.headers.get("location"), "https://roost.jaybulb.com/pricing#subscribed", `r=${r}`);
     const get = await worker.fetch(new Request(`${BASE}/confirm?t=${t}&r=${encodeURIComponent(r)}`), env);
     assert.equal(get.status, 200);
     assert.equal(get.headers.get("location"), null);
@@ -255,16 +255,18 @@ test("the confirm link cannot be pointed anywhere: an r parameter is ignored", a
   assert.equal(home.headers.get("location"), `${ORIGIN}/#subscribed`);
 });
 
-test("jaybulb.com is ours (bought 2026-10-11): it gets CORS, lookalikes still do not", async () => {
+test("jaybulb.com is ours (bought 2026-10-11): it gets CORS, lookalikes and the lapsed heyitsmejosh.com do not", async () => {
   const res = await signup({ email: "a@example.com" }, { Origin: "https://jaybulb.com" });
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("access-control-allow-origin"), "https://jaybulb.com");
-  for (const o of ["https://evilheyitsmejosh.com", "https://heyitsmejosh.com.evil.example", "https://sub.nulljosh.github.io", "http://heyitsmejosh.com",
+  for (const o of ["https://evilheyitsmejosh.com", "https://heyitsmejosh.com.evil.example", "https://sub.nulljosh.github.io", "http://heyitsmejosh.com", "https://heyitsmejosh.com", "https://roost.heyitsmejosh.com",
                    "https://eviljaybulb.com", "https://jaybulb.com.evil.example", "http://jaybulb.com"]) {
     assert.equal((await signup({ email: "c@example.com" }, { Origin: o })).status, 403, o);
   }
   assert.equal((await signup({ email: "d@example.com" }, { Origin: "https://nulljosh.github.io" })).status, 200);
-  assert.equal((await signup({ email: "e@example.com" }, { Origin: "https://heyitsmejosh.com" })).status, 200);
+  // a return URL on the lapsed domain is refused too: the visitor lands back on the posting page instead
+  const nav = await signup({ email: "e@example.com", return: "https://roost.heyitsmejosh.com/pricing" }, { "Sec-Fetch-Mode": "navigate" });
+  assert.equal(nav.headers.get("location"), `${ORIGIN}#signed-up`);
 });
 
 test("infra faults give a clean answer, never an uncaught exception", async () => {
