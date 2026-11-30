@@ -16,5 +16,5 @@ turing, paintbar, brain, conveyer, secretary, agent-101
 ## Sites and infra (7)
 nulljosh.github.io, journal, authmail, notes, dotfiles, plan, launch
 
-## Games, labs, client work (13)
-vancouvervice, hamurabi, hackrange, slicehack, credis, erdos-targets, hessian4, bank, canlii-app, video-speed-ext, bbgd, bcgd, logans-frenchies
+## Games, labs, client work (12)
+vancouvervice, hamurabi, hackrange, credis, erdos-targets, hessian4, bank, canlii-app, video-speed-ext, bbgd, bcgd, logans-frenchies
