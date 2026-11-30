@@ -6,7 +6,7 @@
 Mac Mini M4, Python 3.14, Node 24, xcodegen. Use the `asc` CLI, never the App Store Connect dashboard.
 
 ## Repos
-`~/Documents/Code` is the `labs` repo. Plain folders in it, no repo of their own: bbgd (second garage-door site, not deployed), homeqi, dream, cadence, fieldbook, hormuz, weather, authmail, scripts, runs, launch (post drafts), and the experiments bank, credis, agent-101, video-speed-ext. Everything else is its own repo in a same-named folder, gitignored here and never copied into labs (dotfiles, plan, keyrate, bcgd, doorstock and secretary included; secretary is a standalone public repo, nulljosh/secretary). Labs CI is `.github/workflows/<name>-*.yml`. Private side projects live in `vault/`. `_attic/` and `_external/` are never pushed.
+`~/Documents/Code` is the `labs` repo. Plain folders in it, no repo of their own: bbgd (second garage-door site, not deployed), homeqi, dream, cadence, fieldbook, hormuz, authmail, scripts, runs, launch (post drafts), and the experiments bank, credis, agent-101, video-speed-ext. Everything else is its own repo in a same-named folder, gitignored here and never copied into labs (dotfiles, plan, keyrate, bcgd, doorstock and secretary included; secretary is a standalone public repo, nulljosh/secretary). Labs CI is `.github/workflows/<name>-*.yml`. Private side projects live in `vault/`. `_attic/` and `_external/` are never pushed.
 
 **Once on the Mac Mini, then delete this paragraph (2026-11-21):** labs stopped tracking `dotfiles/` and `plan/`, so pulling it removes those files. `dotfiles` is now only nulljosh/dotfiles, at the same paths, so the `~/.claude` links work again once it is back. If `dotfiles/` has no `.git`: `cd ~/Documents/Code/dotfiles && git init -q && git remote add origin https://github.com/nulljosh/dotfiles.git && git fetch -q origin && git checkout -f -B main origin/main`. If it or `plan/` is already a clone: `git -C <dir> checkout -- . && git -C <dir> pull`. Same for `bcgd/` (stopped tracking it 2026-11-21): it is now two repos. After pulling, move any leftovers in `bcgd/` aside, then `git clone https://github.com/nulljosh/bcgd.git` and `git clone https://github.com/nulljosh/doorstock.git`.
 
@@ -48,7 +48,8 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **cartons** | UPS tracker · 6825115360 |
 | **tocks** | iOS Clock on web, iPhone and Mac (ex-Horula, Worker `clock`) · 6826916379 |
 | **keyrate** | Typing test, many ports · 6830043245 |
-| **homeqi**, **homeroom**, **dream**, **numen**, **weather**, **fieldbook**, **hormuz** | Small web apps |
+| **stormy** | Forecast app, iPhone, Mac and web (ex-Weather, bundle `weather`, Worker `weather`) · 6840893038 |
+| **homeqi**, **homeroom**, **dream**, **numen**, **fieldbook**, **hormuz** | Small web apps |
 | **noema** | STEM lab, a lane per field, `./deploy.sh` |
 | **grouse** (ex-f4lc0n, ex-hackrange) | Pentesting dojo for the Mac, public, `RULES.md` binds every agent there (Pages `hackrange`, hosts f4lc0n and hackrange stay) |
 
