@@ -48,6 +48,8 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **cartons** | UPS tracker · 6825115360 |
 | **tocks** | iOS Clock on web, iPhone and Mac (ex-Horula, Worker `clock`) · 6826916379 |
 | **keyrate** | Typing test, many ports · 6830043245 |
+| **flamingo** | Unofficial GTA VI map: places, missions, collectibles. Web, iPhone, iPad |
+| **tether** | Reconnects a Bluetooth mouse on the Mac from the keyboard |
 | **stormy** | Forecast app, iPhone, Mac and web (ex-Weather, bundle `weather`, Worker `weather`) · 6840893038 |
 | **homeqi**, **homeroom**, **dream**, **numen**, **fieldbook**, **hormuz** | Small web apps |
 | **noema** | STEM lab, a lane per field, `./deploy.sh` |
@@ -59,7 +61,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 `jt-*` folders are git worktrees of joshuatree, one per session. Not projects. Don't move, delete or `git worktree prune` them while a session is on that branch; ask Joshua first.
 
 ### Sites and infra
-**bcgd** (BC Garage Doors website), **nulljosh.github.io** (portfolio, jaybulb.com), **journal** (Jekyll), **notes** (Obsidian source), **brain** (RAG), **jaybulb-api** (Worker on D1/KV: sign-in, data, mail), **authmail** (Resend mail Worker), **tripwire** (CI fixer), **homebrew-tap** (`brew install nulljosh/tap/...`), **dotfiles** (shell, skills).
+**bcgd** (BC Garage Doors website), **nulljosh.github.io** (portfolio, jaybulb.com), **journal** (Jekyll), **notes** (Obsidian source), **brain** (RAG), **jaybulb-api** (Worker on D1/KV: sign-in, data, mail), **authmail** (Resend mail Worker), **tripwire** (CI fixer), **homebrew-tap** (`brew install nulljosh/tap/...`), **dotfiles** (shell, skills), **things** (everything I use, one list), **jmux** (vertical-tab terminal for coding agents), **ebooks** (bot that tweets like you).
 
 Gone, don't mention: sidewise, seamark, conveyer, gato, systems, beep, missing-pets, abraham, canlii-app (lives in temida), code-meta, charters, nimble-web, uprighty, life, school/lingo/parlay, oohaah.
 
