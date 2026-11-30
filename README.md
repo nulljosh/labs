@@ -1,33 +1,49 @@
 # labs
 
-`~/Documents/Code` is this repo. Small projects live here as plain folders with their history kept, and CI for each one sits at the root in `.github/workflows/<name>-*.yml`. Bigger products have their own repos, sit next to these folders, and are gitignored here.
+The small stuff. Each project here is a plain folder with its history kept, and its CI sits at the root in `.github/workflows/<name>-*.yml`. Anything that grows up gets its own repo.
+
+On the Mac Mini, `~/Documents/Code` is this repo, and the other repos sit inside it, gitignored. Elsewhere they sit next to it.
 
 ## In labs
 
-**Apps and sites:** [bcgd](https://github.com/nulljosh/bcgd), [doorstock](https://github.com/nulljosh/doorstock), [bbgd](./bbgd), [homeqi](./homeqi), [dream](./dream), [cadence](./cadence), [fieldbook](./fieldbook)
+**Small web apps**
 
-**Tools:** [hormuz](./hormuz), [weather](./weather), [authmail](./authmail), [dotfiles](./dotfiles), [scripts](./scripts)
+- [dream](./dream): write down a dream, get back what it might mean
+- [fieldbook](./fieldbook): every field of science and math, explained plainly on one page
+- [homeqi](./homeqi): is your home any good? 24 questions, answered from *Good Fengshui*
+- [hormuz](./hormuz): is the Strait of Hormuz open?
 
-**Experiments:** [bank](./bank), [credis](./credis), [agent-101](./agent-101), [video-speed-ext](./video-speed-ext)
+**Tools**
 
-**Notes to self:** [plan](./plan), [launch](./launch) (post drafts), [runs](./runs) (one folder per session worth keeping)
+- [authmail](./authmail): Cloudflare Worker that brands sign-in emails per app and runs the mailing list signup
+- [scripts](./scripts): loose helpers, each one stands alone
 
-Native builds tag `<name>-native-v*` and run through `native-release.yml`. Deploys are by hand with `wrangler`. A push deploys nothing.
+**Experiments**
+
+- [bank](./bank): neobank prototype, sandbox only
+- [credis](./credis): a tiny Redis-protocol server in C
+- [agent-101](./agent-101): the smallest Claude agent that works
+- [video-speed-ext](./video-speed-ext): speed controls for any HTML5 video, Chrome MV3
+
+**Notes to self:** [launch](./launch) (post drafts), [runs](./runs) (one folder per session worth keeping)
+
+Deploys are by hand with `wrangler`. A push deploys nothing. Native builds tag `<name>-native-v*` and run through `native-release.yml`.
 
 ## Not in labs
 
-Nimble, Epiphany, Patois, Echo, Joshua Tree, Turing and the rest of the fleet are their own repos. On 2026-10-29 coda, bugle, horula, hamurapi, noema, toroid, journal, numen, costanza and seamark left labs for their own repos, history kept. Cadence, fieldbook, homeqi and dream are next. `CLAUDE.md` has the full map with what each one is.
+Every app on the App Store and every bigger project is its own repo: Nimble, Epiphany, Talli, Patois, Kernel, Stormy, Joshua Tree, Turing and the rest. Recent moves out, history kept: weather became [stormy](https://github.com/nulljosh/stormy) on 2026-11-30. On 2026-11-21 bcgd split into [bcgd](https://github.com/nulljosh/bcgd), the website, and [doorstock](https://github.com/nulljosh/doorstock), the app, and dotfiles and plan left too. [keyrate](https://github.com/nulljosh/keyrate) left on 2026-11-17, [tripwire](https://github.com/nulljosh/tripwire) on 2026-10-30, and coda, bugle, horula, hamurapi, noema, toroid, journal, numen, costanza and seamark on 2026-10-29.
+
+Cadence is gone, it lives at jaybulb.com/cadence now. `CLAUDE.md` has the full map with what each repo is.
 
 ## Root files
 
 - `CLAUDE.md`: the map of every project, the stack and the house rules
-- `roadmap.md`: cross-project queue
-- `GTM.md`: revenue ledger, what every app costs
-- `REVENUE.md`: the business plan
+- `roadmap.md`: the cross-project queue
+- `GTM.md`: the revenue ledger and what every app costs
 - `SHIPPING.md`: how an app gets from Xcode to the App Store with `asc`
 - `README-TEMPLATE.md`: how a project README is written
 - `fleet.svg`: map of the fleet. `progress.svg`: commit history, made by `scripts/progress-svg.py`
 
-Nothing else lives loose at the root. Old prompts and logs go in `_attic/` (never pushed).
+Nothing else lives loose at the root. Old prompts and logs go in `_attic/`, which is never pushed.
 
 MIT.
