@@ -77,7 +77,7 @@ To regenerate: `asc apps list --paginate`, then `asc versions list --app <id> --
 - No emojis in UI, no demo accounts, secrets in the gitignored `.env`.
 
 ## Repo standard (nimble is the reference)
-README with 80px `icon.svg`, version/MIT badges, live link, Features; no H1 or banner. Plus `LICENSE` (MIT 2026 Joshua Trommel), `SECURITY.md`, `CLAUDE.md` (`AGENTS.md` symlinks it), a 40 to 60 line `WHITEPAPER.md`, `architecture.svg`, CI where tests exist, GitHub description and topics. Every repo has a landing at `<name>.jaybulb.com` where the real app runs under the hero, no device frame, on the shared tokens (reference `airwell/web/index.html`, `eponym/brand/tokens.css`).
+README with 80px `icon.svg`, version/MIT badges, live link, Features; no H1 or banner. Plus `LICENSE` (MIT 2026 Joshua Trommel), `SECURITY.md`, `CLAUDE.md` (no `AGENTS.md`, we do not use Codex), a 40 to 60 line `WHITEPAPER.md`, `architecture.svg`, CI where tests exist, GitHub description and topics. Every repo has a landing at `<name>.jaybulb.com` where the real app runs under the hero, no device frame, on the shared tokens (reference `airwell/web/index.html`, `eponym/brand/tokens.css`).
 
 ## Writing
 tripwire's README is the reference. Short sentences, plain words, talk to one person. No em dashes, emojis, "leverage", "seamlessly", or bullet walls.
