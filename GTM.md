@@ -18,7 +18,7 @@ Every app is free or a dollar. Paid upfront unlocks everything, nobody pays twic
 | Echo (store: Notate) | 6782604262 | $0.99 | free | hero candidate | `echo/docs/MONEY.md` |
 | Kernel | 6792376485 | $0.99 (the voices) | free | hero candidate | `kernel/MONEY.md` |
 | Pan (store: Curvely) | 6794988370 | free | free | catalogue | `pan/MONEY.md` |
-| Icelus | 6794988951 | free | free | catalogue | `icelus/MONEY.md` |
+| Davey | 6794988951 | free | free | catalogue | `davey/MONEY.md` |
 | Eponym | 6794988021 | free | free | catalogue | `eponym/docs/MONEY.md` |
 | Bugle (store: Bugles) | 6787759999 | free | free | catalogue | `bugle/MONEY.md` |
 | Nimble (store: Nimble Answers) | 6807858746 | free | free, Apache 2.0 | catalogue | `nimble/MONEY.md` |
