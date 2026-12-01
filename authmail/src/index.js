@@ -15,7 +15,7 @@ const THEMES = {
   thinkpond: { name: "Melete",          accent: "#4d7c45", match: ["spark", "hikko", "thinkpond", "melete"], icon: "https://melete.jaybulb.com/icon-192.png" },
   echo:      { name: "Echo",            accent: "#0074D9", match: ["echo.jaybulb", "notate", "voxprint"], icon: "https://echo.jaybulb.com/apple-touch-icon.png", paper: "white" },
   coranto:   { name: "Bugle",           accent: "#0059B3", match: ["bugle", "coranto", "inkpress"], icon: "https://bugle.jaybulb.com/apple-touch-icon.png", paper: "white" },
-  glyphbox:  { name: "Glyphbox",        accent: "#1D4ED8", match: ["glyphbox", "wiretext"], icon: "https://glyphbox.jaybulb.com/icon-192.png" },
+  glyphbox:  { name: "Glyphbox",        accent: "#1D4ED8", match: ["glyphbox", "wiretext"], icon: "https://davey.jaybulb.com/icon-192.png" },
 };
 const DEFAULT = { name: "Jaybulb", accent: "#111111" };
 
