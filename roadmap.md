@@ -657,3 +657,9 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] Labs README is stale (screenshot notes/attachments/2026-11-29/23339-1.png)
 - [ ] Notes screenshots only: Logo inspiration (23376-1.png), Cleanup (23558-1.png), Best in class, Scroll.show, Appslight; images saved in notes/attachments/2026-11-29/ if wanted
 - [ ] ASC: Sightings, Scrounger, Cartons (no detail given)
+
+## Ingested 2026-12-07
+- [ ] (Note "Asc") App list with no other detail: Kernel, Flamingo, Stormy, Scrounger, Sighting, Cartons. Q: next up on App Store Connect, in that order?
+- [ ] (Note "ProductHunt") Stale names: Plaintxt, Notate.
+- [ ] (Note "GitHub") README needs a standard across all repos, structure and design etc.
+- [ ] (Notes "Security", "Cloudflare") Read-only post-quantum crypto audit across the repos. Prompts are in the vault, `x-cloudflare-and-infra.md`.
