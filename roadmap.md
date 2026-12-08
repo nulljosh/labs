@@ -663,3 +663,6 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] (Note "ProductHunt") Stale names: Plaintxt, Notate.
 - [ ] (Note "GitHub") README needs a standard across all repos, structure and design etc.
 - [ ] (Notes "Security", "Cloudflare") Read-only post-quantum crypto audit across the repos. Prompts are in the vault, `x-cloudflare-and-infra.md`.
+
+## Ingested 2026-12-08
+- [ ] Liquid Glass: update our skill (`ui`, and `apple` where it covers glass) to follow Apple's guidelines, then run it across Joshua Tree. https://developer.apple.com/documentation/technologyoverviews/liquid-glass (Question: Joshua Tree's version 20 plan says flat shapes, no glass. Is this for the versions before 20?)
