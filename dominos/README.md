@@ -25,6 +25,6 @@ Python 3, no dependencies. Read-only: it never places an order.
 
 ## Notes
 
-- Prices are coupon prices from the menu. Delivery fee and tax come from `price-order`, which fails while a store is offline.
+- Prices are coupon prices from the menu. The old `price-order` endpoint returns `StoreConnectionError` for every Canadian store (checked 2026-12-10), so there are no live totals. It still validates coupons: a coupon comes back `Fulfilled` when the items qualify. The delivery fee is in each store's `/status` profile (`DeliveryFee`).
 - Deal parsing reads the coupon names, so check the winner's name before you order.
 - Coupon codes work over the phone too: read them out when you call.
