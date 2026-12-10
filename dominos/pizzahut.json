@@ -1,0 +1,29 @@
+{
+  "chain": "Pizza Hut",
+  "source": "pizzahut.ca public deals and menu pages, read by hand. There is no public API, so this is a snapshot.",
+  "as_of": "2026-12-10",
+  "store": "Surrey, #103 - 2711 192nd Street",
+  "phone": "604-536-5000",
+  "delivery_fee": 4.75,
+  "delivery_minimum": 15.00,
+  "tax": 0.05,
+  "sizes": {
+    "medium": {"inches": 12, "base": 14.99},
+    "large": {"inches": 14, "base": 17.99}
+  },
+  "topping": 2.50,
+  "coupons": [
+    {"name": "40% Off Medium and Large Pizzas", "percent": 40, "sizes": ["medium", "large"], "max_pizzas": 4,
+     "note": "Regular price only. Pan, handcrafted or thin crust."}
+  ],
+  "deals": [
+    {"name": "Medium 2-topping pizza", "size": "medium", "pizzas": 1, "price": 10.99, "toppings": 2},
+    {"name": "Two Medium Pizzas Deal", "size": "medium", "pizzas": 2, "price": 27.99, "toppings": 3, "note": "Online only"},
+    {"name": "Triple Pizza Box", "size": "medium", "pizzas": 3, "price": 37.99, "toppings": 2},
+    {"name": "Large Favourites Deal", "size": "large", "pizzas": 1, "price": 17.99, "toppings": 0,
+     "note": "Set recipes only (Canadian, Duo Pepperoni, Cheddar Bacon Ranch and others)"},
+    {"name": "2 Medium Pizzas and Wings Meal", "size": "medium", "pizzas": 2, "price": 32.99, "toppings": 2, "extras": "8 boneless bites, 1 dip"},
+    {"name": "Triple Treat Box", "size": "medium", "pizzas": 2, "price": 39.95, "toppings": 2, "extras": "breadsticks, dip, 8 boneless bites, dessert pizza"},
+    {"name": "Game Day Meal", "size": "medium", "pizzas": 2, "price": 41.99, "toppings": 3, "extras": "14 boneless bites, 2 dips, 2L Pepsi"}
+  ]
+}
