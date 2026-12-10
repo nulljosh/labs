@@ -79,6 +79,7 @@ def status(store_id: str) -> dict:
         "online_status": p.get("OnlineStatusCode"),
         "last_seen": p.get("StoreAsOfTime"),
         "delivery_minimum": p.get("MinimumDeliveryOrderAmount"),
+        "delivery_fee": p.get("DeliveryFee"),
         "wait": p.get("ServiceMethodEstimatedWaitMinutes") or {},
         "verdict": "taking online orders" if online else (
             "open, but online ordering is down: call the store" if p.get("IsOpen") else "closed"),
