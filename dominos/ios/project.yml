@@ -1,0 +1,27 @@
+name: PizzaIndex
+options:
+  bundleIdPrefix: com.jaybulb
+  deploymentTarget:
+    iOS: "17.0"
+projectFormat: xcode15_0
+targets:
+  PizzaIndex:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - path: ../pizzahut.json
+        buildPhase: resources
+      - path: ../index.json
+        buildPhase: resources
+        optional: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaybulb.pizzaindex
+        PRODUCT_NAME: PizzaIndex
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Pizza Index
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        TARGETED_DEVICE_FAMILY: "1"
