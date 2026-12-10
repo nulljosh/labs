@@ -28,3 +28,11 @@ Python 3, no dependencies. Read-only: it never places an order.
 - Prices are coupon prices from the menu. The old `price-order` endpoint returns `StoreConnectionError` for every Canadian store (checked 2026-12-10), so there are no live totals. It still validates coupons: a coupon comes back `Fulfilled` when the items qualify. The delivery fee is in each store's `/status` profile (`DeliveryFee`).
 - Deal parsing reads the coupon names, so check the winner's name before you order.
 - Coupon codes work over the phone too: read them out when you call.
+
+## Deal index
+
+`index.py` ranks the cheapest way to get 1, 2 or 3 pizzas delivered, all in (delivery and GST, no tip). Domino's comes live from the store API above. Pizza Hut has no public API, so it comes from `pizzahut.json`, a hand-read snapshot of its public deals page; its totals match two real checkouts (see `test_index.py`).
+
+```
+python3 index.py "<street>" "<City, PROV POSTAL>"   # writes index.json and index.html
+```
