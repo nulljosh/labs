@@ -52,7 +52,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **tether** | Reconnects a Bluetooth mouse on the Mac from the keyboard |
 | **stormy** | Forecast app, iPhone, Mac and web (ex-Weather, bundle `weather`, Worker `weather`) · 6840893038 |
 | **homeqi**, **homeroom**, **dream**, **numen**, **fieldbook**, **hormuz** | Small web apps |
-| **noema** | STEM lab, a lane per field, `./deploy.sh` |
+| **ergot** | STEM lab, a lane per field, `./deploy.sh` |
 | **grouse** (ex-f4lc0n, ex-hackrange) | Pentesting dojo for the Mac, public, `RULES.md` binds every agent there (Pages `hackrange`, hosts f4lc0n and hackrange stay) |
 
 ### Big projects
