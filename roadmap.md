@@ -666,3 +666,8 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 
 ## Ingested 2026-12-08
 - [ ] Liquid Glass: update our skill (`ui`, and `apple` where it covers glass) to follow Apple's guidelines, then run it across Joshua Tree. https://developer.apple.com/documentation/technologyoverviews/liquid-glass (Question: Joshua Tree's version 20 plan says flat shapes, no glass. Is this for the versions before 20?)
+
+## Ingested 2026-12-14
+- [ ] (Note "Neglected") Apps that have had no attention lately, in this order: Cartons, Sighting, Scrounger, Mailbag, Kernel (latest), Stormy, Flamingo, Cyllene, Melete, Davey, Gastown.
+- [ ] (Note "Mobbin") "Bump Mobbin skill to use inspicado.com. It's more open and free etcetera. And rename skill to more generic UI something." Skill lives in `dotfiles/claude/skills/mobbin`; a `ui` skill already exists, so pick another name.
+- [ ] (Note "Reddit") Respond to post. Make a bot for it. Same with Twitter. Refresh the posts, plus a Product Hunt tweet. Replies and posts need Joshua's yes.
