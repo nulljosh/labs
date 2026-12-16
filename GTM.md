@@ -25,7 +25,7 @@ Every app is free or a dollar. Paid upfront unlocks everything, nobody pays twic
 | Airwell | 6810806058 | free | free | catalogue | `airwell/MONEY.md` |
 | Toroid | 6806324937 | free | free | catalogue | `toroid/MONEY.md` |
 | Gastown | 6782618198 | free | free | catalogue | `gastown/docs/MONEY.md` |
-| Cartons | 6825115360 | free | free | catalogue | `cartons/MONEY.md` |
+| Cartons | 6825115360 | free | free | catalogue | `cartons/docs/MONEY.md` |
 | Talli | 6782366555 | free | Stripe $1 | free on purpose, a disability tool | `talli/docs/MONEY.md` |
 | Machaon | 6785764864 | free | Stripe $1 | catalogue | `machaon/docs/MONEY.md` |
 | Melete (store: Thinkpond) | 6785162492 | free | Stripe $1 | catalogue | `melete/MONEY.md` |
