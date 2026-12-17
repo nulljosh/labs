@@ -671,3 +671,14 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] (Note "Neglected") Apps that have had no attention lately, in this order: Cartons, Sighting, Scrounger, Mailbag, Kernel (latest), Stormy, Flamingo, Cyllene, Melete, Davey, Gastown.
 - [ ] (Note "Mobbin") "Bump Mobbin skill to use inspicado.com. It's more open and free etcetera. And rename skill to more generic UI something." Skill lives in `dotfiles/claude/skills/mobbin`; a `ui` skill already exists, so pick another name.
 - [ ] (Note "Reddit") Respond to post. Make a bot for it. Same with Twitter. Refresh the posts, plus a Product Hunt tweet. Replies and posts need Joshua's yes.
+
+## Ingested 2026-12-17
+- [ ] (Note "Reddit") Build a bot that responds to comments like these on the jmux post (notes/attachments/2026-12-17/24230-1.png). Unanswered questions on the jmux post: dawedev asks what happens to a worktree once its branch is merged or dropped, does jmux remove it; partrita asks whether the sidebar reads the agents' hooks or system notifications, and suggests last event plus timestamp per pane instead of one waiting dot; paulsonfanboy134 asks if you really need multiple agents at once. 6 comments in all. Same ask as the 2026-12-14 Reddit item; replies need Joshua's yes.
+- [ ] (Note "Product hunt") And Twitter: the skill should update stale posts too.
+- [ ] (Note "License") Create a skill that works out which license to use for code and creates it for us. (Note said "for cool".)
+- [ ] (Note "Muse") See if we can direct it with Claude. Then post some things on Facebook Marketplace, pave the way, then post there and on Scrounger. Posts need Joshua's yes. (Question: which Muse?)
+- [ ] (Note "Mac") New app idea: a little Apple app that scans the Mac's specs and estimates how much it is worth if you were to sell it right now.
+- [ ] (Note "Transit") New app idea: native transit app.
+- [ ] (Note "Stanza") Title only. Question: Costanza (Co-Stanza on the store)? What was wanted?
+- [ ] (Note "Journal") Overview. iOS app blueprints(?)
+- [ ] (Note "Labs") "Dissect". One word only. Question: break labs up into repos, or audit it?
