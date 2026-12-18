@@ -14,7 +14,7 @@ Every app is free to download, with a 3-day free trial and then Pro at $1.99 a m
 
 | App | ASC | Store price | Web | Role in the plan | Plan |
 |---|---|---|---|---|---|
-| Epiphany | 6779522175 | $1.00 | Stripe $1 (Premium) | hero candidate | `epiphany/MONEY.md` |
+| Epiphany | 6779522175 | $1.00, free next version | Web Pro $1.99/$14.99 live, 3-day trial; App Store plans drafted | hero candidate | `epiphany/MONEY.md` |
 | Echo (store: Notate) | 6782604262 | $0.99 | free | hero candidate | `echo/docs/MONEY.md` |
 | Kernel | 6792376485 | $0.99 (the voices) | free | hero candidate | `kernel/MONEY.md` |
 | Pan (store: Curvely) | 6794988370 | free | free | catalogue | `pan/MONEY.md` |
@@ -29,7 +29,7 @@ Every app is free to download, with a 3-day free trial and then Pro at $1.99 a m
 | Talli | 6782366555 | free | Stripe $1 | free on purpose, a disability tool | `talli/docs/MONEY.md` |
 | Machaon | 6785764864 | free | Stripe $1 | catalogue | `machaon/docs/MONEY.md` |
 | Melete (store: Thinkpond) | 6785162492 | free | Stripe $1 | catalogue | `melete/MONEY.md` |
-| Patois | 6783501611 | free | free | catalogue | `patois/MONEY.md` |
+| Patois | 6783501611 | free | Web Pro $1.99/$14.99 live, 3-day trial; App Store plans drafted | catalogue | `patois/MONEY.md` |
 | Mailbag | 6811141466 | free | free | catalogue | `mailbag/MONEY.md` |
 | Coda (store: Quotestreak) | 6804394619 | free | free | catalogue | `coda/MONEY.md` |
 | Blackcomb | 6809355192 | free | free | free on purpose, a browser | `blackcomb/MONEY.md` |
