@@ -8,7 +8,7 @@ Revenue (App Store, first sale 2026-10-09 to 2026-12-17, from Apple's reports): 
 
 ## Rules
 
-Every app is free to download, with a 3-day free trial and then Pro at $1.99 a month or $14.99 a year (Joshua, 2026-12-17; replaces "no subscriptions" of 2026-10-01). Kernel is $4.99 and $39.99. Web buys go through Stripe, iPhone and Mac through StoreKit. `/payment` sets an app up and checks it with a real payment, then refunds it. Temida, Sighting, Elah, Blackcomb, Plaintxt and Doorstock stay free. No app is submitted without Joshua's yes. The ledger below shows what is live today, not the target. Joshua Tree the OS is free forever; its money is hardware. Anyone who got an app free keeps it free.
+Every app is free to download, with a 3-day free trial and then Pro at $1.99 a month or $14.99 a year (Joshua, 2026-12-17; replaces "no subscriptions" of 2026-10-01). Kernel is $4.99 and $39.99. Flamingo, Talli, Scrounger and Coda stay free (2026-12-18). Web buys go through Stripe, iPhone and Mac through StoreKit. `/payment` sets an app up and checks it with a real payment, then refunds it. Temida, Sighting, Elah, Blackcomb, Plaintxt and Doorstock stay free. No app is submitted without Joshua's yes. The ledger below shows what is live today, not the target. Joshua Tree the OS is free forever; its money is hardware. Anyone who got an app free keeps it free.
 
 ## Ledger
 
