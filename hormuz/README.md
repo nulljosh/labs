@@ -18,7 +18,8 @@ Hormuz checks. Live map of the strait, live WTI crude price with a daily/monthly
 - **Open or closed.** Computed from IMF PortWatch daily transits, not the headline.
 - **Oil price.** WTI crude, daily/monthly/yearly, drawn live.
 - **Long or short.** A momentum read off the chart you're looking at.
-- **The reasoning.** A scroll-down explainer that gets denser the further you read, like an eye chart.
+- **85 tiles.** One for each ship on a normal day, lit for the ones that still get through.
+- **The story.** How it shut, date by date.
 
 ## Platforms
 
@@ -29,7 +30,7 @@ Hormuz checks. Live map of the strait, live WTI crude price with a daily/monthly
 ## API
 
 ```
-GET /api/status          → { open, last_closure, note }
+GET /api/status          → { open, transits_per_day, baseline_per_day, as_of, last_closure, note, source, history }
 GET /api/oil?range=5d    → { price, prevClose, timestamps, closes }
 ```
 

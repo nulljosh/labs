@@ -3,132 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#c93a0a">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Is the Strait of Hormuz Closed?</title>
 <meta name="description" content="Is the Strait of Hormuz closed? A live answer from real ship counts, plus WTI crude and a long/short read.">
+<meta property="og:title" content="Is the Strait of Hormuz Closed?">
+<meta property="og:description" content="A live answer from real ship counts, plus WTI crude.">
+<meta property="og:url" content="https://hormuz.jaybulb.com/">
+<link rel="canonical" href="https://hormuz.jaybulb.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="https://jaybulb.com/tokens.css">
-<link rel="stylesheet" href="https://jaybulb.com/landing.css">
 <style>
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --color-bg: #fff; --color-bg2: #f5f5f7; --color-hairline: #e5e5ea; } }
-:root { --accent: #c93a0a; --open: #248a3d; --closed: #d70015; --map-filter: saturate(.7); --scrim: rgba(255,255,255,.72); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #ff7a45; --open: #30d158; --closed: #ff453a; --map-filter: invert(.92) hue-rotate(180deg) saturate(.6) brightness(.85); --scrim: rgba(0,0,0,.6); } }
+/* Layout follows joshuatree.jaybulb.com: pill nav, one big scene card, centred headings, hairline rows.
+   Colour and type are Hormuz's own (brand/BRAND.md). */
+:root { color-scheme: light dark; --bg: #fff; --card: #f5f5f7; --text: #1d1d1f; --text2: #5f6168; --text3: #8e9097; --border: #e3e5e9;
+  --accent: #c93a0a; --open: #248a3d; --closed: #d70015; }
+@media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --text2: #a1a1a8; --text3: #74747c; --border: #2f3033;
+  --accent: #ff7a45; --open: #30d158; --closed: #ff453a; }
+  .map { filter: invert(.92) hue-rotate(180deg) saturate(.6) brightness(.9); } }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { background: var(--bg); color: var(--text); font: 400 17px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Lato, "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 4px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 2px; }
+h1, h2 { text-wrap: balance; } p, dd { text-wrap: pretty; }
+:focus-visible { outline: 4px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--bg); padding: 10px 16px; border-radius: 999px; } .skip:focus { top: 12px; }
 
-/* the live map is the product behind the hero */
-.lp-hero { position: relative; min-height: 88vh; display: grid; place-items: center; overflow: hidden; text-align: center; padding: 6rem 1.25rem 4rem; }
-.lp-hero iframe { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); border: 0; filter: var(--map-filter); pointer-events: none; }
-.lp-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, var(--scrim) 0%, var(--scrim) 35%, transparent 75%), linear-gradient(180deg, transparent 60%, var(--bg)); }
-.hero-copy { position: relative; z-index: 1; max-width: 680px; }
-.lp-mark img { border-radius: 22%; }
-h1 { font-size: clamp(3.25rem, 11vw, 6rem); font-weight: 800; letter-spacing: -.045em; line-height: 1; margin: 1rem 0 .75rem; }
-h1.closed { color: var(--closed); } h1.open { color: var(--open); }
-.lp-lede { font-size: clamp(1.1rem, 2.4vw, 1.35rem); color: var(--text2); }
-.lp-cta { margin-top: 2rem; }
+.nav { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; justify-content: center; padding: 14px 16px 0; pointer-events: none; }
+.pill { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); box-shadow: 0 8px 28px -12px rgba(8, 18, 36, .4); }
+.brand { display: flex; align-items: center; gap: 8px; margin-right: 10px; font-weight: 600; } .brand img { display: block; }
+.link { color: var(--text2); font-size: 13px; padding: 8px 10px; border-radius: 999px; } .link:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.cta { margin-left: 6px; background: #c93a0a; color: #fff; font-size: 13px; font-weight: 600; line-height: 20px; padding: 8px 16px; border-radius: 999px; font-variant-numeric: tabular-nums; }
 
-section { padding: 2rem 1.25rem 5rem; }
-.shot { max-width: 620px; margin: 0 auto; padding: 2rem 2rem 1.5rem; border-radius: 28px; background: var(--bg2); border: 1px solid var(--border); }
-.shot-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
-.shot-label { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text2); }
-.shot-num { font-size: 4rem; font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-top: .4rem; }
-.shot-num small { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--text2); margin-left: .35rem; }
-.shot-num span { font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; margin-left: .75rem; }
+.hero { padding: 12px 12px 0; text-align: center; }
+.scene { position: relative; isolation: isolate; overflow: hidden; border-radius: 28px; min-height: min(92svh, 880px); display: flex; flex-direction: column; align-items: center; padding: clamp(112px, 18vh, 180px) 20px 32px; background: #17406f; color: #fff; }
+.scene > svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.ask { font-size: clamp(17px, 1.6vw, 20px); font-weight: 600; color: rgba(255, 255, 255, .92); }
+h1 { font-size: clamp(52px, 9vw, 116px); font-weight: 700; line-height: 1.02; letter-spacing: -.04em; margin: 8px 0 0; text-shadow: 0 2px 24px rgba(6, 18, 38, .35); font-variant-numeric: tabular-nums; }
+h1 em { font-style: normal; color: #ffc59a; }
+.lede { max-width: 40ch; text-wrap: balance; margin: 18px auto 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.5; color: rgba(255, 255, 255, .92); }
+.btns { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 600; background: #fff; color: #1d1d1f; border: 1px solid #fff; }
+.btn.ghost { background: rgba(6, 18, 38, .42); color: #fff; border-color: rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } .btn:hover { opacity: .9; }
+.chip { display: inline-flex; align-items: center; gap: 10px; height: 34px; margin-top: 24px; padding: 0 14px 0 6px; border-radius: 999px; background: rgba(6, 18, 38, .5); border: 1px solid rgba(255, 255, 255, .18); font: 500 13px/1 ui-monospace, "SF Mono", Menlo, monospace; white-space: nowrap; }
+.chip b { padding: 6px 10px; border-radius: 999px; background: rgba(255, 197, 154, .18); color: #ffc59a; font-weight: 600; }
+.chip span::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -.15em; background: #ffc59a; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+/* the dock: 85 glass tiles, one per ship on a normal day, lit for the ones that still get through */
+.dock { margin-top: auto; padding: 16px 18px 12px; border-radius: 24px; background: rgba(6, 18, 38, .38); border: 1px solid rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+#fleet { --s: clamp(11px, 1.9vw, 22px); display: grid; grid-template-columns: repeat(17, var(--s)); gap: calc(var(--s) * .28); justify-content: center; }
+#fleet i { height: var(--s); border-radius: 24%; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .26); transition: background .4s ease; }
+#fleet i.on { background: #ff8a4c; border-color: #ffd3b5; box-shadow: 0 0 14px rgba(255, 138, 76, .8); }
+#fleet-cap { margin-top: 10px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .92); }
+
+.sec { max-width: 980px; margin: 0 auto; padding: 88px 20px 0; }
+h2 { font-size: clamp(30px, 4vw, 40px); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; text-align: center; }
+.sub { max-width: 480px; margin: 12px auto 36px; text-align: center; color: var(--text2); }
+.sub a, .rows a { color: var(--accent); } .sub a:hover { text-decoration: underline; }
+.card { padding: 28px 28px 20px; border-radius: 28px; background: var(--card); }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.num { font-size: clamp(44px, 12vw, 56px); font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.num small, .num span { font-size: 17px; font-weight: 500; letter-spacing: 0; margin-left: 8px; } .num small { color: var(--text2); } .num span { font-weight: 600; white-space: nowrap; }
 .up { color: var(--open); } .down { color: var(--closed); }
-canvas { display: block; width: 100%; height: 200px; margin: 1.25rem 0 .5rem; touch-action: pan-y; cursor: crosshair; }
-.readout { font-size: .85rem; color: var(--text2); font-variant-numeric: tabular-nums; min-height: 1.4em; }
-.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent); }
-.seg button { font: inherit; font-size: .85rem; font-weight: 600; border: 0; background: none; color: var(--text2); padding: .35rem .9rem; border-radius: 999px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-.signal { display: flex; gap: .9rem; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-.badge { font-weight: 800; font-size: .95rem; letter-spacing: .04em; padding: .4rem .9rem; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }
-.signal p { font-size: .9rem; color: var(--text2); line-height: 1.45; }
+canvas { display: block; width: 100%; height: 280px; margin: 24px 0 10px; touch-action: pan-y; cursor: crosshair; }
+.read { font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; min-height: 1.45em; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 620px; margin: 36px auto 0; text-align: center; }
+.facts b { display: block; font-size: 36px; line-height: 1.2; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .facts span { font-size: 13px; color: var(--text2); }
+.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.seg button { font: inherit; font-size: 15px; font-weight: 600; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--text2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.signal { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.badge { font-weight: 700; font-size: 15px; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); }
+.signal p { font-size: 15px; color: var(--text2); }
+.map { display: block; width: 100%; height: 460px; border: 0; border-radius: 28px; }
+.rows { max-width: 760px; margin: 0 auto; border-top: 1px solid var(--border); }
+.rows div { display: grid; grid-template-columns: 150px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--border); } .rows dt { font-weight: 600; } .rows dd { color: var(--text2); }
+.faq { max-width: 760px; margin: 32px auto 0; border-top: 1px solid var(--border); }
+.faq details { border-bottom: 1px solid var(--border); }
+.faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-weight: 600; cursor: pointer; list-style: none; } .faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--text3); font-weight: 400; } .faq [open] summary::after { content: "\2212"; } .faq p { padding: 0 32px 18px 0; color: var(--text2); }
 
-.says { list-style: none; max-width: 860px; margin: 1rem auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; color: var(--text2); font-size: .975rem; line-height: 1.5; }
-.says b { display: block; color: var(--text); font-weight: 650; margin-bottom: .25rem; }
+footer { max-width: 980px; margin: 0 auto; padding: 120px 20px 32px; }
+.story { display: grid; grid-template-columns: 96px 1fr; gap: 32px; align-items: start; } .story img { display: block; width: 96px; height: 96px; }
+.story h2 { text-align: left; font-size: clamp(36px, 5.2vw, 60px); line-height: 1.06; letter-spacing: -.045em; } .story p { max-width: 56ch; margin-top: 18px; color: var(--text2); }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--border); font-size: 15px; }
+.cols h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; } .cols a { display: block; padding: 5px 0; color: var(--text2); } .cols a:hover { color: var(--accent); }
+.legal { margin-top: 40px; font-size: 13px; color: var(--text2); }
 
-.foot { padding: 3.5rem 1.5rem 1.5rem; border-top: 1px solid var(--border); }
-.foot-top { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2.5rem; }
-.foot-brand { display: grid; gap: .5rem; align-content: start; }
-.foot-brand img { border-radius: 10px; }
-.foot-brand b { font-size: 2rem; line-height: 1; letter-spacing: -.03em; }
-.foot-brand p, .legal { color: var(--text2); font-size: .9rem; }
-.foot-cols { display: flex; gap: 3rem; flex-wrap: wrap; }
-.foot-cols div { display: grid; gap: .45rem; align-content: start; }
-.foot-cols .label { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); }
-.foot-cols a { font-size: .95rem; } .foot-cols a:hover { color: var(--accent); }
-.legal { max-width: 960px; margin: 3rem auto 0; font-size: .8rem; }
-.legal a { text-decoration: underline; }
-
-@media (max-width: 700px) { .says { grid-template-columns: 1fr; gap: 1.25rem; text-align: center; } .shot { padding: 1.5rem 1.1rem 1.1rem; } .shot-num { font-size: 3.1rem; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (max-width: 640px) {
+  .link { display: none; } .scene { min-height: 88svh; padding-top: 104px; } .btn { min-width: 220px; } .chip { margin-bottom: 28px; } .dock { padding: 14px 14px 10px; }
+  .sec { padding-top: 64px; } .card { padding: 22px 18px 16px; border-radius: 24px; } canvas { height: 210px; } .map { height: 360px; border-radius: 24px; }
+  .rows div { grid-template-columns: 1fr; gap: 4px; } .facts b { font-size: 28px; } .signal { align-items: flex-start; }
+  footer { padding-top: 88px; } .story { grid-template-columns: 1fr; gap: 20px; } .story img { width: 72px; height: 72px; } .cols { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chip span::after { animation: none; } #fleet i { transition: none; } }
 </style>
 </head>
 <body id="top">
-<main>
-<header class="lp-hero">
-  <iframe title="Live map of the Strait of Hormuz" tabindex="-1" aria-hidden="true"
-    src="https://www.google.com/maps?q=26.5667,56.25&z=8&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>
-  <div class="hero-copy">
-    <span class="lp-mark"><img src="/icon.svg" alt="" width="56" height="56"></span>
-    <p class="shot-label" style="margin-top:1rem">Is the Strait of Hormuz closed?</p>
-    <h1 id="answer">Checking.</h1>
-    <p class="lp-lede" id="lede">Counting ships, not headlines.</p>
-    <div class="lp-cta">
-      <a href="#ships" class="lp-btn lp-solid">See the ships</a>
-      <a href="#oil" class="lp-btn">Oil price</a>
-    </div>
-  </div>
-</header>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Hormuz"><div class="pill">
+  <a class="brand" href="#top"><img src="/icon.svg" alt="" width="22" height="22">Hormuz</a>
+  <a class="link" href="#ships">Ships</a><a class="link" href="#map">Map</a><a class="link" href="#story">Story</a><a class="link" href="#faq">FAQ</a>
+  <a class="cta" id="nav-px" href="#oil">Oil price</a>
+</div></nav>
 
-<section id="ships">
-  <div class="shot">
-    <div class="shot-head"><p class="shot-label">Ships through the strait</p><p class="readout" id="ships-asof"></p></div>
-    <p class="shot-num"><b id="ships-now">...</b><small>a day</small><span id="ships-vs"></span></p>
+<main id="main">
+<header class="hero"><div class="scene">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2747"/><stop offset=".45" stop-color="#215488"/><stop offset=".78" stop-color="#7f9dbd"/><stop offset="1" stop-color="#ffad78"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe0bf"/><stop offset=".18" stop-color="#ffb27c" stop-opacity=".85"/><stop offset="1" stop-color="#ff8a4c" stop-opacity="0"/></radialGradient>
+      <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98f6e"/><stop offset=".25" stop-color="#55799f"/><stop offset="1" stop-color="#1c4a7c"/></linearGradient>
+      <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6d9f"/><stop offset="1" stop-color="#143a66"/></linearGradient>
+      <linearGradient id="w3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#235488"/><stop offset="1" stop-color="#0b2444"/></linearGradient>
+      <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".6" stop-color="#ffe3cc" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+    </defs>
+    <rect width="1600" height="640" fill="url(#sky)"/>
+    <circle cx="1130" cy="628" r="340" fill="url(#sun)"/>
+    <path d="M0 520C90 490 150 440 235 452S370 520 450 536 590 590 690 640H0Z" fill="#41648d"/>
+    <path d="M0 575C80 552 140 520 215 532S350 596 440 612 520 632 560 640H0Z" fill="#274b76"/>
+    <path d="M1600 500C1530 478 1490 500 1440 530S1340 590 1270 610 1210 634 1180 640H1600Z" fill="#6b6f8c"/>
+    <path d="M1600 572C1550 560 1500 586 1450 602S1370 632 1340 640H1600Z" fill="#33517b"/>
+    <rect y="636" width="1600" height="364" fill="url(#w1)"/>
+    <g fill="#12304f" transform="translate(215 0)"><path d="M842 640h150l-9 17H852Z"/><path d="M856 640v-22h20v22ZM862 618v-8h6v8ZM890 640v-6h86v6Z"/></g>
+    <path d="M0 735C220 690 400 700 640 735S1180 780 1600 712V1000H0Z" fill="url(#w2)"/><path d="M0 735C220 690 400 700 640 735S1180 780 1600 712" fill="none" stroke="url(#edge)" stroke-width="2.5"/>
+    <path d="M0 830C260 862 480 800 800 812S1340 884 1600 826V1000H0Z" fill="url(#w3)"/><path d="M0 830C260 862 480 800 800 812S1340 884 1600 826" fill="none" stroke="url(#edge)" stroke-width="2.5"/>
+  </svg>
+  <p class="ask">Is the Strait of Hormuz closed?</p>
+  <h1 id="answer" aria-live="polite">Checking.</h1>
+  <p class="lede" id="lede">Counting ships, not headlines.</p>
+  <div class="btns"><a class="btn" href="#ships">See the ships</a><a class="btn ghost" href="#oil">Oil price</a></div>
+  <p class="chip"><b>portwatch %</b><span id="chip">counting</span></p>
+  <div class="dock"><div id="fleet" aria-hidden="true"></div><p id="fleet-cap">85 ships on a normal day</p></div>
+</div></header>
+
+<section class="sec" id="ships">
+  <h2>Count the ships.</h2>
+  <p class="sub">A strait is open when ships go through it.</p>
+  <div class="card">
+    <div class="head"><p class="num"><b id="ships-now">...</b><small>ships a day</small></p><p class="read" id="ships-asof"></p></div>
     <canvas id="ships-chart" role="img" aria-label="Daily ship transits since January"></canvas>
-    <p class="readout" id="ships-read">7-day average. Hover or drag the line.</p>
+    <p class="read" id="ships-read">7-day average. Hover or drag the line.</p>
   </div>
+  <div class="facts"><p><b id="f-pct">...</b><span>Of normal traffic</span></p><p><b id="f-days">...</b><span id="f-days-label">Days closed</span></p><p><b>85</b><span>Normal per day</span></p></div>
 </section>
 
-<section id="oil">
-  <div class="shot">
-    <div class="shot-head">
-      <p class="shot-label">WTI crude</p>
-      <div class="seg" role="group" aria-label="Chart range">
-        <button data-range="5d" aria-pressed="true">Week</button><button data-range="1mo" aria-pressed="false">Month</button><button data-range="1y" aria-pressed="false">Year</button>
-      </div>
+<section class="sec" id="oil">
+  <h2>Watch the oil.</h2>
+  <p class="sub">WTI crude, and what the trend says.</p>
+  <div class="card">
+    <div class="head">
+      <p class="num"><b id="px">...</b><span id="delta"></span></p>
+      <div class="seg" role="group" aria-label="Chart range"><button data-range="5d" aria-pressed="true">Week</button><button data-range="1mo" aria-pressed="false">Month</button><button data-range="1y" aria-pressed="false">Year</button></div>
     </div>
-    <p class="shot-num"><b id="px">...</b><span id="delta"></span></p>
     <canvas id="oil-chart" role="img" aria-label="WTI crude price chart"></canvas>
-    <p class="readout" id="oil-read">Hover or drag the line.</p>
+    <p class="read" id="oil-read">Hover or drag the line.</p>
     <div class="signal"><span class="badge" id="badge">...</span><p id="signal">Reading the trend.</p></div>
   </div>
 </section>
 
-<section>
-  <ul class="says">
-    <li><b>It always stayed open.</b> For forty years Iran threatened to close it and never did. Oil spiked on the headline and gave it back within days.</li>
-    <li><b>Then it shut.</b> On February 28, 2026, after U.S. and Israeli airstrikes, traffic fell from about 85 ships a day to a handful. A June deal reopened it for a few weeks, then it collapsed.</li>
-    <li><b>Insurance did the closing.</b> War-risk premiums ran to about forty times normal and carriers left. When ships move again, the fear premium comes out of oil.</li>
-  </ul>
+<section class="sec" id="map">
+  <h2>One way out of the Gulf.</h2>
+  <p class="sub">Iran to the north, Oman to the south.</p>
+  <iframe class="map" title="Map of the Strait of Hormuz" loading="lazy" src="https://www.google.com/maps?q=26.5667,56.25&z=8&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>
 </section>
 
-<section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What does Hormuz show?</summary><p>Whether the Strait of Hormuz is closed, answered live from real ship counts.</p></details><details><summary>Is there anything else on the page?</summary><p>Yes, WTI crude and a long or short read.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does Hormuz show?", "acceptedAnswer": {"@type": "Answer", "text": "Whether the Strait of Hormuz is closed, answered live from real ship counts."}}, {"@type": "Question", "name": "Is there anything else on the page?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, WTI crude and a long or short read."}}]}</script></section>
+<section class="sec" id="story">
+  <h2>It never closed. Then it did.</h2>
+  <p class="sub">The short version of 2026.</p>
+  <dl class="rows">
+    <div><dt>Forty years</dt><dd>Iran threatened to close it and never did. Oil spiked on the headline and gave it back within days.</dd></div>
+    <div><dt>February 28</dt><dd>After U.S. and Israeli airstrikes, traffic fell from about 85 ships a day to a handful.</dd></div>
+    <div><dt>June 17</dt><dd>The U.S. and Iran signed a deal to reopen it. Some ships came back, but the weekly average never reached half of normal.</dd></div>
+    <div><dt>July</dt><dd>The truce broke on July 8. The U.S. blockade of Iranian ports was back on July 14.</dd></div>
+    <div><dt>December</dt><dd>Iran says it will reopen once the U.S. meets its terms. Nothing is signed. War-risk insurance was last reported at about thirty times normal, in November.</dd></div>
+  </dl>
+</section>
+
+<section class="sec" id="faq">
+  <h2>Questions</h2>
+  <div class="faq">
+    <details><summary>How do you decide it's closed?</summary><p>The site averages the last seven days of ship counts. Under 30 percent of the normal 85 a day reads as closed.</p></details>
+    <details><summary>Where do the ship counts come from?</summary><p>IMF PortWatch, which tracks ships by satellite signal. Ships that switch their transponders off can be missed, so the real number is likely higher.</p></details>
+    <details><summary>How fresh is it?</summary><p>Ship counts are checked every hour but run about a week behind. Oil is delayed and refreshes every 15 minutes.</p></details>
+    <details><summary>Is the long or short read advice?</summary><p>No. It only says which way the price moved over the chart you're looking at.</p></details>
+  </div>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you decide it's closed?", "acceptedAnswer": {"@type": "Answer", "text": "The site averages the last seven days of ship counts. Under 30 percent of the normal 85 a day reads as closed."}}, {"@type": "Question", "name": "Where do the ship counts come from?", "acceptedAnswer": {"@type": "Answer", "text": "IMF PortWatch, which tracks ships by satellite signal. Ships that switch their transponders off can be missed, so the real number is likely higher."}}, {"@type": "Question", "name": "How fresh is it?", "acceptedAnswer": {"@type": "Answer", "text": "Ship counts are checked every hour but run about a week behind. Oil is delayed and refreshes every 15 minutes."}}, {"@type": "Question", "name": "Is the long or short read advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only says which way the price moved over the chart you're looking at."}}]}</script>
+</section>
 </main>
 
-<footer class="foot">
-  <div class="foot-top">
-    <div class="foot-brand"><img src="/icon.svg" alt="" width="40" height="40"><b>Hormuz</b><p>Counting ships, not headlines.</p></div>
-    <nav class="foot-cols" aria-label="Footer">
-      <div><p class="label">Hormuz</p><a href="#ships">Ship count</a><a href="#oil">Oil price</a></div>
-      <div><p class="label">Data</p><a href="https://portwatch.imf.org">IMF PortWatch</a><a href="https://finance.yahoo.com/quote/CL=F">WTI on Yahoo</a><a href="/api/status">Raw status</a></div>
-      <div><p class="label">More</p><a href="mailto:info@jaybulb.com?subject=Hormuz">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
-    </nav>
-  </div>
+<footer>
+  <div class="story"><img src="/icon.svg" alt="" width="96" height="96"><div><h2>Counting ships,<br>not headlines.</h2><p>This started as a joke: a site that always said open, because the strait never closes. Then it closed. Now it counts.</p></div></div>
+  <nav class="cols" aria-label="Footer">
+    <div><h3>Hormuz</h3><a href="#ships">Ship count</a><a href="#oil">Oil price</a><a href="https://github.com/nulljosh/labs/tree/main/hormuz">Source</a></div>
+    <div><h3>Data</h3><a href="https://portwatch.imf.org">IMF PortWatch</a><a href="https://finance.yahoo.com/quote/CL=F">WTI on Yahoo</a><a href="/api/status">Raw status</a></div>
+    <div><h3>More</h3><a href="mailto:info@jaybulb.com?subject=Hormuz">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
+  </nav>
   <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT &middot; Ship counts run about a week behind. Oil is delayed. Not financial advice.</p>
 </footer>
 
@@ -136,23 +207,28 @@ canvas { display: block; width: 100%; height: 200px; margin: 1.25rem 0 .5rem; to
 const $ = (s) => document.querySelector(s);
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const fmtDay = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+// "2026-12-13" alone parses as UTC and shows a day early in the Americas
+const day = (s) => new Date(s + "T00:00");
+const daysSince = (s) => Math.round((new Date().setHours(0, 0, 0, 0) - day(s)) / 864e5);
 let isOpen = null;
+$("#fleet").innerHTML = "<i></i>".repeat(85); // one tile per ship on a normal day
 const charts = {}; // id -> {xs, ys, color, fmt}, kept so resize redraws without refetching
 
 // one line chart for both cards; hover or drag shows the value under the finger
 function draw(id, hover = -1) {
   const c = charts[id]; if (!c) return;
   const el = document.getElementById(id), ctx = el.getContext("2d");
+  const color = css(c.color);
   const dpr = devicePixelRatio || 1, w = el.clientWidth, h = el.clientHeight, pad = 6;
   el.width = w * dpr; el.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const min = Math.min(...c.ys, c.floor ?? Infinity), max = Math.max(...c.ys);
   const x = (i) => pad + (i / (c.ys.length - 1)) * (w - pad * 2);
   const y = (v) => h - pad - ((v - min) / (max - min || 1)) * (h - pad * 2);
   ctx.beginPath(); c.ys.forEach((v, i) => (i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v))));
-  ctx.strokeStyle = c.color; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
   ctx.lineTo(x(c.ys.length - 1), h); ctx.lineTo(x(0), h); ctx.closePath();
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, c.color + "33"); g.addColorStop(1, c.color + "00"); ctx.fillStyle = g; ctx.fill();
+  g.addColorStop(0, color + "33"); g.addColorStop(1, color + "00"); ctx.fillStyle = g; ctx.fill();
   if (c.ref != null) { // dashed "normal" line on the ships chart
     ctx.setLineDash([4, 4]); ctx.strokeStyle = css("--text3") || "#888"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad, y(c.ref)); ctx.lineTo(w - pad, y(c.ref)); ctx.stroke(); ctx.setLineDash([]);
@@ -160,7 +236,7 @@ function draw(id, hover = -1) {
   if (hover >= 0) {
     ctx.strokeStyle = css("--text2") || "#888"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x(hover), 0); ctx.lineTo(x(hover), h); ctx.stroke();
-    ctx.fillStyle = c.color; ctx.beginPath(); ctx.arc(x(hover), y(c.ys[hover]), 4, 0, 7); ctx.fill();
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x(hover), y(c.ys[hover]), 4, 0, 7); ctx.fill();
     document.getElementById(c.readout).textContent = c.fmt(c.xs[hover], c.ys[hover]);
   }
 }
@@ -170,31 +246,34 @@ function track(id) {
     return Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))); };
   el.addEventListener("pointermove", (e) => draw(id, at(e)));
   el.addEventListener("pointerdown", (e) => draw(id, at(e)));
-  el.addEventListener("pointerleave", () => { draw(id); document.getElementById(charts[id].readout).textContent = charts[id].idle; });
+  el.addEventListener("pointerleave", () => { if (!charts[id]) return; draw(id); document.getElementById(charts[id].readout).textContent = charts[id].idle; });
 }
 
 async function loadStatus() {
   try {
     const st = await (await fetch("/api/status")).json();
     isOpen = st.open;
-    const day = Math.floor((Date.now() - new Date(st.last_closure)) / 864e5);
-    const a = $("#answer");
-    a.textContent = isOpen ? "No." : `Yes. Day ${day}.`;
-    a.className = isOpen ? "open" : "closed";
+    const shut = daysSince(st.last_closure), asOf = day(st.as_of).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    $("#answer").innerHTML = isOpen ? "No. <em>It's open.</em>" : `Yes. <em>Day ${shut}.</em>`;
     $("#lede").textContent = isOpen
       ? `Ships are moving again, about ${st.transits_per_day} a day. It shut on February 28, 2026.`
       : `About ${st.transits_per_day} ships a day get through. Before February 28 it was ${st.baseline_per_day}.`;
+    $("#chip").textContent = `${st.transits_per_day} ships a day, ${asOf}`;
+    const lit = Math.min(st.baseline_per_day, Math.round(st.transits_per_day));
+    document.querySelectorAll("#fleet i").forEach((el, i) => el.classList.toggle("on", i < lit));
+    $("#fleet-cap").textContent = `${lit} of ${st.baseline_per_day} daily ships`;
+    $("#f-pct").textContent = Math.round((st.transits_per_day / st.baseline_per_day) * 100) + "%";
+    $("#f-days").textContent = shut;
+    $("#f-days-label").textContent = isOpen ? "Days since it shut" : "Days closed";
     $("#ships-now").textContent = st.transits_per_day;
-    $("#ships-vs").textContent = `of ${st.baseline_per_day} normal`;
-    $("#ships-vs").className = isOpen ? "up" : "down";
-    $("#ships-asof").textContent = `IMF PortWatch, ${fmtDay(new Date(st.as_of))}`;
+    $("#ships-asof").textContent = `IMF PortWatch, ${fmtDay(day(st.as_of))}`;
     const hist = st.history || [];
     // ponytail: 7-day rolling mean, daily counts are too spiky to read
     const ys = hist.map((_, i) => { const w = hist.slice(Math.max(0, i - 6), i + 1); return w.reduce((s, d) => s + d[1], 0) / w.length; });
     if (ys.length > 1) {
-      const idle = `7-day average since ${fmtDay(new Date(hist[0][0]))}. Dashed line is normal.`;
-      charts["ships-chart"] = { xs: hist.map((d) => new Date(d[0])), ys, ref: st.baseline_per_day, floor: 0,
-        color: isOpen ? css("--open") : css("--closed"), readout: "ships-read", idle,
+      const idle = `7-day average since ${fmtDay(day(hist[0][0]))}. Dashed line is normal.`;
+      charts["ships-chart"] = { xs: hist.map((d) => day(d[0])), ys, ref: st.baseline_per_day, floor: 0,
+        color: isOpen ? "--open" : "--closed", readout: "ships-read", idle,
         fmt: (d, v) => `${fmtDay(d)}: ${v.toFixed(1)} ships a day` };
       $("#ships-read").textContent = idle;
       $("#ships-chart").setAttribute("aria-label", `Ship transits per day, 7-day average, from ${ys[0].toFixed(0)} to ${ys.at(-1).toFixed(1)}. Normal is ${st.baseline_per_day}.`);
@@ -213,10 +292,11 @@ async function loadOil(range) {
     const ys = keep.map((i) => data.closes[i]), xs = keep.map((i) => new Date(data.timestamps[i] * 1000));
     const chg = data.price - data.prevClose, pct = (chg / data.prevClose) * 100, up = chg >= 0;
     $("#px").textContent = "$" + data.price.toFixed(2);
+    $("#nav-px").textContent = "WTI $" + data.price.toFixed(2);
     $("#delta").textContent = `${up ? "+" : ""}${chg.toFixed(2)} (${pct.toFixed(2)}%)`;
     $("#delta").className = up ? "up" : "down";
     const idle = `${fmtDay(xs[0])} to ${fmtDay(xs.at(-1))}. Hover or drag the line.`;
-    charts["oil-chart"] = { xs, ys, color: ys.at(-1) >= ys[0] ? css("--open") : css("--closed"), readout: "oil-read", idle,
+    charts["oil-chart"] = { xs, ys, color: ys.at(-1) >= ys[0] ? "--open" : "--closed", readout: "oil-read", idle,
       fmt: (d, v) => `${range === "5d" ? d.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }) : fmtDay(d)}: $${v.toFixed(2)}` };
     $("#oil-read").textContent = idle;
     $("#oil-chart").setAttribute("aria-label", `WTI crude from $${ys[0].toFixed(2)} to $${ys.at(-1).toFixed(2)} over the selected range.`);
@@ -236,7 +316,9 @@ document.querySelectorAll(".seg button").forEach((btn) => btn.addEventListener("
   loadOil(btn.dataset.range);
 }));
 track("ships-chart"); track("oil-chart");
-addEventListener("resize", () => { draw("ships-chart"); draw("oil-chart"); });
+const redraw = () => { draw("ships-chart"); draw("oil-chart"); };
+addEventListener("resize", redraw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
 loadStatus().finally(() => loadOil("5d"));
 // ponytail: dumb 5 min poll, the worker's KV cache already throttles upstream
 setInterval(() => { loadStatus(); loadOil(range()); }, 300000);
