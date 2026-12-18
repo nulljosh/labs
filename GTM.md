@@ -27,7 +27,7 @@ Every app is free to download, with a 3-day free trial and then Pro at $1.99 a m
 | Gastown | 6782618198 | free | free | catalogue | `gastown/docs/MONEY.md` |
 | Cartons | 6825115360 | free | free | catalogue | `cartons/docs/MONEY.md` |
 | Talli | 6782366555 | free | Stripe $1 | free on purpose, a disability tool | `talli/docs/MONEY.md` |
-| Machaon | 6785764864 | free | Pro $1.99/mo or $14.99/yr, 3-day trial (built, not live) | catalogue | `machaon/docs/MONEY.md` |
+| Machaon | 6785764864 | free | Pro $1.99/mo or $14.99/yr, 3-day trial (web live 2026-12-18, apps not submitted) | catalogue | `machaon/docs/MONEY.md` |
 | Melete (store: Thinkpond) | 6785162492 | free | Stripe $1 | catalogue | `melete/MONEY.md` |
 | Patois | 6783501611 | free | Web Pro $1.99/$14.99 live, 3-day trial; App Store plans drafted | catalogue | `patois/MONEY.md` |
 | Mailbag | 6811141466 | free | free | catalogue | `mailbag/MONEY.md` |
