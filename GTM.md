@@ -4,11 +4,11 @@
 
 ## The numbers
 
-Revenue (App Store, all time to 2026-11-23, `/sales`): **about $15 USD in sales from ~15 paid units (~$12.60 proceeds), 413 first downloads.** First sale 2026-10-09. Top sellers: Eponym, Notate, Nimble. Stripe unverified (zero charges as of 2026-09-06). Traffic: about 37 visits a day across every site (Cloudflare Web Analytics, last read 2026-08-30).
+Revenue (App Store, first sale 2026-10-09 to 2026-12-17, from Apple's reports): **$20.80 CAD in proceeds from 18 paid sales; customers paid $26.19 CAD.** 873 first downloads since Oct 1. Top sellers: Notate, Eponym, Kernel. Apple payouts: not confirmed. Stripe: test payments only, refunded. Traffic: about 37 visits a day across every site (Cloudflare Web Analytics, last read 2026-08-30).
 
 ## Rules
 
-Every app is free to download, with a 3-day free trial and then Pro at $1.99 a month or $14.99 a year (Joshua, 2026-12-17; replaces "no subscriptions" of 2026-10-01). Kernel is $4.99 and $39.99. Web buys go through Stripe, iPhone and Mac through StoreKit. `/stripe` sets an app up and checks it with a real payment, then refunds it. Temida, Sighting, Elah, Blackcomb, Plaintxt and Doorstock stay free. No app is submitted without Joshua's yes. The ledger below shows what is live today, not the target. Joshua Tree the OS is free forever; its money is hardware. Anyone who got an app free keeps it free.
+Every app is free to download, with a 3-day free trial and then Pro at $1.99 a month or $14.99 a year (Joshua, 2026-12-17; replaces "no subscriptions" of 2026-10-01). Kernel is $4.99 and $39.99. Web buys go through Stripe, iPhone and Mac through StoreKit. `/payment` sets an app up and checks it with a real payment, then refunds it. Temida, Sighting, Elah, Blackcomb, Plaintxt and Doorstock stay free. No app is submitted without Joshua's yes. The ledger below shows what is live today, not the target. Joshua Tree the OS is free forever; its money is hardware. Anyone who got an app free keeps it free.
 
 ## Ledger
 
