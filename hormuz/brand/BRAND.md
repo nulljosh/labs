@@ -30,4 +30,4 @@ The system font: `-apple-system, BlinkMacSystemFont, "SF Pro Text", Lato, "Helve
 - Controls are 48 points tall capsules, one height in a row. Focus is a 4 point ring at 30 percent accent.
 - Motion is 0.2 s ease and honours reduced motion.
 
-`tokens.css` holds the app's accent. Everything else comes from the shared token file.
+`tokens.css` holds the app's accent. The site keeps its own copy of these values in `web/index.html`.

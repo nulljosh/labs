@@ -11,11 +11,11 @@ Live at [hormuz.jaybulb.com](https://hormuz.jaybulb.com).
 ## The mechanic
 
 A live Google Maps embed centers on the strait itself, 26.5667°N 56.25°E,
-because a status claim about a place should show the place. Next to it, a
-status pill reads open or closed. The Worker computes it from IMF PortWatch
+because a status claim about a place should show the place. Above it, the
+headline reads open or closed, over 85 tiles, one per ship on a normal day. The Worker computes it from IMF PortWatch
 daily transit counts: a 7-day average under 30% of the pre-crisis 85 ships a
 day reads closed. It used to be hardcoded open. That stopped being true.
-PortWatch runs about a week behind, so the pill confirms a closure. It does
+PortWatch runs about a week behind, so the headline confirms a closure. It does
 not break the news.
 
 Below that, WTI crude (`CL=F`), fetched from Yahoo Finance's chart API.
@@ -30,19 +30,14 @@ A long/short read comes off the same data: percent change from the first to
 the last point in the visible range. Up favors long, down favors short. It's
 trend-following, not a Hormuz call, and the page says so.
 
-Underneath, a scroll-triggered explainer answers the actual question. Each
-paragraph gets denser and smaller than the last, like an eye chart, because
-the real story gets more interesting the deeper you go: why the threat went
-unfired for forty years, what changed in 2026, and how war-risk insurance
-closes a strait without a blockade line.
+Underneath, dated rows tell the story: why the threat went unfired for forty
+years, what changed in 2026, and how war-risk insurance keeps ships away.
 
 ## Design
 
-Dark, Helvetica-first, big numbers. The status pill and the price are the
-two things a visitor is actually here for, so they're the largest text on
-the page. The explainer intentionally breaks the "one clear read" rule on
-purpose, since its whole point is to demonstrate that the real answer is
-buried under increasing layers of nuance most headlines skip.
+Laid out like joshuatree.jaybulb.com, in Hormuz's own colours and the system
+font, light and dark. The answer and the price are the two things a visitor is
+here for, so they're the largest text on the page.
 
 ## Security / Privacy
 

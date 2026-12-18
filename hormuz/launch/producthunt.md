@@ -19,7 +19,7 @@ The open or closed answer comes from IMF PortWatch daily transit counts, not the
 
 The page also has a live map of the strait, the WTI crude price with daily, monthly and yearly charts, and a long or short momentum read off the chart you're looking at.
 
-The explainer at the bottom gets denser the further you scroll, like an eye chart. The short answer is at the top. The explainer argues that insurance did the closing.
+The short answer is at the top, over 85 tiles, one per ship on a normal day. Further down, the story of 2026, date by date.
 
 It's free, with no account. It's not financial advice. Questions go in the comments.
 
