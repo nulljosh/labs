@@ -1,6 +1,6 @@
 // ponytail: network-first for pages, cache-first for the hashed assets they name.
 // Bump CACHE to evict everything a previous version stored.
-const CACHE = "dream-v3";
+const CACHE = "dream-v4";
 const FILES = ["/", "/index.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", e => {
