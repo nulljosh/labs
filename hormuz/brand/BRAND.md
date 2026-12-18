@@ -1,13 +1,13 @@
 # Hormuz brand kit and design system
 
-an oil barrel
+a tanker coming straight at you out of a low sun
 
 ## The mark
-One bold flat white glyph on an accent gradient tile. No text, no outline, no emblem.
+A white tanker, bow on, in front of a gold sun, on a navy sea, under the accent sky. Same colours as the site's hero. No text, no outline.
 
 - `../Hormuz.icon` is the source of truth (Icon Composer). Light and dark fills are set in it.
 - `../icon.svg` is the flat copy for READMEs (shown at 80 px). `icon-1024.png` is the App Store icon, no alpha.
-- `mark.svg` is the glyph alone in `currentColor` for your own background.
+- `mark.svg` is the one-ink version, the ship on a single wave, in `currentColor` for your own background.
 - Clear space equal to the width of the glyph's thickest stroke. Smallest size 16 px.
 
 ## Colour
@@ -30,4 +30,4 @@ The system font: `-apple-system, BlinkMacSystemFont, "SF Pro Text", Lato, "Helve
 - Controls are 48 points tall capsules, one height in a row. Focus is a 4 point ring at 30 percent accent.
 - Motion is 0.2 s ease and honours reduced motion.
 
-`tokens.css` holds the app's accent. The site keeps its own copy of these values in `web/index.html`.
+`tokens.css` holds the app's accent. Everything else comes from the shared token file, with the neutrals above set over it in `web/index.html`.
