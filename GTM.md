@@ -14,9 +14,9 @@ Every app is free to download, with a 3-day free trial and then Pro at $1.99 a m
 
 | App | ASC | Store price | Web | Role in the plan | Plan |
 |---|---|---|---|---|---|
-| Epiphany | 6779522175 | $1.00, free next version | Web Pro $1.99/$14.99 live, 3-day trial; App Store plans drafted | hero candidate | `epiphany/MONEY.md` |
-| Echo (store: Notate) | 6782604262 | $0.99 | free | hero candidate | `echo/docs/MONEY.md` |
-| Kernel | 6792376485 | $0.99 (the voices) | free | hero candidate | `kernel/MONEY.md` |
+| Epiphany | 6779522175 | free since 2026-12-18 | Web Pro $1.99/$14.99 live, 3-day trial; App Store plans drafted | hero candidate | `epiphany/MONEY.md` |
+| Echo (store: Notate) | 6782604262 | free since 2026-12-18, Pro next | free | hero candidate | `echo/docs/MONEY.md` |
+| Kernel | 6792376485 | $0.99 until 20.2.0 (Pro) is approved, then free | free | hero candidate | `kernel/MONEY.md` |
 | Pan (store: Curvely) | 6794988370 | free | free | catalogue | `pan/MONEY.md` |
 | Davey | 6794988951 | free | free | catalogue | `davey/MONEY.md` |
 | Eponym | 6794988021 | free | free | catalogue | `eponym/docs/MONEY.md` |
@@ -52,7 +52,7 @@ Sidewise was retired 2026-10-28 and removed from sale (6806028670).
 
 ## Free experiment (2026-11-25)
 
-Pan, Icelus, Eponym, Bugle, Nimble, Airwell, Toroid, Gastown and Cartons went free (no IAP, no paywall) after earning $10 combined. Baseline: about 23 downloads a month for the whole fleet. Read it on 2026-12-23: 10+ downloads per app a month means price was a barrier (add an IAP unlock to the top two, in builds already going out); under 3 means discovery is the problem. Revert one: `asc pricing schedule create --app <id> --price-point <0.99 id> --base-territory US`. Echo, Kernel and Epiphany unchanged.
+Pan, Icelus, Eponym, Bugle, Nimble, Airwell, Toroid, Gastown and Cartons went free (no IAP, no paywall) after earning $10 combined. Baseline: about 23 downloads a month for the whole fleet. Read it on 2026-12-23: 10+ downloads per app a month means price was a barrier (add an IAP unlock to the top two, in builds already going out); under 3 means discovery is the problem. Revert one: `asc pricing schedule create --app <id> --price-point <0.99 id> --base-territory US`. Echo, Kernel and Epiphany unchanged then; Echo and Epiphany went free on 2026-12-18.
 
 ## Hard-won rules
 
