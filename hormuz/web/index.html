@@ -11,15 +11,16 @@
 <meta property="og:description" content="A live answer from real ship counts, plus WTI crude.">
 <meta property="og:url" content="https://hormuz.jaybulb.com/">
 <link rel="canonical" href="https://hormuz.jaybulb.com/">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="https://jaybulb.com/tokens.css">
 <style>
 /* Layout follows joshuatree.jaybulb.com: pill nav, one big scene card, centred headings, hairline rows.
-   Colour and type are Hormuz's own (brand/BRAND.md). */
+   Colour and type are Hormuz's own (brand/BRAND.md) and override the shared tokens' paper neutrals. */
 :root { color-scheme: light dark; --bg: #fff; --card: #f5f5f7; --text: #1d1d1f; --text2: #5f6168; --text3: #8e9097; --border: #e3e5e9;
   --accent: #c93a0a; --open: #248a3d; --closed: #d70015; }
-@media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --text2: #a1a1a8; --text3: #74747c; --border: #2f3033;
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --text2: #a1a1a8; --text3: #74747c; --border: #2f3033;
   --accent: #ff7a45; --open: #30d158; --closed: #ff453a; }
   .map { filter: invert(.92) hue-rotate(180deg) saturate(.6) brightness(.9); } }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -46,7 +47,7 @@ h1 em { font-style: normal; color: #ffc59a; }
 .btns { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 600; background: #fff; color: #1d1d1f; border: 1px solid #fff; }
 .btn.ghost { background: rgba(6, 18, 38, .42); color: #fff; border-color: rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } .btn:hover { opacity: .9; }
-.chip { display: inline-flex; align-items: center; gap: 10px; height: 34px; margin-top: 24px; padding: 0 14px 0 6px; border-radius: 999px; background: rgba(6, 18, 38, .5); border: 1px solid rgba(255, 255, 255, .18); font: 500 13px/1 ui-monospace, "SF Mono", Menlo, monospace; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 10px; height: 34px; margin: 24px 0 28px; padding: 0 14px 0 6px; border-radius: 999px; background: rgba(6, 18, 38, .5); border: 1px solid rgba(255, 255, 255, .18); font: 500 13px/1 ui-monospace, "SF Mono", Menlo, monospace; white-space: nowrap; }
 .chip b { padding: 6px 10px; border-radius: 999px; background: rgba(255, 197, 154, .18); color: #ffc59a; font-weight: 600; }
 .chip span::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -.15em; background: #ffc59a; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -92,7 +93,7 @@ footer { max-width: 980px; margin: 0 auto; padding: 120px 20px 32px; }
 .legal { margin-top: 40px; font-size: 13px; color: var(--text2); }
 
 @media (max-width: 640px) {
-  .link { display: none; } .scene { min-height: 88svh; padding-top: 104px; } .btn { min-width: 220px; } .chip { margin-bottom: 28px; } .dock { padding: 14px 14px 10px; }
+  .link { display: none; } .scene { min-height: 88svh; padding-top: 104px; } .btn { min-width: 220px; } .dock { padding: 14px 14px 10px; }
   .sec { padding-top: 64px; } .card { padding: 22px 18px 16px; border-radius: 24px; } canvas { height: 210px; } .map { height: 360px; border-radius: 24px; }
   .rows div { grid-template-columns: 1fr; gap: 4px; } .facts b { font-size: 28px; } .signal { align-items: flex-start; }
   footer { padding-top: 88px; } .story { grid-template-columns: 1fr; gap: 20px; } .story img { width: 72px; height: 72px; } .cols { gap: 16px; }

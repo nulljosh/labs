@@ -4,7 +4,7 @@ v1.0.0
 Strait of Hormuz status, oil price, and a long/short momentum read, `hormuz.jaybulb.com`. One static page + one Worker, no build step.
 
 ## Structure
-- `web/index.html`: landing + app, single file, no shared CSS. Layout follows joshuatree.jaybulb.com (pill nav, scene card, centred headings); colour and type are `brand/BRAND.md`. Ships and WTI charts on canvas (no chart lib), Google Maps embed, dated story rows.
+- `web/index.html`: landing + app, single file, on the shared tokens with its own neutrals on top. Layout follows joshuatree.jaybulb.com (pill nav, scene card, centred headings); colour and type are `brand/BRAND.md`. Ships and WTI charts on canvas (no chart lib), Google Maps embed, dated story rows.
 - `worker.js`: `/api/oil?range=5d|1mo|1y` proxies Yahoo Finance (CL=F) since it has no CORS, cached in KV 15min. `/api/status` computes open/closed from IMF PortWatch transit counts, cached in KV 1h. `node test_status.mjs` checks the threshold.
 - Deploy: `npx wrangler deploy`.
 
