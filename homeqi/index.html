@@ -5,30 +5,27 @@
 <script>if(location.hostname==="fengshui.jaybulb.com")location.replace("https://homeqi.jaybulb.com"+location.pathname+location.search)</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Homeqi — Joshua Trommel</title>
-<meta name="description" content="Assess your home against the four energy layers of feng shui — land, neighborhood, building, objects. Condensed from Good Fengshui by Eva Wong. No account.">
-<meta property="og:title" content="Homeqi — assess the place you live">
-<meta property="og:description" content="Walk your home through the four energy layers and get back what the book says is working against you. Condensed from Good Fengshui by Eva Wong.">
+<title>Homeqi. Is your home any good?</title>
+<meta name="description" content="24 questions about the place you live, answered with feng shui from Eva Wong's Good Fengshui. Free, no account.">
+<meta property="og:title" content="Homeqi. Is your home any good?">
+<meta property="og:description" content="24 questions about the place you live, and the reasoning behind every answer.">
+<meta property="og:image" content="https://homeqi.jaybulb.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://homeqi.jaybulb.com">
 <link rel="icon" href="icon.svg">
-<meta name="theme-color" content="#f5f0e4">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
-@import url("https://jaybulb.com/tokens.css");
-
+/* white and cool grey, cinnabar for what is chosen */
 :root {
-  --accent: var(--clay);
-  --link: var(--clay-deep);
-  --font-body: -apple-system, system-ui, "Inter", "Segoe UI", sans-serif;
-  --font-display: var(--font-body);
+  --accent:#b52a14; --link:#b52a14; --bg:#fff; --bg2:#f5f5f7; --text:#1d1d1f; --text2:#3f4248; --text3:#6b6f76;
+  --border:#e5e5ea; --border2:#e5e5ea; --radius-sm:12px; --radius-md:28px; --radius-pill:999px;
+  --font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif; --font-display:var(--font-body);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --link: var(--clay);
-  }
-}
-:root[data-theme="dark"] {
-  --link: var(--clay);
+  :root { --accent:#d8432a; --link:#ff8a70; --bg:#000; --bg2:#1c1c1e; --text:#f5f5f7; --text2:#d0d2d6; --text3:#a1a1a6; --border:#2c2c2e; --border2:#2c2c2e; }
 }
 
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
@@ -85,7 +82,7 @@ h1.title {
   letter-spacing:-0.02em; line-height:1.1; color:var(--text); margin-bottom:0.75rem;
 }
 .hero-sub { font-size:0.9375rem; color:var(--text2); margin:0.5rem 0 0.75rem; max-width:36rem; }
-.hero-meta { font-size:0.8125rem; color:var(--text3); display:flex; gap:1rem; flex-wrap:wrap; }
+.hero-meta { margin-bottom:1rem; font-size:0.8125rem; color:var(--text3); display:flex; gap:1rem; flex-wrap:wrap; }
 .hero-meta span::before { content:'· '; }
 .hero-meta span:first-child::before { content:''; }
 
@@ -101,7 +98,9 @@ h1.title {
 .tabs button[aria-selected="true"] { color:var(--bg); background:var(--accent); border-color: var(--link, var(--accent)); }
 
 body[data-view="assess"] #read-view { display:none; }
-body[data-view="assess"] .toc-wrap { visibility:hidden; }
+body[data-view="assess"] .toc-wrap { display:none; }
+body[data-view="assess"] .page { grid-template-columns:minmax(0,1fr); max-width:760px; }
+body[data-view="assess"] .main { grid-column:1; }
 body[data-view="read"] #assess-view { display:none; }
 
 /* assessment */
@@ -169,35 +168,45 @@ body[data-view="read"] #assess-view { display:none; }
 #content hr { border:none; border-top:1px solid var(--border); margin:2.5rem 0; }
 
 .empty-state { color:var(--text3); font-size:0.9375rem; padding:2rem 0; }
-footer { margin-top:4rem; padding-top:2rem; border-top:1px solid var(--border2); }
-footer a { font-size:0.8125rem; color:var(--text3); text-decoration:none; }
-footer a:hover { color: var(--link, var(--accent)); }
+/* 44 point controls, filled when chosen */
+.tabs { scroll-margin-top:88px; }
+.tabs button, .opts button { height:44px; padding:0 20px; font-size:0.9375rem; }
+.prop-bar button, .prop-bar select { height:44px; padding:0 16px; font-size:0.9375rem; }
+.opts button { text-transform:capitalize; border-color:transparent; }
+.opts button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+.tabs button[aria-selected="true"] { color:#fff !important; }
+.q p { font-size:1.0625rem; color:var(--text); }
+.summary { background:var(--bg2); border-color:transparent; padding:1.5rem; }
+.summary .prop-bar select, .summary .prop-bar button { background:var(--bg); border-color:transparent; }
+.layer > h2, #content h2 { border-left:0; padding-left:0; margin-left:0; font-size:1.75rem; letter-spacing:-.03em; }
 </style>
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#C9784A">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="devices.css">
-<script>
-// ponytail: UA sniff, good enough for a mockup. iphone is the default. ?embed = app only, for the landing demo frame.
-(function(u,d){d=/Android/.test(u)?'android':/iPhone|iPad/.test(u)?'iphone':/Windows/.test(u)?'windows':/Mac/.test(u)?'mac':'iphone';document.documentElement.dataset.device=d;if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')})(navigator.userAgent);
-</script>
-<style>
-/* Live demo: the real app in a frame matching the visitor's device (nimble treatment) */
-.demo{margin:2rem auto 0;text-align:center;position:relative;z-index:2}
-.demo .device-screen{aspect-ratio:9/19.5}
-.demo .device-mac .device-screen,.demo .device-windows .device-screen{aspect-ratio:16/10}
-.demo .device-screen iframe{position:absolute;top:0;left:0;border:0;display:block;transform-origin:0 0;width:390px;height:845px;background:#fff}
-.demo .device-mac .device-screen iframe,.demo .device-windows .device-screen iframe{width:1024px;height:640px}
-.demo-caption{font-size:.9rem;opacity:.65;margin:1rem 0 0}
-.embed .demo,.embed footer,.embed nav,.embed .hero{display:none!important}
-@media (prefers-reduced-motion: no-preference) {
-  html.js .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease-out, transform .6s ease-out; }
-  html.js .reveal.in-view { opacity: 1; transform: translateY(0); }
-}
-</style>
+<link rel="stylesheet" href="land.css?v=1">
+<script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')</script>
+<style>.embed .hero-card,.embed .pill-nav,.embed .close{display:none!important}</style>
 </head>
 <body data-view="assess">
+
+<div class="lp" id="top">
+<header class="pill-nav">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="24" height="24">Homeqi</a>
+  <a class="mid" href="#check" data-tab="assess">The check</a>
+  <a class="mid" href="#check" data-tab="read">The chapters</a>
+  <a class="go" href="#check" data-tab="assess">Start</a>
+</header>
+<section class="hero-card">
+  <picture>
+    <source media="(max-width: 640px)" srcset="rivers-phone.webp" width="780" height="1540">
+    <img class="art" src="rivers.webp" width="1800" height="1111" fetchpriority="high" alt="A Song dynasty painting of blue and green mountains with houses tucked among them by a river">
+  </picture>
+  <h1>Is your home <em>any good?</em></h1>
+  <p class="lead">24 questions, from the hills around you to the clutter on your desk. Feng shui, with the reasoning behind every answer.</p>
+  <div class="cta"><a class="btn white" href="#check" data-tab="assess">Start the check</a><a class="btn clear" href="#check" data-tab="read">Read the chapters</a></div>
+  <p class="credit">Wang Ximeng, A Thousand Li of Rivers and Mountains, 1113.</p>
+</section>
+</div>
 
 <div class="page">
   <select class="chapter-jump" id="chapter-jump" aria-label="Jump to chapter">
@@ -211,23 +220,8 @@ footer a:hover { color: var(--link, var(--accent)); }
   </aside>
 
   <main class="main">
-    <div class="hero">
-      <h1 class="hero-sub">Assess the place you live against the four energy layers, then read the reasoning. Condensed from <em>Good Fengshui</em> by Eva Wong. No account.</h1>
-<div class="demo">
-  <div class="device device-iphone" id="demoFrame" data-title="Homeqi"><div class="device-screen"><iframe id="demoApp" title="Homeqi, live" loading="lazy" data-src="./?embed"></iframe></div></div>
-  <p class="demo-caption">This is the <span id="demoDev">iPhone</span> app, live. Try it.</p>
-</div>
-<script>
-(function(){var names={iphone:'iPhone',android:'Android',mac:'Mac',windows:'Windows'},dev=document.documentElement.dataset.device,f=document.getElementById('demoFrame'),i=document.getElementById('demoApp');
-if(!names[dev])dev='iphone';f.className='device device-'+dev;document.getElementById('demoDev').textContent=names[dev];
-if(!document.documentElement.classList.contains('embed'))i.src=i.dataset.src;
-function fit(){i.style.transform='scale('+(i.parentNode.clientWidth/i.offsetWidth)+')';}fit();addEventListener('resize',fit);})();
-</script>
-
-      <div class="hero-meta" id="hero-meta"></div>
-    </div>
-
-    <div class="tabs" role="tablist">
+    <p class="hero-meta" id="hero-meta"></p>
+    <div class="tabs" id="check" role="tablist">
       <button role="tab" id="tab-assess" aria-selected="true" aria-controls="assess-view">Assess</button>
       <button role="tab" id="tab-read" aria-selected="false" aria-controls="read-view">Read</button>
     </div>
@@ -259,71 +253,32 @@ function fit(){i.style.transform='scale('+(i.parentNode.clientWidth/i.offsetWidt
     </section>
 
 
-<style>
-#install-anywhere{padding:5rem 0;border-top:1px solid color-mix(in srgb, currentColor 14%, transparent);}
-#install-anywhere .xp-wrap{max-width:960px;margin:0 auto;padding:0 1.5rem;}
-#install-anywhere h2{font-size:clamp(1.6rem,3.4vw,2.4rem);margin:0 0 .6rem;letter-spacing:-.02em;}
-#install-anywhere .xp-lead{max-width:46ch;margin:0 0 2.5rem;opacity:.7;line-height:1.55;}
-#install-anywhere .xp-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
-#install-anywhere .xp-card{background:color-mix(in srgb, currentColor 4%, transparent);border:1px solid color-mix(in srgb, currentColor 14%, transparent);border-radius:12px;padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;}
-#install-anywhere .xp-card h3{margin:0;font-size:1rem;letter-spacing:-.01em;}
-#install-anywhere .xp-card p{margin:0;font-size:.9rem;line-height:1.5;opacity:.7;flex:1;}
-#install-anywhere .xp-card a{margin-top:.5rem;font-size:.875rem;font-weight:500;color:var(--accent,currentColor);text-decoration:none;}
-#install-anywhere .xp-card a:hover{text-decoration:underline;}
-</style>
 
-<section id="install-anywhere">
-  <div class="xp-wrap">
-    <h2>Install it anywhere.</h2>
-    <p class="xp-lead">Homeqi runs on every platform. On Windows, Linux and Android it installs straight from the browser &mdash; no store, no download, no runtime. It gets a real window, its own icon, and keeps working offline.</p>
-    <div class="xp-grid">
-    <div class="xp-card">
-      <h3>iPhone &amp; iPad</h3>
-      <p>A native SwiftUI app.</p>
-    </div>
-    <div class="xp-card">
-      <h3>Windows</h3>
-      <p>Open the web app in Edge or Chrome, then <strong>Install Homeqi</strong> from the address bar. It lands in the Start Menu like any other app.</p>
-      <a href="https://homeqi.jaybulb.com">Open &amp; install &rarr;</a>
-    </div>
-    <div class="xp-card">
-      <h3>Android</h3>
-      <p>Open the web app in Chrome, then <strong>Add to Home screen</strong>. Full screen, no browser chrome, works offline.</p>
-      <a href="https://homeqi.jaybulb.com">Open &amp; install &rarr;</a>
-    </div>
-    <div class="xp-card">
-      <h3>Linux</h3>
-      <p>Same as Windows &mdash; install the web app from Chrome or Chromium and it runs in its own window.</p>
-      <a href="https://homeqi.jaybulb.com">Open &amp; install &rarr;</a>
-    </div>
-    <div class="xp-card">
-      <h3>Web</h3>
-      <p>Nothing to install. The same app, in any modern browser.</p>
-      <a href="https://homeqi.jaybulb.com">Open the web app &rarr;</a>
-    </div>
-    </div>
-  </div>
-</section>
-
-    <footer>
-      <a href="https://jaybulb.com">jaybulb.com</a> &middot; <a href="https://jaybulb.com/docs.html#homeqi">Docs</a>
-    </footer>
   </main>
+</div>
+
+<div class="lp">
+<footer class="close">
+  <div><h2>Moving soon?</h2><p>Add each place you look at and check it before you sign.</p></div>
+  <div class="cta"><a class="btn" href="#check" data-tab="assess">Start the check</a></div>
+  <nav class="links" aria-label="Footer">
+    <a href="https://github.com/nulljosh/labs/tree/main/homeqi">Source</a>
+    <a href="https://github.com/nulljosh/labs/blob/main/homeqi/PRIVACY.md">Privacy</a>
+    <a href="mailto:info@jaybulb.com?subject=Homeqi">Feedback</a>
+    <a href="https://jaybulb.com">More apps</a>
+    <span>Condensed from Good Fengshui by Eva Wong. &copy; 2026 Joshua Trommel.</span>
+  </nav>
+</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script>
-(function() {
-  var saved = localStorage.getItem('theme');
-  if (saved) document.documentElement.setAttribute('data-theme', saved);
-})();
-
 /* ---------- assessment data: every note traces to content.md ---------- */
 
 var LAYERS = [
   { id:'land',         name:'Land energy',        sub:'Chapter 8. The strongest influence, and the one you cannot change.' },
   { id:'neighborhood', name:'Neighbourhood',      sub:'Chapter 9. People energy. Not fixable from inside the home.' },
-  { id:'building',     name:'Building',           sub:'Chapter 10. Architectural energy — shape, materials, flow, light.' },
+  { id:'building',     name:'Building',           sub:'Chapter 10. Architectural energy: shape, materials, flow, light.' },
   { id:'objects',      name:'Objects',            sub:'Chapter 11. What is near you and what you keep around you.' }
 ];
 
@@ -337,20 +292,20 @@ var QUESTIONS = [
     q:'If you are in a valley, is it wide with gentle slopes rather than narrow and steep?',
     note:'Wide valleys with gentle slopes carry nourishing energy. Narrow valleys with steep slopes carry fast, restless energy, and gullies carry unstable, precarious energy.' },
   { layer:'land', bad:'no', ch:'Chapter 8: Land Energy',
-    q:'Is the nearest water gentle and clear — a meandering river, a calm lake — rather than fast, stagnant, or stormy?',
+    q:'Is the nearest water gentle and clear (a meandering river, a calm lake) rather than fast, stagnant, or stormy?',
     note:'Gentle clear water nourishes. Fast water carries restless energy, stagnant water (swamps, brackish channels) carries lethargy, and stormy water carries aggressive energy.' },
   { layer:'land', bad:'yes', ch:'Chapter 8: Land Energy',
     q:'Is there a reservoir, dam, or large human-made water channel close by?',
-    note:'Reservoirs carry pent-up energy, and releasing water through a dam adds to the severity of the discontinuity. Well-maintained canals are the exception — they carry uplifting energy.' },
+    note:'Reservoirs carry pent-up energy, and releasing water through a dam adds to the severity of the discontinuity. Well-maintained canals are the exception: they carry uplifting energy.' },
   { layer:'land', bad:'yes', ch:'Chapter 8: Land Energy',
     q:'Is there a cliff edge, shoreline, or steep drop within about 300 feet?',
     note:'Avoid living at the edge of a cliff or at the bottom of one. About 300 feet (100 metres) from a discontinuity in the land is usually enough distance.' },
   { layer:'land', bad:'no', ch:'Chapter 8: Land Energy',
-    q:'Is the vegetation around you healthy — full trees, diverse grasses — and do you see wildlife?',
+    q:'Is the vegetation around you healthy, with full trees and diverse grasses, and do you see wildlife?',
     note:'Animals are drawn to positive energy and repelled by negative energy, and healthy plant life indicates positive land energy. Unhealthy foliage signals unfavourable conditions even in a developed area.' },
 
   { layer:'neighborhood', bad:'no', ch:'Assessing Your Neighborhood',
-    q:'Do people actually gather in the public spaces — parks, squares, markets?',
+    q:'Do people actually gather in the public spaces, like parks, squares and markets?',
     note:'Visible signs of life and community engagement are a listed indicator of positive neighbourhood energy. Some neighbourhoods encourage interaction; others produce isolation.' },
   { layer:'neighborhood', bad:'no', ch:'Assessing Your Neighborhood',
     q:'Does traffic flow smoothly here, rather than piling into congestion?',
@@ -382,7 +337,7 @@ var QUESTIONS = [
     note:'Floor plans that create dead zones or poor circulation are a named architectural problem. Interior flow should facilitate circulation and connection.' },
   { layer:'building', bad:'no', ch:'The Fengshui of Building Structure',
     q:'Does the home get enough natural light and ventilation?',
-    note:'Light and air is one of the six architectural checks. Fengshui means "wind and water" — gentle wind and clear water make an environment healthy.' },
+    note:'Light and air is one of the six architectural checks. Fengshui means "wind and water": gentle wind and clear water make an environment healthy.' },
   { layer:'building', bad:'no', ch:'The Fengshui of Building Structure',
     q:'Does the building connect to neighbourhood life rather than isolating you from it?',
     note:'Buildings that isolate you from community and neighbourhood life are a listed problem. A building should relate well to its neighbourhood.' },
@@ -392,7 +347,7 @@ var QUESTIONS = [
     note:'Transmission lines directly overhead are a named sign of negative object energy. Relocation is the best answer; countermeasures only minimise the effect, they do not remove it.' },
   { layer:'objects', bad:'yes', ch:'External Object Energy',
     q:'Is there a cell tower, radio antenna, or substation nearby?',
-    note:'Proximity to large utility structures is the primary source of negative object energy. Distance matters — ask how far away it is, not only whether it exists.' },
+    note:'Proximity to large utility structures is the primary source of negative object energy. Distance matters, so ask how far away it is, not only whether it exists.' },
   { layer:'objects', bad:'yes', ch:'External Object Energy',
     q:'Are there industrial structures, or harsh angular structures, dominating the view?',
     note:'Industrial structures and harsh angular forms that dominate the view are listed indicators of problematic object energy.' },
@@ -598,7 +553,7 @@ function render() {
     if (SITING[x.q.layer]) {
       var s = document.createElement('div');
       s.className = 'siting';
-      s.textContent = 'Siting decision — no interior change fixes this.';
+      s.textContent = 'Siting decision. No interior change fixes this.';
       li.appendChild(s);
     }
     findingsList.appendChild(li);
@@ -642,6 +597,7 @@ function setView(v) {
 }
 tabAssess.addEventListener('click', function() { setView('assess'); });
 tabRead.addEventListener('click', function() { setView('read'); });
+document.querySelectorAll('[data-tab]').forEach(function(a) { a.addEventListener('click', function() { setView(a.dataset.tab); }); });
 
 // matches on heading text, so it survives content.md edits that renumber the ids
 function openChapter(text) {
