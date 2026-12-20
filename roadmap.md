@@ -682,3 +682,9 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] (Note "Stanza") Title only. Question: Costanza (Co-Stanza on the store)? What was wanted?
 - [ ] (Note "Journal") Overview. iOS app blueprints(?)
 - [ ] (Note "Labs") "Dissect". One word only. Question: break labs up into repos, or audit it?
+
+## Ingested 2026-12-19
+- [ ] (Note "GitHub readme structure") All READMEs should follow the same structure: 2-3 badges etc, a screenshot or GIF or two. Same ask as the 2026-12-07 README standard item.
+- [ ] (Note "Icons") Icons list, no other detail: Gastown, Mirage, Joshemon, Toroid, Duke, Plank, Grouse, Doorstock + bcgd, Melete. (Read as: these need new icons, the `icon` skill.)
+- [ ] (Note "App Store") Animated banners sweep.
+- [ ] (Note "Reddit") Screenshot only: the r/SideProject thread on his post. Someone two years into a routine manager for structured, repeating lists got "Ship it" and answered that they will release it soon, thanks. Question: reply, or just kept as an example? Replies need Joshua's yes. (notes/attachments/2026-12-19/24343-1.heic)

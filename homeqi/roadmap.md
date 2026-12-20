@@ -29,3 +29,6 @@ assessment, so there is real state an agent could read and write
 
 ## Ingested 2026-11-16
 - [ ] (Note "HomeQi") Super stale: delete, archive, or fix it. Landing page is stale, the app needs building, the name sucks.
+
+## Ingested 2026-12-19
+- [ ] (Note "Homeqi") Title only. Question: what was wanted? See the 2026-11-16 item (delete, archive or fix).

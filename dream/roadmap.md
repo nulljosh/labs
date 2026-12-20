@@ -40,3 +40,6 @@ Lucid-dreaming trainers. Sleep tracking (that is a hardware product).
 
 ## Ingested 2026-11-16
 - [ ] (Note "Dream") "What is this project?" Delete or archive.
+
+## Ingested 2026-12-19
+- [ ] (Note "Dream") Title only. Question: what was wanted? See the 2026-11-16 item (delete or archive).
