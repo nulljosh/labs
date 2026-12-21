@@ -22,7 +22,6 @@ On the Mac Mini, `~/Documents/Code` is this repo, and the other repos sit inside
 
 - [bank](./bank): neobank prototype, sandbox only
 - [credis](./credis): a tiny Redis-protocol server in C
-- [pith](./pith): middle-out compression that really runs, with a whitepaper
 - [agent-101](./agent-101): the smallest Claude agent that works
 - [video-speed-ext](./video-speed-ext): speed controls for any HTML5 video, Chrome MV3
 
