@@ -61,7 +61,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 `jt-*` folders are git worktrees of joshuatree, one per session. Not projects. Don't move, delete or `git worktree prune` them while a session is on that branch; ask Joshua first.
 
 ### Sites and infra
-**bcgd** (BC Garage Doors website), **nulljosh.github.io** (portfolio, jaybulb.com), **journal** (Jekyll), **notes** (Obsidian source), **brain** (RAG), **jaybulb-api** (Worker on D1/KV: sign-in, data, mail), **authmail** (Resend mail Worker), **tripwire** (CI fixer), **homebrew-tap** (`brew install nulljosh/tap/...`), **dotfiles** (shell, skills), **things** (everything I use, one list), **jmux** (vertical-tab terminal for coding agents), **ebooks** (bot that tweets like you).
+**bcgd** (BC Garage Doors website), **nulljosh.github.io** (portfolio, jaybulb.com), **journal** (Jekyll), **notes** (Obsidian source), **brain** (RAG), **jaybulb-api** (Worker on D1/KV: sign-in, data, mail), **authmail** (Resend mail Worker), **trippy** (ex-Tripwire, Mac app that turns open GitHub issues into pull requests, fixes red CI), **homebrew-tap** (`brew install nulljosh/tap/...`), **dotfiles** (shell, skills), **things** (everything I use, one list), **jmux** (vertical-tab terminal for coding agents), **ebooks** (bot that tweets like you).
 
 Gone, don't mention: sidewise, seamark, conveyer, gato, systems, beep, missing-pets, abraham, canlii-app (lives in temida), code-meta, charters, nimble-web, uprighty, life, school/lingo/parlay, oohaah.
 
@@ -82,7 +82,7 @@ To regenerate: `asc apps list --paginate`, then `asc versions list --app <id> --
 README with 80px `icon.svg`, version/MIT badges, live link, Features; no H1 or banner. Plus `LICENSE` (MIT 2026 Joshua Trommel), `SECURITY.md`, `CLAUDE.md` (no `AGENTS.md`, we do not use Codex), a 40 to 60 line `WHITEPAPER.md`, `architecture.svg`, CI where tests exist, GitHub description and topics. Every repo has a landing at `<name>.jaybulb.com` where the real app runs under the hero, no device frame, on the shared tokens (reference `airwell/web/index.html`, `eponym/brand/tokens.css`).
 
 ## Writing
-tripwire's README is the reference. Short sentences, plain words, talk to one person. No em dashes, emojis, "leverage", "seamlessly", or bullet walls.
+trippy's README is the reference. Short sentences, plain words, talk to one person. No em dashes, emojis, "leverage", "seamlessly", or bullet walls.
 
 ## Gotchas
 - heyitsmejosh.com lapsed on purpose; native apps hardcode it until their next build.
