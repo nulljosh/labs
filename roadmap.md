@@ -40,7 +40,7 @@ Joshua only: give the App Store Connect API key the Sales role (that turns the r
   transit/institution number** and Apple needs a real chequing account (RBC), or the account-holder
   name does not match the developer entity.
 
-- [ ] **Age rating questions, due 2027-01-12:** Apple added two (dating, shared location). Done or already answered: 16 apps. Still to answer no/no, locked until each has a new version started: Eponym, Bugle, Blackcomb, Co-Stanza, Atlin, Hamurapi, Gastown, Toroid, Tocks, Keyrate, Cyllene, Flamingo, Machaon, Patois, Talli, Doorstock (code checked, none has either feature). Sighting is no on dating, yes on shared location (public pins of where a pet was seen; decided 2026-12-21). Command: `asc age-rating edit --app <id> --dating-and-relationships false --shared-location false`.
+- [ ] **Age rating questions, due 2027-01-12:** Apple added two (dating, shared location). Done or already answered: 17 of 33 apps. Still to answer no/no, locked until each has a new version started: Eponym, Bugle, Blackcomb, Co-Stanza, Atlin, Hamurapi, Gastown, Toroid, Tocks, Keyrate, Cyllene, Flamingo, Machaon, Patois, Talli, Doorstock (code checked, none has either feature). Sighting is no on dating, yes on shared location (public pins of where a pet was seen; decided 2026-12-21). Command: `asc age-rating edit --app <id> --dating-and-relationships false --shared-location false`.
 - [ ] **Apple banking/payout rejected.** RBC + Wealthsimple details were not accepted for the
       paid/IAP agreements, which gates *all* IAP revenue. Dashboard-only (Agreements/Tax/Banking),
       needs Joshua + 2FA. Read Apple's exact rejection reason first, then ask which account type
