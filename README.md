@@ -44,7 +44,7 @@ Cadence is gone, it lives at jaybulb.com/cadence now. `CLAUDE.md` has the full m
 - `GTM.md`: the revenue ledger and what every app costs
 - `SHIPPING.md`: how an app gets from Xcode to the App Store with `asc`
 - `README-TEMPLATE.md`: how a project README is written
-- `fleet.svg`: map of the fleet, rebuilt by `runs/2026-11-30-fleet-map/render.py`. `progress.svg`: commit history, made by `scripts/progress-svg.py`
+- `fleet.svg`: map of the fleet, rebuilt by `runs/2026-11-30-fleet-map/render.py`. `progress.svg`: commit history, made by `plank run scripts/progress-svg.pk` (`progress-svg.py` does the same on a Mac without Plank)
 
 Nothing else lives loose at the root. Old prompts and logs go in `_attic/`, which is never pushed.
 

@@ -25,6 +25,7 @@
 !scripts/
 scripts/*
 !scripts/progress-svg.py
+!scripts/progress-svg.pk
 !scripts/doc-digest.py
 !scripts/store-header.sh
 capu/

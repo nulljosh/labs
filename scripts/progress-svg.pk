@@ -1,0 +1,125 @@
+# Writes progress.svg for a project: commits over time, with how much of the code docs/ARCHITECTURE.md covers in the
+# caption. Run it as: progress-svg [folder]. --missing also lists the files the doc still has to name.
+let left_pad = 20
+let top = 26
+let wide = 420
+let high = 140
+
+struct Point {
+  day: str
+  count: int
+}
+
+fn git(words: str) -> str {
+  return run("git " + words)
+}
+
+# Written by hand: a file of code, outside the folders that tools fill.
+fn real(path: str) -> bool
+  uses { }
+{
+  let code = [".swift", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".py", ".c", ".h", ".S", ".rs", ".go", ".html", ".css", ".sh", ".fish", ".kt", ".sql"]
+  let skip = ["node_modules/", "vendor/", "dist/", "build/", ".build/", "target/", "Pods/", ".claude/", "DerivedData/", "xcodeproj/", ".min.", "package-lock", "screenshots/"]
+  return code.filter(fn(c) => path.ends_with(c)) != [] and skip.filter(fn(s) => s in path) == []
+}
+
+# How much of the code the doc covers, in percent. A file counts when the doc names it in backticks, or a folder it is
+# in: `components/` covers everything under it.
+fn documented(files: [str], doc: str, missing: bool) -> int {
+  if files == [] {
+    return 0
+  }
+  let named = doc.find_all("`[^`]+`").map(fn(m) => m[1..-1]).join(" ")
+  let covered = files.filter(fn(f) => named_in(f.split("/"), named))
+  if missing {
+    for f in files {
+      if not (f in covered) {
+        print(f)
+      }
+    }
+  }
+  return len(covered) * 100 / len(files)
+}
+
+fn named_in(parts: [str], named: str) -> bool {
+  return parts[-1] in named or parts[..-1].filter(fn(folder) => (folder + "/") in named) != []
+}
+
+fn short(day: str) -> str {
+  let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  return "\(months[int(day[5..7]) - 1]) \(int(day[8..]))"
+}
+
+# About forty points, evenly spread, and always the last one.
+fn thin(points: [Point]) -> [Point]
+  requires { points != [] }
+{
+  let step = max(1, len(points) / 40)
+  let kept: [Point] = []
+  for i, p in points {
+    if i % step == 0 {
+      kept.append(p)
+    }
+  }
+  return if kept[-1] == points[-1] { kept } else { kept + [points[-1]] }
+}
+
+fn draw(points: [Point], commits: str, docs: int) -> str
+  uses { }
+{
+  let pts = thin(points)
+  let most = pts.map(fn(p) => p.count).max() ?? 1
+  let x0 = left_pad + len(str(most)) * 6
+  let x1 = x0 + wide
+  let base = top + high
+  let y = fn(v: int) => base - v * high / most
+  var ticks = ""
+  for v in [most, most / 2] {
+    ticks += "<line x1=\"\(x0)\" y1=\"\(y(v))\" x2=\"\(x1)\" y2=\"\(y(v))\" class=\"g\"/>"
+    ticks += "<text x=\"\(x0 - 4)\" y=\"\(y(v) + 3)\" font-size=\"9\" text-anchor=\"end\">\(v)</text>"
+  }
+  let line: [str] = []
+  for i, p in pts {
+    line.append("\(x0 + i * wide / (len(pts) - 1)),\(y(p.count))")
+  }
+  let first = points[0].day
+  let (w, h) = (x1 + 10, base + 34)
+  return [
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(w)\" height=\"\(h)\" viewBox=\"0 0 \(w) \(h)\"><style>",
+    "  :root { --ink: #111111; }",
+    "  @media (prefers-color-scheme: dark) { :root { --ink: #ececec; } }",
+    "  text { font-family: -apple-system, Helvetica, Arial, sans-serif; fill: var(--ink); }",
+    "  line, polyline { stroke: var(--ink); fill: none; }",
+    "  .g { stroke-dasharray: 1 4; }",
+    "</style><text x=\"\(x0)\" y=\"11\" font-size=\"10\">Commits</text>\(ticks)",
+    "<line x1=\"\(x0)\" y1=\"\(top)\" x2=\"\(x0)\" y2=\"\(base)\"/><line x1=\"\(x0)\" y1=\"\(base)\" x2=\"\(x1)\" y2=\"\(base)\"/>",
+    "<polyline points=\"\(line.join(" "))\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>",
+    "<text x=\"\(x0)\" y=\"\(base + 16)\" font-size=\"10\">\(short(pts[0].day))</text><text x=\"\(x1)\" y=\"\(base + 16)\" font-size=\"10\" text-anchor=\"end\">\(short(pts[-1].day))</text>",
+    "<text x=\"\(x0)\" y=\"\(h - 4)\" font-size=\"10\" font-weight=\"600\">\(commits) commits &#183; \(docs)% documented &#183; since \(short(first)) \(first[..4])</text></svg>",
+    "",
+  ].join("\n")
+}
+
+fn main() {
+  let words = args().filter(fn(a) => a != "--missing")
+  let at = if words == [] { "." } else { words[0] }
+  let here = "-C " + quote(at)
+  let points: [Point] = []
+  for day in git(here + " log --reverse --pretty=format:%ad --date=short -- .").split("\n") {
+    if day != "" {
+      points.append(Point(day, len(points) + 1))
+    }
+  }
+  if len(points) < 2 {
+    warn("not enough code history to plot")
+    exit(1)
+  }
+  let commits = git(here + " rev-list --count HEAD -- .").trim()
+  let files = git(here + " ls-files .").trim().split("\n").filter(real)
+  let docs = if let doc = read_file(at + "/docs/ARCHITECTURE.md") { documented(files, doc, "--missing" in args()) } else { 0 }
+  if not write_file(at + "/progress.svg", draw(points, commits, docs)) {
+    warn("cannot write \(at)/progress.svg")
+    exit(1)
+  }
+  print("\(run("cd " + quote(at) + " && basename \"$PWD\"").trim()): \(commits) commits, \(docs)% documented")
+}
