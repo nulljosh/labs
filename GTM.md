@@ -16,7 +16,7 @@ Every app is free to download, with a 3-day free trial and then Pro at $1.99 a m
 |---|---|---|---|---|---|
 | Epiphany | 6779522175 | free since 2026-12-18 | Web Pro $1.99/$14.99 live, 3-day trial; App Store plans drafted | hero candidate | `epiphany/MONEY.md` |
 | Echo (store: Notate) | 6782604262 | free since 2026-12-18, Pro next | free | hero candidate | `echo/docs/MONEY.md` |
-| Kernel | 6792376485 | $0.99 until 20.2.0 (Pro) is approved, then free | free | hero candidate | `kernel/MONEY.md` |
+| Kernel | 6792376485 | free since 2026-12-21, Pro for natural voices | free | hero candidate | `kernel/MONEY.md` |
 | Pan (store: Curvely) | 6794988370 | free | free | catalogue | `pan/MONEY.md` |
 | Davey | 6794988951 | free | free | catalogue | `davey/MONEY.md` |
 | Eponym | 6794988021 | free | free | catalogue | `eponym/docs/MONEY.md` |
