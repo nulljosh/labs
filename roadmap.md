@@ -689,3 +689,23 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] (Note "Icons") Icons list, no other detail: Gastown, Mirage, Joshemon, Toroid, Duke, Plank, Grouse, Doorstock + bcgd, Melete. (Read as: these need new icons, the `icon` skill.)
 - [ ] (Note "App Store") Animated banners sweep.
 - [ ] (Note "Reddit") Screenshot only: the r/SideProject thread on his post. Someone two years into a routine manager for structured, repeating lists got "Ship it" and answered that they will release it soon, thanks. Question: reply, or just kept as an example? Replies need Joshua's yes. (notes/attachments/2026-12-19/24343-1.heic)
+
+## Ingested 2026-12-22
+- [ ] (Note "bcgd") Fix GitHub URL. Refresh README.
+- [ ] (Note "Product Hunt") Some of the icon thumbnails are glitched? The profile screenshot shows Horula with a cropped screenshot as its icon, and Machaon and Plank with white corners. Stale names there: Horula (Tocks), Curbfind (Scrounger), Plaintxt (Plain). notes/attachments/2026-12-22/24500-1.png
+- [ ] (Note "Product Hunt") Are we missing any apps on there?
+- [ ] (Note "Product Hunt") Refresh projects like Joshua Tree, screenshots etcetera.
+- [ ] (Note "Revenue cat") Set up RevenueCat with all our apps. Confirm Stripe is there too. "It's done in Kernel?" Answer from Kernel's roadmap: account, plans and entitlement are set up, but the app does not use it yet.
+- [ ] (Note "Reddit") Reply to these three on r/SideProject. Joshua approves every reply. (1) OneBasic1324: "are there any paid features in your app? and does apple pay us money for number of downloads? how does it work" (2) partrita: "haha fair enough, glad it helped catch that! uv's global cache linking really makes separate worktree envs feel effortless." (3) Liwiky: "How did you go about 'legalizing' it as a secure app? How did you manage to keep the app secure while handling sensitive data and avoid future lawsuits?" notes/attachments/2026-12-22/24467-1.png, 24467-2.heic, 24467-3.heic
+- [ ] (Note "Website") How to take payment for an invoice? From email etcetera. Professional mode. (Question: which website, bcgd or jaybulb.com?)
+- [ ] (Note "Dotfiles") Refresh footer to match Joshua Tree.
+- [ ] (Note "Dotfiles") Sync any new changes into the repo.
+- [ ] (Note "Dotfiles") See how we can get this hooked up with jmux.
+- [ ] (Note "Labs") Cleanup/tidy and unpack and ship.
+- [ ] (Note "Aso and seo skills") Keywords etcetera. Loop over all projects.
+- [ ] (Note "Twitter") Cleanup, ingest and organize. See what we can do. Refresh graph/web.
+- [ ] (Note "Photo organizer skill") Open macOS Photos and create a plan to organize them: books, selfies and so on. Make a few categories, like five or ten.
+- [ ] (Note "Skillhub") Find the folder. Finish the Claude courses.
+- [ ] (Note "Jobs") Analyze this video: https://youtu.be/k72aCBm7Jpk ("How To Sell Like Steve Jobs", Founders Podcast). "What we will do with your money", in plain English. "Let's do this."
+- [ ] (Note "Vault") What is this repo? (README answer: private side projects, one folder each.) The second half of the note is in the wiki, `logans-frenchies.md`.
+- [ ] (Note "Posthog, Pinecone, Upstash, Clerk, Sentry") Five service links, filed in the wiki, `services-tools.md`.
