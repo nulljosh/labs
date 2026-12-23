@@ -10,7 +10,7 @@ Mac Mini M4, Python 3.14, Node 24, xcodegen. Use the `asc` CLI, never the App St
 
 **Once on the Mac Mini, then delete this paragraph (2026-11-21):** labs stopped tracking `dotfiles/` and `plan/`, so pulling it removes those files. `dotfiles` is now only nulljosh/dotfiles, at the same paths, so the `~/.claude` links work again once it is back. If `dotfiles/` has no `.git`: `cd ~/Documents/Code/dotfiles && git init -q && git remote add origin https://github.com/nulljosh/dotfiles.git && git fetch -q origin && git checkout -f -B main origin/main`. If it or `plan/` is already a clone: `git -C <dir> checkout -- . && git -C <dir> pull`. Same for `bcgd/` (stopped tracking it 2026-11-21): it is now two repos. After pulling, move any leftovers in `bcgd/` aside, then `git clone https://github.com/nulljosh/bcgd.git` and `git clone https://github.com/nulljosh/doorstock.git`.
 
-Root stays small: this file, `README.md`, `roadmap.md`, `GTM.md`, `SHIPPING.md`, `README-TEMPLATE.md`, the two svgs and `LICENSE`. Session handoffs go in `runs/<date>-<name>/`, dead prompts and logs in `_attic/`. Nothing else lives loose at the root.
+Root stays small: this file, `README.md`, `roadmap.md`, `GTM.md`, `REVENUE.md` (kept out of git), `SHIPPING.md`, `README-TEMPLATE.md`, the two svgs and `LICENSE`. Session handoffs go in `runs/<date>-<name>/`, dead prompts and logs in `_attic/`. Nothing else lives loose at the root.
 
 Old names live on in bundle ids, Pages projects and hosts after a rename. Check the repo's CLAUDE.md before touching them.
 

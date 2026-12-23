@@ -1,10 +1,10 @@
 # GTM, the money ledger
 
-*Current state only, numbers verified 2026-11-24, prices 2026-11-02 (`asc pricing current --app <id>` for every app). The plan for the company is `REVENUE.md`. Each app's own plan is its `MONEY.md`. History is in git.*
+*Current state only, numbers verified 2026-12-23, prices 2026-11-02 (`asc pricing current --app <id>` for every app). The plan for the company is `REVENUE.md`. Each app's own plan is its `MONEY.md`. History is in git.*
 
 ## The numbers
 
-Revenue (App Store, first sale 2026-10-09 to 2026-12-17, from Apple's reports): **$20.80 CAD in proceeds from 18 paid sales; customers paid $26.19 CAD.** 873 first downloads since Oct 1. Top sellers: Notate, Eponym, Kernel. Apple payouts: not confirmed. Stripe: test payments only, refunded. Traffic: about 37 visits a day across every site (Cloudflare Web Analytics, last read 2026-08-30).
+Revenue (App Store, first sale 2026-10-09 to 2026-12-21, from Apple's reports): **about $21.50 CAD in proceeds from 19 paid sales.** 938 first downloads since Oct 1: 60 in October, 687 in November (570 of them in four days), 191 in December to the 21st. Top sellers: Notate, Eponym, Kernel. Apple payouts: not confirmed. Stripe: test payments only, refunded. Traffic: about 37 visits a day across every site (Cloudflare Web Analytics, last read 2026-08-30).
 
 ## Rules
 
@@ -47,13 +47,13 @@ Every app is free to download, with a 3-day free trial and then Pro at $1.99 a m
 | Stormy | 6840893038 | free | free | not live yet | `stormy/MONEY.md` |
 | Duke | none | never sold | free | Duolingo's terms forbid automation | `duke/MONEY.md` |
 | Plank | none | free | free | the language Joshua Tree apps are written in | `plank/MONEY.md` |
-| Joshua Tree | none | the OS is free | waitlist | **the hardware, stage one's center** | `REVENUE.md` |
+| Joshua Tree | none | the OS is free | waitlist | the hardware, a separate bet from the app plan | none |
 
 Sidewise was retired 2026-10-28 and removed from sale (6806028670).
 
 ## Free experiment (2026-11-25)
 
-Pan, Icelus, Eponym, Bugle, Nimble, Airwell, Toroid, Gastown and Cartons went free (no IAP, no paywall) after earning $10 combined. Baseline: about 23 downloads a month for the whole fleet. Read it on 2026-12-23: 10+ downloads per app a month means price was a barrier (add an IAP unlock to the top two, in builds already going out); under 3 means discovery is the problem. Revert one: `asc pricing schedule create --app <id> --price-point <0.99 id> --base-territory US`. Echo, Kernel and Epiphany unchanged then; Echo and Epiphany went free on 2026-12-18.
+Pan, Icelus, Eponym, Bugle, Nimble, Airwell, Toroid, Gastown and Cartons went free (no IAP, no paywall) after earning $10 combined. Baseline: about 23 downloads a month for the whole fleet. **Read 2026-12-23: price was a barrier, but being unseen is the bigger one.** All nine apps got 10 or more downloads (529 together), but 445 came on Nov 25 to 28, when apps outside the test jumped too. December runs at a median of 6 a month, and none of the nine has sold since. We skip Pro for the top two, because 34 downloads a month is under one buyer. The effort goes to Echo (`REVENUE.md`). Echo and Epiphany went free on 2026-12-18.
 
 ## Hard-won rules
 
