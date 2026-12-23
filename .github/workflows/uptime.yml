@@ -10,7 +10,7 @@ jobs:
       - run: |
           # ponytail: plain curl loop; GitHub emails on failure, that is the whole alerting system
           fail=0
-          for h in "" airwell atlin authmail bcgd blackcomb bookrank brain bugle cartons coda costanza curvely cyllene davey doorstock dream duke echo elah epiphany eponym fengshui fieldbook flamingo frenchies gastown grapher grouse hamurapi homeqi homeroom homeward hormuz icelus intake jmux joshemon joshuatree journal kernel keyrate lexly litigate machaon mailbag melete mirage nimble noema numen nyc pan patois pets plain plank quotable quotestreak roost scrounger sighting stormy swing talli temida tether things tocks toroid tripwire turing vancouvervice voxprint wordroot; do
+          for h in "" airwell atlin authmail bcgd blackcomb bookrank brain bugle cartons coda comfrey costanza curvely cyllene davey doorstock dream duke echo elah epiphany eponym fengshui fieldbook flamingo frenchies gastown grapher grouse hamurapi homeqi homeroom homeward hormuz icelus intake jmux joshemon joshuatree journal kernel keyrate lexly litigate machaon mailbag melete mirage nimble noema numen nyc pan patois pets plain plank quotable quotestreak roost scrounger sighting stormy swing talli temida tether things tocks toroid tripwire turing vancouvervice voxprint wordroot; do
             u="https://${h:+$h.}jaybulb.com/"
             c=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$u" || true)
             case "$c" in 200|301|401) ;; *) echo "DOWN $u -> $c"; fail=1;; esac
