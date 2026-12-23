@@ -318,7 +318,7 @@ Reported only; nothing bulk-submitted (a bulk wave is what triggered the 5.6 sus
 
 **Appeal-path correction (found 2026-08-27):** every one of the five repos' roadmaps points at
 `<repo>/notes/appeal-4-3-spam.md` for the appeal draft. **That file does not exist in any of them.**
-The only copy is `~/Documents/Code/notes/appeal-4-3-spam.md` at the codebase root. The per-repo
+The only copy is `~/Documents/Code/brain/notes/appeal-4-3-spam.md`. The per-repo
 roadmap notes also disagree about whether the appeals were filed (Sparkjar and Doorstock say
 "filed", Curvely and NYC Survive say "DRAFTED, NOT FILED"); the draft's own header says
 **DRAFTED, NOT FILED**, so treat all of them as unfiled until Joshua confirms otherwise.
@@ -590,7 +590,7 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] Coda and Kernel had no GitHub homepage URL, now set (coda.jaybulb.com, kernel.jaybulb.com). Check the other split-out repos have one too.
 
 ## Ingested 2026-10-30
-- [ ] notes, rag, brain, vault: do we need all of this? Fold into jaybulb-api? (Q: which ones to keep?)
+- [ ] Delete the old notes repo (GitHub and folder). It was merged into brain 2026-12-23. Move `attachments/` and `re/` into brain first, and keep the folder's `.git`: it holds the private history, and notes-private no longer resolves on GitHub. vault stays, it is unrelated
 
 ## Ingested 2026-10-31
 - [ ] Sidewise: delete the app record (6806028670) from App Store Connect. It was retired 2026-10-28, iOS 1.0 shows Rejected and was never approved (notes/attachments/2026-10-31/sidewise-1.png). Apple only lets a never-approved record be deleted, so try `asc` first.

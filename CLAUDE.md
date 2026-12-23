@@ -61,7 +61,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 `jt-*` folders are git worktrees of joshuatree, one per session. Not projects. Don't move, delete or `git worktree prune` them while a session is on that branch; ask Joshua first.
 
 ### Sites and infra
-**bcgd** (BC Garage Doors website), **nulljosh.github.io** (portfolio, jaybulb.com), **journal** (Jekyll), **notes** (Obsidian source), **brain** (RAG), **jaybulb-api** (Worker on D1/KV: sign-in, data, mail), **authmail** (Resend mail Worker), **trippy** (ex-Tripwire, Mac app that turns open GitHub issues into pull requests, fixes red CI), **homebrew-tap** (`brew install nulljosh/tap/...`), **dotfiles** (shell, skills), **things** (everything I use, one list), **jmux** (vertical-tab terminal for coding agents), **ebooks** (bot that tweets like you).
+**bcgd** (BC Garage Doors website), **nulljosh.github.io** (portfolio, jaybulb.com), **journal** (Jekyll), **brain** (my notes in `notes/`, plus search over them, the Obsidian vault and the journal; the old **notes** repo was merged in 2026-12-23 and is only kept until Joshua deletes it), **jaybulb-api** (Worker on D1/KV: sign-in, data, mail), **authmail** (Resend mail Worker), **trippy** (ex-Tripwire, Mac app that turns open GitHub issues into pull requests, fixes red CI), **homebrew-tap** (`brew install nulljosh/tap/...`), **dotfiles** (shell, skills), **things** (everything I use, one list), **jmux** (vertical-tab terminal for coding agents), **ebooks** (bot that tweets like you).
 
 Gone, don't mention: sidewise, seamark, conveyer, gato, systems, beep, missing-pets, abraham, canlii-app (lives in temida), code-meta, charters, nimble-web, uprighty, life, school/lingo/parlay, oohaah.
 
