@@ -1,4 +1,12 @@
+<img src="icon.svg" width="80" height="80" alt="Dusk icon">
+
+![version](https://img.shields.io/badge/version-v0.1.0-blue) [![check](https://github.com/nulljosh/dusk/actions/workflows/check.yml/badge.svg)](https://github.com/nulljosh/dusk/actions/workflows/check.yml) ![license](https://img.shields.io/badge/license-MIT-green)
+
 Dusk is a small survivors game for the Mac. You move, your weapons fire on their own, and the crowd keeps growing. Last ten minutes, then kill the Warden.
+
+[Watch the trailer](https://github.com/nulljosh/dusk/releases/download/v0.1.0/trailer.mp4) or [a full run](https://github.com/nulljosh/dusk/releases/download/v0.1.0/gameplay.mp4), cut to 1:45.
+
+<img src="shot.png" width="640" alt="The hero in a crowd of enemies">
 
 WASD or arrows to move. 1, 2, 3 or click to pick an upgrade. P or Esc to pause.
 

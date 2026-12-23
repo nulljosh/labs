@@ -6,7 +6,7 @@
 Mac Mini M4, Python 3.14, Node 24, xcodegen. Use the `asc` CLI, never the App Store Connect dashboard.
 
 ## Repos
-`~/Documents/Code` is the `labs` repo. Plain folders in it, no repo of their own: homeqi, dream, dusk (survivors game for the Mac), fieldbook, hormuz, authmail, scripts, runs, launch (post drafts), and the experiments bank, credis, agent-101, video-speed-ext, dominos (read-only API over Domino's Canada). Everything else is its own repo in a same-named folder, gitignored here and never copied into labs (dotfiles, plan, keyrate, bcgd, doorstock and secretary included; secretary is a standalone public repo, nulljosh/secretary). Labs CI is `.github/workflows/<name>-*.yml`. Private side projects live in `vault/`. `_attic/` and `_external/` are never pushed.
+`~/Documents/Code` is the `labs` repo. Plain folders in it, no repo of their own: homeqi, dream, fieldbook, hormuz, authmail, scripts, runs, launch (post drafts), and the experiments bank, credis, agent-101, video-speed-ext, dominos (read-only API over Domino's Canada). Everything else is its own repo in a same-named folder, gitignored here and never copied into labs (dotfiles, plan, keyrate, bcgd, doorstock and secretary included; secretary is a standalone public repo, nulljosh/secretary). Labs CI is `.github/workflows/<name>-*.yml`. Private side projects live in `vault/`. `_attic/` and `_external/` are never pushed.
 
 **Once on the Mac Mini, then delete this paragraph (2026-11-21):** labs stopped tracking `dotfiles/` and `plan/`, so pulling it removes those files. `dotfiles` is now only nulljosh/dotfiles, at the same paths, so the `~/.claude` links work again once it is back. If `dotfiles/` has no `.git`: `cd ~/Documents/Code/dotfiles && git init -q && git remote add origin https://github.com/nulljosh/dotfiles.git && git fetch -q origin && git checkout -f -B main origin/main`. If it or `plan/` is already a clone: `git -C <dir> checkout -- . && git -C <dir> pull`. Same for `bcgd/` (stopped tracking it 2026-11-21): it is now two repos. After pulling, move any leftovers in `bcgd/` aside, then `git clone https://github.com/nulljosh/bcgd.git` and `git clone https://github.com/nulljosh/doorstock.git`.
 
@@ -40,6 +40,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **atlin** | Rentals on a map, deal-ranked (bundle `brick`) · 6824157219 |
 | **hamurapi** | 1968 Hamurabi with a drawn city · 6819131590 |
 | **toroid** | Game of Life on a torus · 6806324937 |
+| **dusk** | Survivors game for the Mac, SpriteKit, no store listing yet |
 | **gastown** | Vancouver colony game (store NYC Survive) · 6782618198 |
 | **doorstock** | Stock and jobs for garage door shops (was labs/bcgd) · 6791106082 |
 | **temida** | Litigation tool (Pages `themis`) · 6787857503 |
