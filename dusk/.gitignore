@@ -1,3 +1,4 @@
 build/
 Dusk.xcodeproj/
 promo/
+.DS_Store
