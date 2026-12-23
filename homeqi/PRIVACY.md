@@ -1,20 +1,27 @@
-# HomeQi Privacy Policy
+# Homeqi Privacy Policy
 
-*Last updated September 2026*
+*Last updated December 23, 2026*
 
-HomeQi is a home assessment. It doesn't want your data, and it collects as little as it can.
+Homeqi is a home check with 24 questions. It has no account.
 
 ## What stays on your device
-Your work lives in your own browser or app storage. We never see it. Clear your browser data and it's gone.
 
-## What leaves your device
-- **Site analytics.** The website uses Cloudflare Web Analytics, which counts visits without cookies and without tracking you across sites.
+- **The places you add and your answers** are kept in your browser or the app's own storage. We never see them. Clear your browser data or delete the app and they're gone.
+
+## What leaves it
+
+- **Nothing you answer.**
+- **One piece of page code** comes from jsDelivr, which sees a normal web request, including your IP address.
+- **The website** is hosted by Cloudflare, which sees your IP address like any web host. It counts visits with Cloudflare Web Analytics: no cookies, no following you to other sites.
 
 ## What we never do
-No ads. No selling data. No tracking cookies.
+
+No ads. No selling data. No tracking cookies of ours.
 
 ## Kids
-HomeQi isn't aimed at children under 13 and doesn't knowingly collect anything from them.
+
+Homeqi isn't aimed at children under 13 and doesn't knowingly collect anything from them.
 
 ## Contact
-Questions: trommatic@icloud.com
+
+Questions, or something you want deleted: info@jaybulb.com

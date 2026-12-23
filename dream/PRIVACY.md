@@ -1,23 +1,30 @@
 # Dream Privacy Policy
 
-*Last updated September 2026*
+*Last updated December 23, 2026*
 
-Dream is a dream journal. It doesn't want your data, and it collects as little as it can.
+Dream is a dream journal. Dreams are personal, so it keeps them on your device and only sends one when you ask for a reading.
 
 ## What stays on your device
-Your work lives in your own browser or app storage. We never see it. Clear your browser data and it's gone.
 
-## What leaves your device
-- **AI.** Text you send for an answer goes to the AI provider that produces it. It isn't used to train anything by us.
-- **Voice.** If you speak a dream, the microphone is used only while you record, and only with your permission.
-- **Your account.** Sign-in and the things you post are stored in our database on Supabase. You can ask us to delete your account and everything in it. This only applies if you sign in.
-- **Site analytics.** The website uses Cloudflare Web Analytics, which counts visits without cookies and without tracking you across sites.
+- **Your journal** is kept in your own browser or the app's storage. There is no account and we have no copy. Clear your browser data and it's gone.
+
+## What leaves it, only when you ask
+
+- **A reading.** Press Interpret and that dream, along with your earlier entries and their dates so it can spot what repeats, goes through our server to an AI model on Cloudflare. We don't store or log the text.
+- **Speaking a dream.** The microphone is on only while you record. The recording goes through our server to a speech model on Cloudflare, comes back as text, and isn't kept.
+
+## The website
+
+- It is hosted by Cloudflare, which sees your IP address like any web host and uses it to limit how many readings one address can ask for. No analytics run on it.
 
 ## What we never do
-No ads. No selling data. No tracking cookies.
+
+No ads. No selling data. No tracking cookies of ours.
 
 ## Kids
+
 Dream isn't aimed at children under 13 and doesn't knowingly collect anything from them.
 
 ## Contact
-Questions: trommatic@icloud.com
+
+Questions, or something you want deleted: info@jaybulb.com
