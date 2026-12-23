@@ -8,6 +8,7 @@ package, no install step. Run it.
 | `letterboxd_watchlist.py` | Scrape a Letterboxd watchlist to CSV, ranked by rating. `python3 letterboxd_watchlist.py <username>` |
 | `test_letterboxd_watchlist.py` | Its tests. `pytest scripts/` |
 | `trakt_client.py` | Trakt API client (device-code OAuth, search, watchlist, history, ratings). Needs an app registered at trakt.tv/oauth/applications. |
+| `invoice.py` | Make a Jaybulb invoice (HTML and PDF) from a JSON file. `python3 invoice.py --example` prints one to start from. Real invoices stay out of this public repo. |
 | `wcag-audit.py` | Contrast audit over the house design tokens, light mode and dark overrides. Point it at HTML/CSS files. |
 | `xplat-section.py` | Inject the "Install it anywhere" section into an app's landing page. |
 | `pwa-add.sh` | Make a static/SPA web app installable (manifest + service worker). |
