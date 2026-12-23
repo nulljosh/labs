@@ -16,6 +16,7 @@ const THEMES = {
   echo:      { name: "Echo",            accent: "#0074D9", match: ["echo.jaybulb", "notate", "voxprint"], icon: "https://echo.jaybulb.com/apple-touch-icon.png", paper: "white" },
   coranto:   { name: "Bugle",           accent: "#0059B3", match: ["bugle", "coranto", "inkpress"], icon: "https://bugle.jaybulb.com/apple-touch-icon.png", paper: "white" },
   glyphbox:  { name: "Glyphbox",        accent: "#1D4ED8", match: ["glyphbox", "wiretext"], icon: "https://davey.jaybulb.com/icon-192.png" },
+  trippy:    { name: "Trippy",          accent: "#1F883D", match: ["trippy"], icon: "https://trippy.jaybulb.com/apple-touch-icon.png", paper: "white" },
 };
 const DEFAULT = { name: "Jaybulb", accent: "#111111" };
 
