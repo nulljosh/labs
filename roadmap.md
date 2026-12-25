@@ -709,3 +709,10 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] (Note "Jobs") Analyze this video: https://youtu.be/k72aCBm7Jpk ("How To Sell Like Steve Jobs", Founders Podcast). "What we will do with your money", in plain English. "Let's do this."
 - [ ] (Note "Vault") What is this repo? (README answer: private side projects, one folder each.) The second half of the note is in the wiki, `logans-frenchies.md`.
 - [ ] (Note "Posthog, Pinecone, Upstash, Clerk, Sentry") Five service links, filed in the wiki, `services-tools.md`.
+
+## Ingested 2026-12-25
+- [ ] (Note "RevenueCat") Reset credentials. Confirm it's in all apps. Adds to the 2026-12-22 RevenueCat item.
+- [ ] (Note "Producthunt") Any stale posts? Which are scheduled, which aren't?
+- [ ] (Note "Twitter") Are any of our projects, repos or App Store apps not on Twitter yet? Get all our posts on there; most if not all are there already.
+- [ ] (Note "Distribution") Make a TikTok trailer / demo video of our best app, then scaffold across our codebase. Post it all on our account etc. Possible tool: https://virlo.ai/ (TikTok analytics, note "Virlo").
+- [ ] (Note "Bcgd") Website comparison video :) Old site against the new one.
