@@ -41,7 +41,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **atlin** | Rentals on a map, deal-ranked (bundle `brick`) · 6824157219 |
 | **hamurapi** | 1968 Hamurabi with a drawn city · 6819131590 |
 | **toroid** | Game of Life on a torus · 6806324937 |
-| **dusk** | Survivors game in Godot 4.7, Mac, Windows, Linux and web, no store listing yet |
+| **dusk** (now Lantern Jack, repo nulljosh/lantern-jack) | Survivors game in Godot 4.7, Mac, Windows, Linux and web, store name Lantern Jack Survivors, no store listing yet |
 | **gastown** | Vancouver colony game (store NYC Survive) · 6782618198 |
 | **doorstock** | Stock and jobs for garage door shops (was labs/bcgd) · 6791106082 |
 | **temida** | Litigation tool (Pages `themis`) · 6787857503 |
