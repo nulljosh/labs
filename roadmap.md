@@ -3,9 +3,11 @@
 Items without their own repo. Per-project work lives in each repo's `roadmap.md`.
 Header refreshed 2026-10-20; last pruned 2026-09-01 against live ASC + HTTP state, not against notes.
 
+- [ ] Revoke App Store Connect API key SJRG5NNJUU ("App Review Cyllene", file `~/.asc/keys/AuthKey_SJRG5NNJUU.p8`): made for a review that is over. Cyllene was deleted 2026-12-26.
+
 ## Ship queue (pulled from `asc` 2026-11-08)
 Work in this order, one project at a time. Nothing is submitted or sent to Apple without Joshua's yes.
-1. **Waiting on Apple, leave alone:** Airwell iOS, Blackcomb iOS and Mac, Bugle iOS, Cartons iOS, Coda iOS, Cyllene iOS, Davey Mac, Keyrate iOS and Mac, Mailbag iOS, Melete iOS, Pan iOS, Patois iOS, Scrounger iOS, Tocks iOS and Mac.
+1. **Waiting on Apple, leave alone:** Airwell iOS, Blackcomb iOS and Mac, Bugle iOS, Cartons iOS, Coda iOS, Davey Mac, Keyrate iOS and Mac, Mailbag iOS, Melete iOS, Pan iOS, Patois iOS, Scrounger iOS, Tocks iOS and Mac.
 2. **Rejected and answered, waiting on Apple's reply, send nothing more:** Co-Stanza, Elah, Sighting. All 4.3(a), with a 2.1 on the Co-Stanza and Sighting iPhone versions. Every thread got its reply on 2026-11-07. Reply again only to something Apple sends.
 3. **Plain 3.3.0 live on iPhone and Mac since 2026-12-02:** approved after the 2026-12-01 submission on Joshua's yes. The store listing still says Plaintxt until the next version gets a new name.
 4. **Store names still stale, locked until the version in review clears:** Pan (store Curvely), Coda (Quotestreak), Melete (Thinkpond), Echo (Notate), Bugle (Bugles). Rename on each app's next editable app info.
@@ -669,7 +671,7 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] Liquid Glass: update our skill (`ui`, and `apple` where it covers glass) to follow Apple's guidelines, then run it across Joshua Tree. https://developer.apple.com/documentation/technologyoverviews/liquid-glass (Question: Joshua Tree's version 20 plan says flat shapes, no glass. Is this for the versions before 20?)
 
 ## Ingested 2026-12-14
-- [ ] (Note "Neglected") Apps that have had no attention lately, in this order: Cartons, Sighting, Scrounger, Mailbag, Kernel (latest), Stormy, Flamingo, Cyllene, Melete, Davey, Gastown.
+- [ ] (Note "Neglected") Apps that have had no attention lately, in this order: Cartons, Sighting, Scrounger, Mailbag, Kernel (latest), Stormy, Flamingo, Melete, Davey, Gastown.
 - [ ] (Note "Mobbin") "Bump Mobbin skill to use inspicado.com. It's more open and free etcetera. And rename skill to more generic UI something." Skill lives in `dotfiles/claude/skills/mobbin`; a `ui` skill already exists, so pick another name.
 - [ ] (Note "Reddit") Respond to post. Make a bot for it. Same with Twitter. Refresh the posts, plus a Product Hunt tweet. Replies and posts need Joshua's yes.
 

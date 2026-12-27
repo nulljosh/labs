@@ -39,7 +39,6 @@ Every app is free to download, with a 3-day free trial and then Pro at $1.99 a m
 | Temida | 6787857503 | free | free | free on purpose, a public good | `temida/MONEY.md` |
 | Doorstock (bcgd) | 6791106082 | free | free | client work | `bcgd/MONEY.md` |
 | Elah | 6829146794 | free | free | free on purpose, public domain Bibles | none yet |
-| Cyllene | 6829353117 | free | free | catalogue | `cyllene/MONEY.md` |
 | Atlin | 6824157219 | free | free | catalogue | `atlin/docs/MONEY.md` |
 | Tocks | 6826916379 | free | free | catalogue | none yet |
 | Sighting | 6829546358 | free | free | free on purpose, lost pets | none yet |

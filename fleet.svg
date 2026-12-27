@@ -146,7 +146,7 @@
 <text class="t" x="723" y="155" font-size="11">elah</text>
 <circle class="ink" cx="829" cy="151.0" r="3"/>
 <rect class="glass" x="32" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="33" y="185" width="126" height="28" rx="8"/>
-<text class="t" x="43" y="203" font-size="11">cyllene</text>
+<text class="t" x="43" y="203" font-size="11">video-speed-ext</text>
 <circle class="ink" cx="149" cy="199.0" r="3"/>
 <rect class="glass" x="168" y="184" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="185" width="126" height="28" rx="8"/>
 <text class="t" x="179" y="203" font-size="11">eponym</text>
@@ -279,9 +279,6 @@
 <text class="t" x="43" y="931" font-size="11">credis</text>
 <rect class="glass" x="168" y="912" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="913" width="126" height="28" rx="8"/>
 <text class="t" x="179" y="931" font-size="11">agent-101</text>
-<rect class="glass" x="304" y="912" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="913" width="126" height="28" rx="8"/>
-<text class="t" x="315" y="931" font-size="11">video-speed-ext</text>
-<circle class="f-plum" cx="282" cy="118" r="2.5"/>
 <circle class="f-plum" cx="826" cy="118" r="2.5"/>
 <circle class="f-plum" cx="146" cy="166" r="2.5"/>
 <circle class="f-plum" cx="418" cy="118" r="2.5"/>

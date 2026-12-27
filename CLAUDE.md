@@ -30,7 +30,6 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **ringtails** | Mac party game, raccoons in a house at night. Prototype, no store listing, own repo nulljosh/ringtails |
 | **davey** (ex-Icelus) | Describe a screen, it takes shape (Pages `wiretext`, host icelus stays) · 6794988951 |
 | **elah** | Nine public domain Bibles offline · 6829146794 |
-| **cyllene** | Mac and iPhone App Store Connect app · 6829353117 |
 | **eponym** | Etymology dictionary (store Wordroot) · 6794988021 |
 | **coda** | Quote guessing game (store Quotestreak) · 6804394619 |
 | **bugle** | RSS reader, store name "Bugle News" · 6787759999 |
@@ -65,7 +64,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 ### Sites and infra
 **bcgd** (BC Garage Doors website), **nulljosh.github.io** (portfolio, jaybulb.com), **journal** (Jekyll), **brain** (my notes in `notes/`, plus search over them, the Obsidian vault and the journal; the old **notes** repo was merged in 2026-12-23 and is only kept until Joshua deletes it), **jaybulb-api** (Worker on D1/KV: sign-in, data, mail), **authmail** (Resend mail Worker), **trippy** (ex-Tripwire, Mac app that turns open GitHub issues into pull requests, fixes red CI), **homebrew-tap** (`brew install nulljosh/tap/...`), **dotfiles** (shell, skills), **things** (everything I use, one list), **jmux** (vertical-tab terminal for coding agents), **ebooks** (bot that tweets like you).
 
-Gone, don't mention: sidewise, seamark, conveyer, gato, systems, beep, missing-pets, abraham, canlii-app (lives in temida), code-meta, charters, nimble-web, uprighty, life, school/lingo/parlay, oohaah.
+Gone, don't mention: cyllene (merged into trippy), sidewise, seamark, conveyer, gato, systems, beep, missing-pets, abraham, canlii-app (lives in temida), code-meta, charters, nimble-web, uprighty, life, school/lingo/parlay, oohaah.
 
 ## Ship status
 A 4.3(a) spam wave hit 7 apps twice. Reply with the nine answers, never resubmit unchanged, send nothing without Joshua's yes. Book apps get a vague 2.1 unless you drop CHN. The ledger is `wiki/pages/asc-status.md` in the vault: regenerate it, don't trust it. The live queue (what is rejected, drafted, waiting) is the top of `roadmap.md`, pulled from `asc` on 2026-11-03.
