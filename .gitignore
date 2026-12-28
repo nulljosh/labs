@@ -53,3 +53,7 @@ keyrate/
 ebooks/
 jmux/
 .wrangler/
+
+# local only: retired experiments and old logs
+_attic/
+__pycache__/

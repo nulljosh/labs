@@ -20,12 +20,7 @@ On the Mac Mini, `~/Documents/Code` is this repo, and the other repos sit inside
 
 **Experiments**
 
-- [bank](./bank): neobank prototype, sandbox only
-- [credis](./credis): a tiny Redis-protocol server in C
-- [agent-101](./agent-101): the smallest Claude agent that works
-- [video-speed-ext](./video-speed-ext): speed controls for any HTML5 video, Chrome MV3
 
-**Notes to self:** [launch](./launch) (post drafts), [runs](./runs) (one folder per session worth keeping)
 
 Deploys are by hand with `wrangler`. A push deploys nothing. Native builds tag `<name>-native-v*` and run through `native-release.yml`.
 
