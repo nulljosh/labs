@@ -10,6 +10,12 @@ Revenue (App Store, first sale 2026-10-09 to 2026-12-21, from Apple's reports): 
 
 Every app is free to download, with a 3-day free trial and then Pro at $1.99 a month or $14.99 a year (Joshua, 2026-12-17; replaces "no subscriptions" of 2026-10-01). Kernel is $4.99 and $39.99. Flamingo, Talli, Scrounger and Coda stay free (2026-12-18). Web buys go through Stripe, iPhone and Mac through StoreKit. `/payment` sets an app up and checks it with a real payment, then refunds it. Temida, Sighting, Elah, Blackcomb, Plaintxt and Doorstock stay free. No app is submitted without Joshua's yes. The ledger below shows what is live today, not the target. Joshua Tree the OS is free forever; its money is hardware. Anyone who got an app free keeps it free.
 
+## Order to send Pro to Apple
+
+One a week, most downloads first (30 days to 2026-12-26, from Apple). Their Pro plans are at Apple and ready to submit; each app's own version still needs its check. Run `week_gate.py` before each one: on 2026-12-28 it said no, with 23 submissions in seven days, so the first is about 2027-01-04. Joshua has said yes to Airwell.
+
+Airwell (381), Eponym (80), Davey (61), Pan (58), Gastown (53), Bugle (42), Nimble (42), Keyrate (34), Echo (26), Tocks (24), Cartons (22), Patois (20), Melete (18), Comfrey (13), Hamurapi (12), Mailbag (7), Atlin (6). With Apple or approved already: Epiphany, Kernel. Plans not checked: Toroid (35), Co-Stanza (9).
+
 ## Ledger
 
 | App | ASC | Store price | Web | Role in the plan | Plan |
