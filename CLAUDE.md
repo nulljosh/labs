@@ -23,7 +23,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **echo** | On-device transcription (store still Notate, targets Voxprint) · 6782604262 |
 | **patois** | Gamified learning, 125 courses · 6783501611 |
 | **comfrey** (ex-Machaon) | Reflexology maps, habits and a dose log (Pages `healstack`, bundle `dose`, store Machaon) · 6785764864 |
-| **melete** | Idea feed (Pages `sparkjar`) · 6785162492 |
+| **melete** | Flint (ex-Melete): idea feed, repo nulljosh/flint (Pages `sparkjar`, folder still melete) · 6785162492 |
 | **mailbag** | Inbox zero in one button · 6811141466 |
 | **kernel** | Chapter summaries (bundle `com.heyitsmejosh.spine`) · 6792376485 |
 | **pan** | Desmos-style grapher (store Conics since 2026-11-13, repo still Pan) · 6794988370 |
