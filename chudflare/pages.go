@@ -36,7 +36,7 @@ type pageData struct {
 func pageFor(kind pageKind, secs int) pageData {
 	switch kind {
 	case pageTimeout:
-		return pageData{Status: 504, Title: "It's over.", Over: true, Code: "origin too slow",
+		return pageData{Status: 504, Title: "It's so over.", Over: true, Code: "origin too slow",
 			Line: "The server behind this site took too long to answer, so we stopped waiting. The site owner has been shown the same bad news."}
 	case pageBlocked:
 		return pageData{Status: 403, Title: "Not for you.", Code: "blocked by a rule",
@@ -48,7 +48,7 @@ func pageFor(kind pageKind, secs int) pageData {
 		return pageData{Status: 404, Title: "Nothing lives here.", Code: "no site for this name",
 			Line: "This address points at chudflare, but nobody has told chudflare what to do with it."}
 	}
-	return pageData{Status: 502, Title: "It's over.", Over: true, Code: "origin not answering",
+	return pageData{Status: 502, Title: "It's so over.", Over: true, Code: "origin not answering",
 		Line: "The server behind this site stopped answering. We kept knocking. We had no saved copy of this page to show you instead."}
 }
 

@@ -237,8 +237,15 @@ func keepable(res *http.Response) bool {
 		}
 	}
 	cc := cacheControl(h)
-	for _, no := range []string{"no-store", "private", "no-cache", "must-revalidate"} {
+	for _, no := range []string{"no-store", "private", "no-cache"} {
 		if _, ok := cc[no]; ok {
+			return false
+		}
+	}
+	// "public, max-age=0, must-revalidate" is what static hosts send for every
+	// page. The owner asked for a copy for bad days, and public allows sharing.
+	if _, must := cc["must-revalidate"]; must {
+		if _, public := cc["public"]; !public {
 			return false
 		}
 	}

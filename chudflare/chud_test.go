@@ -240,7 +240,7 @@ func TestServesTheSavedCopyWhenTheOriginDies(t *testing.T) {
 	want(t, res, 200, "STALE")
 	// A page we never saved is honestly over.
 	res, body = r.do("GET", "/other", map[string]string{"Accept": "text/html"}, "")
-	if res.StatusCode != 502 || !strings.Contains(body, "It&#39;s over.") {
+	if res.StatusCode != 502 || !strings.Contains(body, "It&#39;s so over.") {
 		t.Fatalf("status = %d body = %.300q", res.StatusCode, body)
 	}
 }
