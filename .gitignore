@@ -21,6 +21,8 @@
 !bank/
 !credis/
 !dominos/
+!db/
+db/*.log*
 !agent-101/
 !video-speed-ext/
 !scripts/
