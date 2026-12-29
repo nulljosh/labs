@@ -16,4 +16,5 @@ A small document database with its own query language. Why: `docs/SOUL.md`.
 - On a Mac `fsync` is not enough; `_sync` uses `F_FULLFSYNC`.
 - The `index` holds where a record sits inside its line, not where the line starts.
 - `web/demo.js` runs `src/yoho.py` in Pyodide, where `fcntl` is missing.
+- `close()` saves `<path>.idx`. It is only used when the log matches it byte for byte; never write it after a failed write.
 - Book text is `docs/BOOK.md`; `web/book/index.html` is generated from it.

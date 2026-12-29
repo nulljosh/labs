@@ -17,7 +17,7 @@
 
 <h2>Methods</h2>
 <h3><code>DB(path, indexes=())</code></h3>
-<p>Opens the log at <code>path</code>, or starts a new one. Reads it once to build the index. Name fields in <code>indexes</code> to search them fast.</p>
+<p>Opens the log at <code>path</code>, or starts a new one. Builds the index, or uses the copy <code>close()</code> saved beside it if the log has not changed. Name fields in <code>indexes</code> to search them fast.</p>
 <h3><code>db.put(key, doc)</code></h3>
 <p>Saves a document. <code>key</code> is text, <code>doc</code> is a dict that JSON can hold. It is on disk when this returns. <code>doc=None</code> deletes the key.</p>
 <h3><code>db.put_all({key: doc, ...})</code></h3>
