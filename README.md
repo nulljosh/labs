@@ -42,4 +42,4 @@ One process at a time, though its threads can share. Keys must fit in memory. It
 
 [Queries](docs/QUERY.md) · [How it works](docs/WHITEPAPER.md) · [Rules](docs/RULES.md) · [Soul](docs/SOUL.md) · [Roadmap](docs/ROADMAP.md)
 
-MIT licensed.
+Apache 2.0 licensed.
