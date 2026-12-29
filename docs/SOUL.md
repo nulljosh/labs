@@ -11,14 +11,14 @@ This one tries to keep it with few enough that you can read every one before lun
    speed setting turns that off.
 2. **Only add.** Old bytes are never changed, so a crash can only hurt the line
    being written.
-3. **One file of code, one file of data.** Back it up by copying it. Read it with
+3. **Little code, one file of data.** Back it up by copying it. Read it with
    your own eyes.
 4. **Small enough to hold in your head.** Every feature has to earn its lines.
 5. **Prove it.** Crash safety is tested by crashing. Speed is claimed only with a
    benchmark anyone can run.
 6. **Say what it cannot do.** An honest limit beats a hopeful one.
-7. **Ask it the way you would say it.** Start with everything, keep some, follow
-   a link, sort. The order you read is the order it runs.
+7. **Ask it the way you would say it.** Plain English: keep some, follow a link,
+   sort. The order you read is the order it runs.
 
 ## What "as good as the best" means
 

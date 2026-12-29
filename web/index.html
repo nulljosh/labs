@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yoho. A database you can read.</title>
-<meta name="description" content="A small document database in one Python file, built to show how databases work. Try it in your browser.">
-<meta property="og:title" content="Yoho. A database you can read.">
-<meta property="og:description" content="Layer by layer: how a database works, in one Python file.">
+<title>Yoho. A database you can talk to.</title>
+<meta name="description" content="A small document database in Rust that you talk to in plain English. Try it in your browser.">
+<meta property="og:title" content="Yoho. A database you can talk to.">
+<meta property="og:description" content="A small database you talk to in plain English.">
 <meta property="og:url" content="https://yoho.jaybulb.com/">
 <meta property="og:image" content="https://yoho.jaybulb.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,18 +28,16 @@
 .window .bar i:nth-child(2){background:var(--sun)}.window .bar i:nth-child(3){background:var(--mongo)}
 .window .bar span{margin:0 auto 0 8px;min-width:0;line-height:18px}
 #tour{flex:none;height:44px;padding:0 16px;font-size:13px;background:var(--bg)}
-[data-do=crash]:not(:disabled){background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--stop)}
-#log div,#index div{border-radius:8px;padding:0 8px;cursor:pointer}
-#log .live,#index div{background:var(--tint)}#log div+div,#index div+div{margin-top:2px}
+#log div{border-radius:8px;padding:0 8px}
+#log .live{background:var(--tint)}#log div+div{margin-top:2px}
 #log .torn{background:var(--stop);color:var(--bg)}
 #say.loading::after{content:"\25CF\25CF\25CF";margin-left:8px;letter-spacing:4px;color:var(--brand)}
 @media(prefers-reduced-motion:no-preference){
 #say.loading::after{animation:pulse 1.2s ease-in-out infinite}
-#log .new,#index .new{animation:drop .45s cubic-bezier(.2,.9,.3,1.4)}
+#log .new{animation:drop .45s cubic-bezier(.2,.9,.3,1.4)}
 #log .died{animation:die .7s ease-out}
 #log .torn{animation:shake .4s 2}
 #log .gone{animation:gone .38s ease-in forwards}
-#log .hit,#index .hit{animation:hit 1.3s ease-out}
 }
 @keyframes pulse{50%{opacity:.2}}
 @keyframes drop{from{opacity:0;transform:translateY(-20px) scale(1.04)}}
@@ -47,19 +45,17 @@
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes gone{to{opacity:0;transform:translateX(48px)}}
 @keyframes hit{0%,55%{background:var(--press);color:var(--on-press)}}
-form{display:grid;gap:8px;grid-template-columns:104px minmax(0,1fr);padding:16px}
-form .row{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(6,1fr)}
-.row button{grid-column:span 2;padding:0 8px}.row button:nth-child(n+4){grid-column:span 3}
-@media(min-width:700px){form .row{display:flex}}
+#try form{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 72px;padding:16px 16px 0}
 input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.panes{display:grid;gap:16px;padding:0 16px 16px}
-@media(min-width:760px){.panes{grid-template-columns:3fr 2fr}}
-.panes>div{min-width:0}.panes h3{margin:0;font-size:13px;color:var(--brand)}
-.panes pre{min-height:96px;max-height:208px;margin:8px 0 0}
+#say{font:700 17px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px 20px;min-height:104px;color:var(--brand)}
+#say.failed{color:var(--stop)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 16px}
+.chips button{flex:auto;padding:0 14px;font-size:14px}
+#crash:not(:disabled){background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--stop)}
+.panes{padding:0 16px 16px}
+.panes h3{margin:0;font-size:13px;color:var(--brand)}
+.panes pre{height:184px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .dead{color:var(--soft);text-decoration:line-through}
-#say{padding:0 16px 16px;margin:0;font-size:15px;color:var(--soft);min-height:64px}
-#ask{grid-template-columns:minmax(0,1fr) 88px;padding-top:0}
-#say{overflow-wrap:anywhere}
 .three{display:grid;gap:12px}
 @media(min-width:900px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .three>div{--c:var(--sqlite);border:1px solid var(--line);background:var(--card);border-radius:28px;padding:16px;display:flex;flex-direction:column}
@@ -68,27 +64,14 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
 .three small,.note{color:var(--soft);font-size:13px;font-weight:400}
 .three pre{flex:1;margin:12px 0 0;white-space:pre-wrap}
 .three .ours{--c:var(--brand);background:var(--tint);border-color:var(--brand)}
-.plug{background:var(--tint);border-radius:28px;padding:24px}
-.plug pre{background:var(--bg)}
-.plug input{width:100%;padding:0;height:44px;border:0;background:none;accent-color:var(--brand)}
-.plug pre{margin:8px 0 16px;overflow-wrap:anywhere}
-.plug .lost{color:var(--soft);opacity:.55}
-.jars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
-.jars>div{--c:var(--ink);border-radius:20px;border:1px solid var(--line);background:var(--bg);padding:8px 4px}
-.jars>div:nth-child(3){--c:var(--brand);border-color:var(--brand)}.jars b{color:var(--c)}
-.jars b{display:block;font-size:clamp(24px,6vw,40px);line-height:1.2}
+.note{color:var(--soft);font-size:13px}
+.cards.tiles{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.tiles h3{margin-bottom:4px}.tiles p{margin:0}.tiles code{font-size:14px}
 .cards>div:nth-child(odd){background:var(--tint)}
-.scores{display:grid;gap:12px}
-@media(min-width:760px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.score{background:var(--card);border-radius:28px;padding:16px 24px}
-.score h3{margin:0 0 8px}.score small{display:block}
-.score .bar{--c:var(--brand);display:grid;grid-template-columns:72px minmax(0,1fr) 88px;gap:8px;align-items:center;font-size:13px;line-height:24px;color:var(--soft)}
-.score .sqlite{--c:var(--sqlite)}.score .mongo{--c:var(--mongo)}
-.bar i{display:block;height:6px}.bar u{display:block;height:100%;border-radius:8px;background:var(--c)}
-.bar b{text-align:right;font-variant-numeric:tabular-nums;font-weight:400}
-.score .best{color:var(--ink);font-weight:700}.best i{height:14px}.best b{font-weight:700}.best b::before{content:"\2713\00a0" / ""}
-.score:has(.yoho.best){background:var(--tint)}
-@media(max-width:499px){input{padding:0 12px}form{grid-template-columns:88px minmax(0,1fr)}#ask{grid-template-columns:minmax(0,1fr) 72px}#ask button{padding:0}}
+.race{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.race th,.race td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right}
+.race th:first-child,.race td:first-child{text-align:left}
+.race .best{font-weight:700;color:var(--brand)}
+@media(max-width:499px){.race{font-size:13px}.race th,.race td{padding:8px 4px}}
 </style>
 </head>
 <body>
@@ -96,36 +79,34 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
 <main class="wrap">
 <section class="hero">
 <div class="words">
-<h1>A database <em>you can read.</em></h1>
-<p class="lead">Yoho keeps documents in layers: every write goes on top. One Python file, built to show how databases work.</p>
+<h1>A database <em>you can talk to.</em></h1>
+<p class="lead">Yoho keeps documents in layers: every write goes on top. You talk to it in plain English.</p>
 <p class="cta"><a class="btn solid" href="/book/">Read the book</a><a class="btn" href="https://github.com/nulljosh/yoho">Get the code</a></p>
 </div>
 <section class="window" id="try" aria-label="Try Yoho">
-  <div class="bar"><i></i><i></i><i></i><span>the real yoho.py, in your browser</span><button type="button" id="tour" disabled>&#9654; Watch</button></div>
+  <div class="bar"><i></i><i></i><i></i><span>Yoho, running in your browser</span><button type="button" id="tour" disabled>&#9654; Watch</button></div>
   <form id="f">
-    <input id="key" value="nimble" aria-label="Key">
-    <input id="doc" value='{"kind": "web"}' aria-label="Document, as JSON">
-    <div class="row">
-      <button class="solid" data-do="put" disabled>Put</button>
-      <button type="button" data-do="get" disabled>Get</button>
-      <button type="button" data-do="delete" disabled>Delete</button>
-      <button type="button" data-do="compact" disabled>Compact</button>
-      <button type="button" data-do="crash" disabled>Crash mid-write</button>
-    </div>
+    <input id="q" value="where kind is web" aria-label="Say something to Yoho" autocapitalize="off" spellcheck="false">
+    <button class="solid" id="go" disabled>Go</button>
   </form>
-  <form id="ask">
-    <input id="q" value='where kind = "mac"' aria-label="Query">
-    <button class="solid" disabled>Ask</button>
-  </form>
-  <p id="say" class="loading" role="status">Loading Python. This takes a few seconds the first time.</p>
+  <p id="say" class="loading" role="status">Loading Yoho.</p>
+  <div class="chips">
+    <button type="button" data-say="save bugle with kind web" disabled>save</button>
+    <button type="button" data-say="change pan with stars 1" disabled>change</button>
+    <button type="button" data-say="where stars over 3" disabled>ask</button>
+    <button type="button" data-say="forget nimble" disabled>forget</button>
+    <button type="button" data-say="tidy up" disabled>tidy up</button>
+    <button type="button" id="crash" disabled>pull the plug</button>
+  </div>
   <div class="panes">
-    <div><h3>The log on disk</h3><pre id="log" tabindex="0" aria-label="The log on disk"></pre></div>
-    <div><h3>The index in memory: key, position, length</h3><pre id="index" tabindex="0" aria-label="The index in memory"></pre></div>
+    <h3>The file it writes</h3>
+    <pre id="log" tabindex="0" aria-label="The file on disk"></pre>
+    <p class="note">Crossed-out lines are old. Nothing is ever edited.</p>
   </div>
 </section>
 </section>
 
-<h2>One question, three languages.</h2>
+<h2>Just say it.</h2>
 <p>Ada's poems with more than three stars, best first.</p>
 <div class="three">
   <div><h3>SQL</h3><pre id="sql">SELECT p.title, p.stars
@@ -145,55 +126,42 @@ ORDER BY p.stars DESC</pre></div>
     title: "$p.title",
     stars: "$p.stars"}}
 ])</pre></div>
-  <div class="ours"><h3>Yoho</h3><pre id="yoho">where name = "Ada"
-| &lt;- author
-| where stars > 3
-| sort stars desc
-| select title, stars</pre></div>
+  <div class="ours"><h3>Yoho</h3><pre id="yoho">where name is Ada,
+linked by author,
+where stars over 3,
+sort by stars highest first,
+show title, stars</pre></div>
 </div>
-<p class="cta" style="margin-top:16px"><button type="button" id="both" class="solid" disabled>Run SQL and Yoho here</button></p>
-<p id="same" class="note" role="status" style="text-align:center;overflow-wrap:anywhere">Runs real SQLite and real Yoho in your browser. MongoDB needs a server, so we ran its version on MongoDB 9: same two poems.</p>
+<p class="note" style="text-align:center">All three give the same two poems.</p>
 
-<h2>Pull the plug.</h2>
-<p>Move $40 from rent to food. Drag to choose the exact byte where the power dies, then see what Yoho finds when it wakes up.</p>
-<div class="plug">
-  <input type="range" id="cut" min="0" max="1" value="0" disabled aria-label="Byte where the power dies">
-  <pre id="bytes" aria-label="The write, up to the cut"></pre>
-  <div class="jars"><div>Rent<b id="rent">$100</b></div><div>Food<b id="food">$0</b></div><div>Total<b id="total">$100</b></div></div>
-  <p id="woke" class="note" role="status" style="text-align:center;margin:16px 0 0"></p>
-</div>
+<h2>Fast.</h2>
+<p>Per second, more is better. Every engine waits for the drive on each save.</p>
+<table class="race">
+  <tr><th></th><th>Yoho</th><th>SQLite</th><th>MongoDB</th></tr>
+  <tr><td>Load, 1,000 at a time</td><td class="best">713,410</td><td>521,152</td><td>117,066</td></tr>
+  <tr><td>Save one at a time</td><td>2,487</td><td class="best">2,663</td><td>1,697</td></tr>
+  <tr><td>Save, 8 at once</td><td class="best">25,805</td><td>3,848</td><td>5,440</td></tr>
+  <tr><td>Read by name</td><td class="best">1,485,637</td><td>276,008</td><td>6,355</td></tr>
+  <tr><td>Count matches</td><td class="best">63,541,285</td><td>4,678,297</td><td>6,284,337</td></tr>
+  <tr><td>Open (ms, less is better)</td><td class="best">0.04</td><td>0.32</td><td>2.26</td></tr>
+</table>
+<p class="note">From <a href="https://github.com/nulljosh/yoho/actions/runs/52547310271">one GitHub machine</a>, 20,000 small documents, middle of five rounds. SQLite and MongoDB do far more than Yoho.</p>
 
-<h2>The scoreboard.</h2>
-<p>Yoho against SQLite and MongoDB, all three told to wait for the drive on every commit. One clean <a href="https://github.com/nulljosh/yoho/actions">GitHub machine</a>, 20,000 small documents, middle of five rounds. Writes swing from run to run. Thick bars with a tick are the best, or level with it. Open is the time to the first read after a clean close.</p>
-<div class="scores">
-  <div class="score"><h3>Read by key <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>368,596</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:52.1%"></u></i><b>191,991</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:1.8%"></u></i><b>6,727</b></div></div>
-  <div class="score"><h3>8 writers at once <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>16,036</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:47.7%"></u></i><b>7,649</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:33.3%"></u></i><b>5,343</b></div></div>
-  <div class="score"><h3>1 writer <small>per second, more is better</small></h3><div class="bar yoho"><span>Yoho</span><i><u style="width:89.1%"></u></i><b>3,689</b></div><div class="bar sqlite best"><span>SQLite</span><i><u style="width:100.0%"></u></i><b>4,140</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:70.2%"></u></i><b>2,908</b></div></div>
-  <div class="score"><h3>Bulk load <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>666,156</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:51.3%"></u></i><b>341,878</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:41.0%"></u></i><b>273,173</b></div></div>
-  <div class="score"><h3>Count matches in 20,000 documents <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>12,692,580</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:42.9%"></u></i><b>5,447,271</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:61.1%"></u></i><b>7,756,018</b></div></div>
-  <div class="score"><h3>Open the database <small>milliseconds, less is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:6.5%"></u></i><b>0.2</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:12.9%"></u></i><b>0.4</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:100.0%"></u></i><b>3.1</b></div></div>
-</div>
-<p class="note">Run it yourself: <code>python3 tools/bench.py</code>. The others still do far more: many machines, copies on other servers, sums and groups, and years of use. Keep anything precious in one of them.</p>
-
-<h2>Four ideas.</h2>
-<div class="cards">
-  <div><h3>Only add.</h3><p>A write is one new line at the end of a file. Nothing already there is touched.</p></div>
-  <div><h3>Remember where.</h3><p>Memory holds each key and where its newest line sits. The documents stay on disk.</p></div>
-  <div><h3>Squeeze.</h3><p>Compaction copies the live lines to a new file and swaps it in, all or nothing.</p></div>
-  <div><h3>Ask top to bottom.</h3><p>A query is a row of steps: filter, follow a link, sort, limit. You read it in the order it runs.</p></div>
+<h2>What it does.</h2>
+<div class="cards tiles">
+  <div><h3>Talk to it.</h3><p><code>save pan with stars 5</code></p></div>
+  <div><h3>Ask it.</h3><p><code>where stars over 3</code></p></div>
+  <div><h3>Follow links.</h3><p><code>get ada, linked by author</code></p></div>
+  <div><h3>Survive crashes.</h3><p>A saved write stays saved.</p></div>
+  <div><h3>All or nothing.</h3><p>Writes made together land together.</p></div>
+  <div><h3>Tidy up.</h3><p>Old lines go, safely.</p></div>
 </div>
 
 <h2>Use it.</h2>
-<pre>git clone https://github.com/nulljosh/yoho
-cd yoho
-python3 tests/check.py   # prints ok</pre>
-<pre>from yoho import DB   # src/yoho.py, next to your code
-
-db = DB("apps.log")
-db.put("josh", {"name": "Joshua"})
-db.put("pan", {"kind": "ios", "author": "josh"})
-db.query('where name = "Joshua" | &lt;- author | sort kind')</pre>
-<p>Python only, nothing to install, Mac and Linux. It is for learning, so keep your real data somewhere else.</p>
+<pre>cargo install --git https://github.com/nulljosh/yoho yoho
+yoho apps.log save pan with kind ios and stars 5
+yoho apps.log count where stars over 3</pre>
+<p>Or use it as a <a href="/docs/">Rust library</a>. Mac and Linux. It is young, so keep your real data somewhere else.</p>
 </main>
 
 <footer>
@@ -206,7 +174,7 @@ db.query('where name = "Joshua" | &lt;- author | sort kind')</pre>
   <div class="wrap">
     <div class="dir">
       <div><h3>Yoho</h3><a href="#try">Try it</a><a href="https://github.com/nulljosh/yoho">Source</a></div>
-      <div><h3>Learn</h3><a href="/book/">The book</a><a href="/docs/">Docs</a><a href="https://github.com/nulljosh/yoho/blob/main/docs/QUERY.md">Queries</a><a href="https://github.com/nulljosh/yoho/blob/main/docs/WHITEPAPER.md">Whitepaper</a></div>
+      <div><h3>Learn</h3><a href="/book/">The book</a><a href="/docs/">Docs</a><a href="https://github.com/nulljosh/yoho/blob/main/docs/LANGUAGE.md">Language</a><a href="https://github.com/nulljosh/yoho/blob/main/docs/WHITEPAPER.md">Whitepaper</a></div>
       <div><h3>Next</h3><a href="https://github.com/nulljosh/yoho/blob/main/docs/ROADMAP.md">Roadmap</a><a href="https://github.com/nulljosh/yoho/issues">Issues</a></div>
       <div><h3>More</h3><a href="https://jaybulb.com">jaybulb.com</a><a href="mailto:info@jaybulb.com?subject=Yoho">Feedback</a></div>
     </div>
@@ -215,6 +183,5 @@ db.query('where name = "Joshua" | &lt;- author | sort kind')</pre>
 </footer>
 <script src="/demo.js" defer></script>
 <script src="/footer.js" defer></script>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js" defer></script>
 </body>
 </html>

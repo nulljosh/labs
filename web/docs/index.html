@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yoho docs</title>
-<meta name="description" content="Every method, the file format and what Yoho promises.">
+<meta name="description" content="Every word and method, the file format and what Yoho promises.">
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
 <style>main{max-width:720px}h1{text-align:left;font-size:48px}h2{margin-top:52px;font-size:30px}h3{margin-bottom:4px;color:var(--brand)}h1{color:var(--brand)}pre{background:var(--card)}</style>
@@ -13,42 +13,39 @@
 <nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="/brand/">Brand</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
 <main class="wrap">
 <h1>Docs</h1>
-<p>All of Yoho is <a href="https://github.com/nulljosh/yoho/blob/main/src/yoho.py">yoho.py</a>. Copy it next to your code. It needs Python 3 on a Mac or Linux.</p>
+<p>Install the command, or add the <code>yoho</code> crate to your Rust code. Mac and Linux.</p>
+<pre>cargo install --git https://github.com/nulljosh/yoho yoho</pre>
 
-<h2>Methods</h2>
-<h3><code>DB(path, indexes=())</code></h3>
-<p>Opens the log at <code>path</code>, or starts a new one. Builds the index, or uses the copy <code>close()</code> saved beside it if the log has not changed. Name fields in <code>indexes</code> to search them fast.</p>
-<h3><code>db.put(key, doc)</code></h3>
-<p>Saves a document. <code>key</code> is text, <code>doc</code> is a dict that JSON can hold. It is on disk when this returns. <code>doc=None</code> deletes the key.</p>
-<h3><code>db.put_all({key: doc, ...})</code></h3>
-<p>Saves several documents as one write: all of them or none. A doc of <code>None</code> deletes.</p>
-<h3><code>db.get(key)</code></h3>
-<p>Returns the newest document, or <code>None</code>. Each call reads a fresh copy, so changing it changes nothing until you <code>put</code> it.</p>
-<h3><code>db.find(**want)</code></h3>
-<p>Returns every document whose fields equal the ones you name, like <code>db.find(kind="web")</code>. It reads all of them, unless a field is indexed. Order is not promised.</p>
-<h3><code>db.query(text, **values)</code></h3>
-<p>Runs a query, top to bottom. See below.</p>
-<h3><code>db.compact()</code></h3>
-<p>Rewrites the log with only the live documents. It needs free disk space about the size of those documents.</p>
-
-<h3><code>db.close()</code></h3>
-<p>Lets go of the log. Only one open <code>DB</code> may hold it, so a second one raises <code>RuntimeError</code>. The lock is the small <code>.lock</code> file beside the log.</p>
-
-<h2>Queries</h2>
-<pre>db.query('where name = $who | &lt;- author | sort stars desc | limit 5', who="Ada")</pre>
-<p>Start with every document. Each step takes the answer so far.</p>
+<h2>Say it</h2>
+<pre>save pan with kind ios and stars 5
+change pan with stars 4
+where kind is ios sort by stars highest first
+count where stars over 3
+forget pan
+tidy up</pre>
 <ul>
-<li><code>where field = value</code> keeps what passes. Also <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code> <code>in</code> <code>has</code>, joined by <code>and</code>, <code>or</code>.</li>
-<li><code>-&gt; field</code> goes to the documents a field names. <code>&lt;- field</code> goes to the ones that name these.</li>
-<li><code>sort field desc</code>, <code>limit n</code>, <code>select a, b</code>, <code>count</code>.</li>
+<li><code>save</code>, <code>change</code>, <code>forget</code> and <code>tidy up</code> change things.</li>
+<li><code>where field is value</code> keeps what passes. Also <code>is not</code>, <code>over</code>, <code>under</code>, <code>at least</code>, <code>at most</code>, <code>has</code>, <code>is one of</code>, joined by <code>and</code>, <code>or</code>.</li>
+<li><code>follow field</code> goes to the documents a field names. <code>linked by field</code> goes to the ones that name these.</li>
+<li><code>sort by field</code>, <code>first 5</code>, <code>show a, b</code>, <code>count</code>.</li>
 </ul>
-<p>A <code>$name</code> is passed in as a value and never read as query text. A query never changes data. The <a href="https://github.com/nulljosh/yoho/blob/main/docs/QUERY.md">full page</a> compares it with SQL, Cypher and others.</p>
+<p>The <a href="https://github.com/nulljosh/yoho/blob/main/docs/LANGUAGE.md">full page</a> has every word.</p>
+
+<h2>In Rust</h2>
+<h3><code>DB::open(path)</code> and <code>DB::open_with(path, indexes)</code></h3>
+<p>Opens the file, or starts a new one. Only one open <code>DB</code> may hold it. Name fields in <code>indexes</code> to search them fast.</p>
+<h3><code>db.tell(sentence)</code> and <code>db.ask(sentence)</code></h3>
+<p><code>tell</code> changes things and says how many. <code>ask</code> never changes anything. With text from other people, use <code>ask_with</code> and <code>$name</code>, so it is only ever a value.</p>
+<h3><code>db.put(name, doc)</code>, <code>db.put_all(docs)</code>, <code>db.get(name)</code>, <code>db.forget(name)</code></h3>
+<p>The same without words. <code>put_all</code> saves all or none. A write is on disk when it returns.</p>
+<h3><code>db.compact()</code></h3>
+<p>Rewrites the file with only the live documents.</p>
 
 <h2>The file</h2>
 <p>One line per write: a checksum, then each key with its document as JSON, a tab apart. A delete has <code>null</code>.</p>
-<pre>9a1c33d0  ["1", {"app": "nimble"}]
-51fe02b7  ["2", {"app": "pan"}]
-c04d9e18  ["2", null]</pre>
+<pre>9a1c33d0  ["1",{"app":"nimble"}]
+51fe02b7  ["2",{"app":"pan"}]
+c04d9e18  ["2",null]</pre>
 
 <h2>What it promises</h2>
 <p>A write that returned survives a crash. An unfinished last line is cut off on the next open. Damage anywhere else stops the open with an error and changes nothing. A crash during compaction leaves the old log or the new one. If a write fails, the database closes, and you open it again.</p>

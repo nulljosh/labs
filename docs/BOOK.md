@@ -58,9 +58,9 @@ Yoho is a national park in BC. High on one of its ridges is the Burgess Shale.
 Mud buried small animals there, layer on layer. Half a billion years later you can still read what was put in.
 
 ## Asking.
-Getting by name is not enough. You want every poem by Ada, newest first.
+Getting by name is not enough. You want every poem by Ada, best first.
 
-A query is a row of steps. Start with everything. Keep some. Follow a link. Sort. Stop.
+So you say it: where name is Ada, linked by author, sort by stars highest first. Each step takes what the last one found.
 
 ## What comes next.
 A server, so many programs can share one file. Then a second engine built on a tree, to see which is faster.

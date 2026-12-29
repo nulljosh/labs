@@ -1,6 +1,7 @@
+target/
 *.log*
 __pycache__/
-web/yoho.py
+web/yoho.wasm
 
 # wrangler files
 .wrangler
