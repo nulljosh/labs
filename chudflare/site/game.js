@@ -20,6 +20,7 @@ try{have=JSON.parse(localStorage.getItem("chud_cards")||"[]").filter(function(id
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},2600)}
 function count(){$("have").textContent=have.length}
+function msg(t){var e=$("g-msg");if(e.textContent!==t)e.textContent=t}
 function give(id){
   if(have.indexOf(id)>=0)return;
   var c=CARDS.filter(function(x){return x[0]===id})[0];if(!c)return;
@@ -31,19 +32,19 @@ function binder(open){
   if(open){var box=$("cards");box.textContent="";
     CARDS.forEach(function(c,i){
       var got=have.indexOf(c[0])>=0,d=document.createElement("div");d.className="tc "+(got?c[3]:"locked");
-      d.innerHTML='<span class="r">#'+(i+1)+" &middot; "+c[3]+'</span><div class="art">'+(got?'<svg><use href="'+c[2]+'"/></svg>':"?")+"</div><h3></h3><p></p>";
+      d.innerHTML='<span class="r">#'+(i+1)+" &middot; "+c[3]+'</span><div class="art" aria-hidden="true">'+(got?'<svg><use href="'+c[2]+'"/></svg>':"?")+"</div><h3></h3><p></p>";
       d.querySelector("h3").textContent=got?c[1]:"???";d.querySelector("p").textContent=got?c[4]:c[5];box.appendChild(d);
     })}
-  $("binder").hidden=!open;(open?$("bclose"):$("bindbtn")).focus({preventScroll:true});
+  var d=$("binder");if(open){if(!d.open)d.showModal();$("bclose").focus({preventScroll:true})}else if(d.open)d.close();
 }
 count();
-$("g-msg").textContent=TAP+" the bots. Spare the people.";
+msg(TAP+" the bots. Spare the people.");
 $("bindbtn").onclick=function(){binder(true)};$("bclose").onclick=function(){binder(false)};
 $("binder").onclick=function(e){if(e.target===this)binder(false)};
 
 var drop=document.createElement("button");drop.className="drop";drop.textContent="?";drop.setAttribute("aria-label","A hidden card");
 if(have.indexOf("first")<0)$("top").appendChild(drop);
-drop.onclick=function(){give("first");drop.remove()};
+drop.type="button";drop.onclick=function(e){give("first");drop.remove();if(!e.detail)$("bindbtn").focus()};
 $("b-dead").addEventListener("click",function(){give("dead")});
 $("b-swarm").addEventListener("click",function(){give("swarm")});
 $("pow").addEventListener("click",function(){give("human")});
@@ -54,6 +55,7 @@ addEventListener("scroll",function(){if(innerHeight+scrollY>=document.body.scrol
 var pokes=0;document.querySelector("nav .brand").addEventListener("click",function(){if(++pokes===7)give("logo")});
 
 function rain(id){
+  if(reduce||still)return;
   for(var i=0;i<22;i++){
     var v=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS("http://www.w3.org/2000/svg","use");
     u.setAttribute("href",id);v.appendChild(u);v.setAttribute("class","rain face");
@@ -72,18 +74,20 @@ addEventListener("touchend",function(e){
   swipes.push(Math.abs(dx)>Math.abs(dy)?(dx>0?"arrowright":"arrowleft"):(dy>0?"arrowdown":"arrowup"));swipes=swipes.slice(-8);
   if(swipes.join()===ARROWS)konami()},{passive:true});
 addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&!$("binder").hidden)return binder(false);
   keys.push(e.key.toLowerCase());keys=keys.slice(-10);
   if(keys.join()===CODE)konami();
   if(e.key.length===1){typed=(typed+e.key.toLowerCase()).slice(-4);if(typed==="over")rain("#doom");if(typed==="back")rain("#back")}
 });
 var pats=0;document.querySelector(".giant").addEventListener("click",function(){
+  setTimeout(function(){say($("giantsay").textContent)},0);
   var says=["hey","stop it","we're so back","it's so over","ok that's enough"];
   $("giantsay").textContent=says[pats%says.length];if(++pats===5){give("giant");rain("#chud")}});
 
 // Defend the server: bots (squares) fall on it, people (circles) walk in. Click bots only.
 var sun=document.querySelector(".sunset"),c=$("game"),x=c.getContext("2d");
-var things=[],pops=[],score=0,lives=3,on=false,last=0,next=0,slow=0,W,H,best=0;
+var things=[],pops=[],score=0,lives=3,on=false,last=0,next=0,slow=0,W,H,best=0,seen=true,keyed=false;
+new IntersectionObserver(function(e){seen=e[0].isIntersecting}).observe(c);
+function how(){return keyed?"Space zaps a bot. Spare the people.":TAP+" the bots. Spare the people."}
 try{best=+localStorage.getItem("chud_best")||0}catch(e){}
 $("g-best").textContent=best;
 function size(){var r=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)}
@@ -105,30 +109,39 @@ function step(dt){
   pops=pops.filter(function(p){p.a-=dt*1.4;p.y-=dt*40;var w=x.measureText(p.t).width;x.globalAlpha=Math.max(p.a,0);x.fillStyle="#0b0d10";x.fillRect(p.x-w/2-7,p.y-18,w+14,25);x.fillStyle="#fff";x.fillText(p.t,p.x,p.y);x.globalAlpha=1;return p.a>0});
 }
 function frame(ms){
-  if(!on)return;var dt=Math.min((ms-last)/1000,.05)||0;last=ms;step(dt);
+  if(!on)return;var dt=Math.min((ms-last)/1000,.05)||0;last=ms;if(seen)step(dt);
   if(lives<=0)return end();
   requestAnimationFrame(frame);
 }
 function end(){
   on=false;sun.classList.remove("playing");if(score>best){best=score;store("chud_best",best)}
-  $("g-best").textContent=best;$("g-msg").textContent="It's so over. "+score+" points.";$("play").textContent="We go again";$("giantface").setAttribute("href","#doom");
+  $("g-best").textContent=best;msg("It's so over. "+score+" points.");$("play").textContent="We go again";$("giantface").setAttribute("href","#doom");
+  if(document.activeElement===c)$("play").focus({preventScroll:true});
 }
 function hit(px,py){
-  for(var i=things.length-1;i>=0;i--){var o=things[i];
-    if(Math.hypot(o.x-px,o.y-py)<o.s+14){
-      things.splice(i,1);
+  for(var i=things.length-1;i>=0;i--)if(Math.hypot(things[i].x-px,things[i].y-py)<things[i].s+14)return zap(i);
+}
+function zap(i){
+      var o=things[i];things.splice(i,1);
       if(o.k==="bot"){score+=10;pops.push({x:o.x,y:o.y,t:"+10",a:1})}
       else if(o.k==="human"){score=Math.max(0,score-25);lives--;pops.push({x:o.x,y:o.y,t:"that was a person",a:1})}
       else{slow=4;pops.push({x:o.x,y:o.y,t:"rate limit!",a:1})}
       hud();if(score>=300)give("score");
-      $("g-msg").textContent=score>=500?"We are SO back.":score>=150?"We're so back.":TAP+" the bots. Spare the people.";
-      return}
-  }
+      msg(score>=500?"We are SO back.":score>=150?"We're so back.":how());
 }
+// The keyboard's finger: whatever is not a person and closest to the ground.
+c.addEventListener("keydown",function(e){
+  if(!on)return;
+  if(e.key==="Escape")return end();
+  if(e.key!==" "&&e.key!=="Enter")return;
+  e.preventDefault();var low=-1;
+  things.forEach(function(o,i){if(o.k!=="human"&&(low<0||o.y>things[low].y))low=i});
+  if(low>=0)zap(low);
+});
 c.addEventListener("pointerdown",function(e){var r=c.getBoundingClientRect();if(on)hit(e.clientX-r.left,e.clientY-r.top)});
-$("play").onclick=function(){
-  size();things=[];pops=[];score=0;lives=3;on=true;next=0;slow=0;last=performance.now();hud();
-  sun.classList.add("playing");$("g-msg").textContent=TAP+" the bots. Spare the people.";$("giantface").setAttribute("href","#back");
+$("play").onclick=function(e){
+  keyed=!!e&&e.detail===0;size();things=[];pops=[];score=0;lives=3;on=true;next=0;slow=0;last=performance.now();hud();
+  sun.classList.add("playing");msg(how());$("giantface").setAttribute("href","#back");
   c.focus({preventScroll:true});requestAnimationFrame(frame);
 };
 // Lets the screenshot checks fill the field and open the binder.
