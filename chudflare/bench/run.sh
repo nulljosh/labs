@@ -15,13 +15,14 @@ head -c 102400 /dev/zero | tr '\0' a >"$W/www/big.txt"
 cat >"$W/origin.conf" <<CONF
 daemon off; pid $W/origin.pid; error_log $W/origin.err; worker_processes 2;
 events {}
-http { access_log off; default_type text/plain;
+http { access_log off; default_type text/plain; client_body_temp_path $W/tmp_origin;
   server { listen 127.0.0.1:9000; root $W/www; add_header Cache-Control "max-age=5"; } }
 CONF
 cat >"$W/cache.conf" <<CONF
 daemon off; pid $W/cache.pid; error_log $W/cache.err; worker_processes auto;
 events { worker_connections 4096; }
 http { access_log off; proxy_cache_path $W/ngx keys_zone=c:10m;
+  proxy_temp_path $W/tmp_proxy; client_body_temp_path $W/tmp_body;
   upstream o { server 127.0.0.1:9000; keepalive 64; }
   server { listen 127.0.0.1:9002; location / {
     proxy_http_version 1.1; proxy_set_header Connection "";
