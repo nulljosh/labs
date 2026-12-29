@@ -88,26 +88,27 @@ first one is still writing. Threads can share one database.
 ## Speed
 
 From `tools/bench.py` on a GitHub Ubuntu runner: Python 3.13, SQLite 3.45, MongoDB 8,
-20,000 small documents, every engine told to wait for the drive on each commit.
+20,000 small documents, every engine told to wait for the drive on each commit. Each number is the middle of
+five rounds.
 The `bench` workflow reruns it.
 
 | Per second | Yoho | SQLite | MongoDB |
 |---|---|---|---|
-| Load, 1,000 per commit | 380,740 | 331,653 | 233,665 |
-| Write, one per commit | 6,626 | 4,585 | 4,266 |
-| Write, 8 threads at once | 3,470 | 730 | 3,797 |
-| Read by key | 373,785 | 239,263 | 6,649 |
-| Scan for a match | 9,823,791 | 3,913,521 | 6,795,891 |
-| Open, ms | 1.7 | 0.3 | 3.1 |
+| Load, 1,000 per commit | 394,252 | 210,238 | 176,914 |
+| Write, one per commit | 3,300 | 3,321 | 1,983 |
+| Write, 8 threads at once | 9,755 | 6,116 | 2,937 |
+| Read by key | 251,106 | 126,962 | 3,253 |
+| Scan for a match | 6,488,559 | 2,507,261 | 4,294,678 |
+| Open, ms | 0.2 | 0.4 | 4.0 |
 
-Yoho leads on loading, single writes, reading by key and counting matches. Writes swing
-from run to run: MongoDB was a little ahead with 8 threads here and behind in others, and
-SQLite has loaded faster in one. SQLite opens first, because Yoho checks the whole log
-before trusting it.
+Yoho leads on loading, eight writers at once, reading by key, counting matches and
+opening. With one writer it is level with SQLite, since both wait on the same drive.
+Writes swing from run to run, so treat small gaps as level. SQLite's threads share one
+connection here, which is its quickest way to take many writers.
 
-The open row is after a clean `close()`, which leaves a sorted copy of the index beside
-the log. It is used only if the log's checksum still matches. After a crash, or if the
-copy is missing, Yoho reads the whole log, which takes about eight times as long.
+The open row is the time to open and read one document after a clean `close()`. The
+first write or search after it also checks the log and loads the index, so it takes
+longer. After a crash, or if the saved index is missing, Yoho reads the whole log.
 
 The scan row counts the documents whose text field equals a value, five times over.
 Yoho looks for the bytes in compiled code, with no Python step per document, and keeps
@@ -116,10 +117,10 @@ and nested or escaped documents are still unpacked and checked.
 
 ## Why Python, and when not
 
-The same log was read by a small Rust program doing the same work: check, parse,
-index, read by key, scan. On one machine Rust read about 2.7 times as many keys a
-second, scanned about 3 times as fast and opened about 1.4 times as fast. Writing
-would not change, because the drive decides it. C and C++ would land near Rust.
+An early version was raced against a small Rust program doing the same work, and Rust
+was quicker at reading and scanning. Yoho has since moved its scan into compiled code,
+so those figures no longer hold. Writing would not change, because the drive decides
+it. C and C++ would land near Rust.
 
 Yoho stays in Python for now. It is one file anyone can read, it installs by being
 copied and the browser demo runs it as is. If speed becomes the point, the core
