@@ -89,6 +89,8 @@ def check_writes(folder):
     loop["self"] = loop
     db = DB(path)
     assert raises((ValueError, RecursionError), lambda: db.put("loop", loop))
+    for doc in ({"t": "caf\u00e9 \"q\" \\ \t\n\U0001f600"}, {True: 1, None: [1.5, -0.0, 10**30], 3: {}}, {}):
+        assert yoho._encode(doc) == yoho.json.dumps(doc)  # searching looks for these very bytes
     for key, doc in [(1, {}), ("x", []), ("x", {"n": float("nan")}), ("x", {"n": {1}})]:
         assert raises((TypeError, ValueError), lambda: db.put(key, doc))
     assert raises(TypeError, lambda: db.put_all({"ok": {}, "bad": 5}))

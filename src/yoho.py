@@ -42,7 +42,12 @@ def _sync_dir(path):
         os.close(fd)
 
 
-_encode = json.JSONEncoder(allow_nan=False).encode  # built once, not per document
+_json = json.JSONEncoder(allow_nan=False)
+_encode = _json.encode
+_c_maker = json.encoder.c_make_encoder
+if _c_maker:  # the same bytes, from one C encoder instead of a new one for each document
+    _c = _c_maker(None, _json.default, json.encoder.encode_basestring_ascii, None, ": ", ", ", False, False, False)
+    _encode = lambda value: "".join(_c(value, 0))
 
 
 def _line(records):
@@ -481,9 +486,9 @@ class DB:
         batch = []
         try:
             with self.news:
-                # Others were writing a moment ago: wait for them, but never longer
-                # than the trip to the drive they would otherwise make alone.
-                self.arrived.wait_for(lambda: len(self.queue) >= self.crowd, timeout=self.trip)
+                # Others were writing a moment ago: wait for them, but no longer than
+                # a couple of the trips to the drive they would otherwise make alone.
+                self.arrived.wait_for(lambda: len(self.queue) >= self.crowd, timeout=2 * self.trip)
                 batch, self.queue = self.queue, []
             with self.turn:
                 self._commit(batch)
