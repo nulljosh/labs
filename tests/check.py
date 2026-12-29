@@ -275,6 +275,39 @@ def check_queries(folder):
     db.close()
 
 
+def check_saved_index(folder):
+    # A saved index must give the same answers as reading the log, or be ignored.
+    path = os.path.join(folder, "saved")
+    docs = {str(n): {"n": n} for n in range(50)}
+    docs["caf\u00e9"] = {"n": -1}
+    db = DB(path)
+    db.put_all(docs)
+    db.put("7", None)
+    db.close()
+    db = DB(path)
+    assert db.saved and db.get("3") == {"n": 3} and db.get("caf\u00e9") == {"n": -1}
+    assert db.get("7") is None and db.get("zzz") is None and db.saved  # still nothing built
+    assert len(db.index) == 50 and not db.saved
+    db.close()
+    with open(path + ".idx", "rb") as f:
+        old = f.read()
+    db = DB(path)
+    db.put("3", {"n": 333})  # a write straight after opening from the saved index
+    assert db.get("3") == {"n": 333} and db.get("4") == {"n": 4}
+    db.close()
+    for wrong in (old, b"rubbish", old[:30]):  # out of date, garbage, cut short
+        with open(path + ".idx", "wb") as f:
+            f.write(wrong)
+        db = DB(path)
+        assert not db.saved and db.get("3") == {"n": 333}
+        db.close()
+    with open(path, "r+b") as f:  # same length, one byte changed: the open must still stop
+        f.seek(20)
+        f.write(b"#")
+    assert raises(ValueError, lambda: DB(path))
+    os.remove(path)
+
+
 def check_counting(folder):
     # Counting from the bytes must agree with unpacking every document.
     path = os.path.join(folder, "count")
@@ -349,7 +382,8 @@ def check_docs(folder):
 if __name__ == "__main__":
     for check in (check_log, check_writes, check_compaction, check_stale_and_interrupted,
                   check_threads, check_group_commit,
-                  check_queries, check_counting, check_docs):
+                  check_queries, check_counting,
+                  check_saved_index, check_docs):
         with tempfile.TemporaryDirectory() as folder:
             check(folder)
     print("ok")

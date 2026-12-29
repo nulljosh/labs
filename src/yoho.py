@@ -11,6 +11,7 @@ import operator
 import os
 import re
 import shutil
+import struct
 import threading
 import zlib
 from json.decoder import scanstring
@@ -231,6 +232,39 @@ def _select(docs, paths):
     return ({path: _dig(d, path) for path in paths} for d in docs)
 
 
+# --- The saved index ---------------------------------------------------------
+
+# close() leaves the index beside the log, sorted by key, so the next open can look a key up
+# without building anything. It is only believed if it matches the log byte for byte, and
+# is thrown away otherwise: the log stays the only truth.
+_HEAD = struct.Struct("<4sQII")  # mark, log length, log checksum, number of keys
+_ROW = struct.Struct("<QIII")  # record start, record length, key start, key length
+
+
+class _Saved:
+    def __init__(self, data, count):
+        self.data, self.count = data, count
+        self.names = _HEAD.size + count * _ROW.size
+
+    def row(self, n):
+        at, size, start, length = _ROW.unpack_from(self.data, _HEAD.size + n * _ROW.size)
+        start += self.names
+        return self.data[start:start + length], (at, size)
+
+    def get(self, key):  # binary search
+        want, low, high = key.encode("utf-8", "surrogatepass"), 0, self.count
+        while low < high:
+            middle = (low + high) // 2
+            name, spot = self.row(middle)
+            if name == want:
+                return spot
+            low, high = (middle + 1, high) if name < want else (low, middle)
+
+    def load(self):  # as a dict, in the order the records sit in the log
+        rows = sorted((self.row(n) for n in range(self.count)), key=operator.itemgetter(1))
+        return {name.decode("utf-8", "surrogatepass"): spot for name, spot in rows}
+
+
 # --- The database ------------------------------------------------------------
 
 class DB:
@@ -240,6 +274,7 @@ class DB:
             indexes = (indexes,)
         # the real file, so a symlink or a change of folder cannot lead elsewhere
         self.path, self.index, self.end = os.path.realpath(path), {}, 0
+        self.saved = None  # a saved index not yet turned into a dict
         self.map = None  # the log as one block of memory, made when first read
         self.odd, self.vetted = {}, 0  # where odd records start and end, and how far we looked
         self.rows = None  # every record's start and end, kept from one count to the next write
@@ -261,13 +296,65 @@ class DB:
         self.f = open(self.path, "a+b", buffering=0)
         try:
             _sync_dir(self.path)
-            self._replay()
+            if indexes or not self._recall():
+                self._replay()
         except BaseException:
-            self.close()
+            self.close(save=False)
             raise
 
-    def close(self):
+    def __getattr__(self, name):
+        # self.index is key -> (record start, record length). After an open from a saved
+        # index it does not exist until something needs it; then it is built, once.
+        if name != "index" or not self.__dict__.get("saved"):
+            raise AttributeError(name)
+        self.index, self.saved = self.saved.load(), None
+        return self.index
+
+    def _recall(self):
+        # Use the saved index if it is whole and describes exactly this log.
+        try:
+            with open(self.path + ".idx", "rb") as f:
+                data = f.read()
+            mark, end, check, count = _HEAD.unpack_from(data)
+        except (OSError, struct.error):
+            return False
+        if mark != b"yoho" or data[-4:] != struct.pack("<I", zlib.crc32(data[:-4])):
+            return False
+        if not end or end != os.fstat(self.f.fileno()).st_size:
+            return False
+        self.end = end
+        if zlib.crc32(self._view()) != check:  # any changed byte: read the log properly
+            self._unmap()
+            self.end = 0
+            return False
+        self.saved = _Saved(data, count)
+        del self.index
+        return True
+
+    def _remember(self):
+        # Losing this file only makes the next open slower, so it is not synced.
+        if self.saved or not self.end:
+            return
+        rows, names, start = [], [], 0
+        for name, spot in sorted((k.encode("utf-8", "surrogatepass"), v) for k, v in self.index.items()):
+            rows.append(_ROW.pack(*spot, start, len(name)))
+            names.append(name)
+            start += len(name)
+        data = _HEAD.pack(b"yoho", self.end, zlib.crc32(self._view()[:self.end]), len(rows))
+        data += b"".join(rows) + b"".join(names)
+        try:
+            with open(self.path + ".idx.tmp", "wb") as f:
+                shutil.copymode(self.path, self.path + ".idx.tmp")
+                f.write(data + struct.pack("<I", zlib.crc32(data)))
+            os.replace(self.path + ".idx.tmp", self.path + ".idx")
+        except (OSError, struct.error):  # no room, or a log too big for the table
+            pass
+
+    def close(self, save=True):
         with self.turn, self.guard:
+            # never after a failure: the index may not match the log
+            if save and hasattr(self, "f") and not self.f.closed and not self.by:
+                self._remember()
             self._unmap()
             self.f.close()
             self.lock.close()
@@ -378,16 +465,16 @@ class DB:
         except BaseException as error:  # even Ctrl-C: the log or the index is half done
             for entry in batch:
                 entry[1] = entry[1] or error
-            self.close()
+            self.close(save=False)
             raise
-
-    def _raw(self, key):
-        at, size = self.index[key]
-        return self._view()[at:at + size]
 
     def get(self, key):
         with self.guard:
-            return json.loads(self._raw(key))[1] if key in self.index else None
+            spot = (self.saved or self.index).get(key) if isinstance(key, str) else None
+            if spot is None:
+                return None
+            at, size = spot
+            return json.loads(self._view()[at:at + size])[1]
 
     def find(self, **want):
         """Documents whose fields equal these, in no promised order."""
@@ -534,5 +621,5 @@ class DB:
                 self.index, self.end, self.odd, self.vetted, self.rows = index, end, {}, 0, None
                 _sync_dir(self.path)
             except BaseException:
-                self.close()
+                self.close(save=False)
                 raise
