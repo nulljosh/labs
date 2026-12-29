@@ -94,16 +94,16 @@ The `bench` workflow reruns it.
 
 | Per second | Yoho | SQLite | MongoDB |
 |---|---|---|---|
-| Load, 1,000 per commit | 394,252 | 210,238 | 176,914 |
-| Write, one per commit | 3,300 | 3,321 | 1,983 |
-| Write, 8 threads at once | 9,755 | 6,116 | 2,937 |
-| Read by key | 251,106 | 126,962 | 3,253 |
-| Scan for a match | 6,488,559 | 2,507,261 | 4,294,678 |
-| Open, ms | 0.2 | 0.4 | 4.0 |
+| Load, 1,000 per commit | 666,156 | 341,878 | 273,173 |
+| Write, one per commit | 3,689 | 4,140 | 2,908 |
+| Write, 8 threads at once | 16,036 | 7,649 | 5,343 |
+| Read by key | 368,596 | 191,991 | 6,727 |
+| Scan for a match | 12,692,580 | 5,447,271 | 7,756,018 |
+| Open, ms | 0.2 | 0.4 | 3.1 |
 
 Yoho leads on loading, eight writers at once, reading by key, counting matches and
-opening. With one writer it is level with SQLite, since both wait on the same drive.
-Writes swing from run to run, so treat small gaps as level. SQLite's threads share one
+opening. With one writer SQLite was ahead in this run, by about a tenth, and level in
+another run of the same engine. Writes swing from run to run. SQLite's threads share one
 connection here, which is its quickest way to take many writers.
 
 The open row is the time to open and read one document after a clean `close()`. The
