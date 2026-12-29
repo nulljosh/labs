@@ -130,7 +130,7 @@ footer h4{margin:0 0 8px;font-size:12px;color:var(--dim)}footer a{display:block;
 .peek:hover{transform:translateY(-6px)}
 section{position:relative}
 @media(max-width:1400px){.peek{display:none}}@media(max-width:900px){.march .c{width:124px}}
-@media(max-width:700px){.wall{grid-template-columns:repeat(3,1fr)}.wall .tile:nth-child(n+13){display:none}.tile b{font-size:10px;padding:2px 5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:76px}}
+@media(max-width:700px){.wall{grid-template-columns:repeat(3,1fr)}.wall .tile:nth-child(n+13){display:none}.tile b{font-size:10px;padding:2px 5px}pre{white-space:pre-wrap;overflow-wrap:anywhere}}
 .sunset{position:relative;height:460px;overflow:hidden;border-bottom:2px solid var(--ink)}
 .sunset #land{position:absolute;left:0;bottom:0;height:100%;width:100%}
 .giant{position:absolute;left:50%;bottom:-30px;width:300px;margin-left:-150px;animation:rise 6s ease-in-out infinite}
@@ -139,6 +139,30 @@ section{position:relative}
 .walker{position:absolute;bottom:0;width:86px;animation:walk var(--t) linear infinite;animation-delay:var(--w)}
 .walker .face{animation:hop .7s ease-in-out infinite}.walker .face.flip{animation-name:hopf}
 @keyframes walk{from{left:-100px}to{left:100%}}
+/* Touch first: anything a finger hits is at least 44 tall. */
+nav .wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+.brand,nav a.l,.bindbtn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+@media(pointer:coarse){footer a{min-height:44px;display:flex;align-items:center;padding:0}}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.copy{min-height:44px;min-width:56px;top:4px;right:4px}
+.crowd{overflow:hidden;padding-top:8px}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.menu div{position:absolute;right:0;top:52px;width:232px;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:8px;box-shadow:6px 6px 0 var(--line)}
+.menu div a{display:flex;align-items:center;min-height:48px;padding:0 16px;border-radius:8px;text-decoration:none;font-size:17px;font-weight:600}
+.menu div a:active{background:var(--soft)}
+@media(max-width:640px){nav a.l{display:none}.menu{display:block}nav .wrap{gap:8px}}
+@media(max-width:700px){
+header{min-height:calc(100vh - 56px);min-height:calc(100svh - 56px)}
+h1{font-size:11.6vw}
+pre{font-size:12px;padding:56px 16px 16px}
+.controls>:last-child:nth-child(odd){grid-column:span 2}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px}.controls .btn{padding:8px;line-height:1.2}
+.crowd .c{width:22%;min-width:0}.crowd .c:nth-child(-n+2),.crowd .c:nth-child(n+8){display:none}
+.wall{grid-template-columns:repeat(3,minmax(0,1fr))}.tile b{white-space:normal}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 '''
 
@@ -147,6 +171,9 @@ var $=function(i){return document.getElementById(i)},calm=matchMedia("(prefers-r
 var css=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()};
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.08});
 document.querySelectorAll(".reveal").forEach(function(e){io.observe(e)});
+var menu=$("menu");menu.addEventListener("click",function(e){if(e.target.closest("a"))menu.open=false});
+document.addEventListener("click",function(e){if(!menu.contains(e.target))menu.open=false});
+addEventListener("keydown",function(e){if(e.key==="Escape")menu.open=false});
 document.querySelectorAll(".copy").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.nextElementSibling.textContent).then(function(){b.textContent="copied";setTimeout(function(){b.textContent="copy"},1200)})}});
 
 var BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
@@ -277,13 +304,14 @@ def peek(i, side): return one(i, "peek "+side)
 GH = 'https://github.com/nulljosh/labs/tree/main/chudflare'
 tick = ("WE'RE SO BACK &nbsp;/&nbsp; IT'S SO OVER &nbsp;/&nbsp; CACHE HIT &nbsp;/&nbsp; BOTS PAID $0 &nbsp;/&nbsp; NO TRAFFIC LIGHTS TO CLICK &nbsp;/&nbsp; ORIGIN DOWN, PAGES UP &nbsp;/&nbsp; ") * 4
 page = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>chudflare: it's so over for your origin</title>
 <meta name="description" content="A small front door for your own server. It caches, limits, checks and blocks, and keeps serving saved pages when your server dies.">
 <link rel="icon" href="icon.svg"><style>{CSS}</style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">{SYMS}</svg>
 <nav><div class="wrap"><a class="brand" href="#top">{LOGO}chudflare</a>
-<a class="l" href="#demo">Demo</a><a class="l" href="#can">Capabilities</a><a class="l" href="#use">Usage</a><a class="l" href="#price">Pricing</a><button class="bindbtn" id="bindbtn" type="button">Cards <b id="have">0</b>/12</button></div></nav>
+<a class="l" href="#demo">Demo</a><a class="l" href="#can">Capabilities</a><a class="l" href="#use">Usage</a><a class="l" href="#price">Pricing</a><button class="bindbtn" id="bindbtn" type="button"><span>Cards <b id="have">0</b>/12</span></button>
+<details class="menu" id="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><div><a href="#demo">Demo</a><a href="#can">Capabilities</a><a href="#use">Usage</a><a href="#price">Pricing</a><a href="brand.html">Brand kit</a><a href="{GH}">GitHub</a></div></details></div></nav>
 <header id="top"><canvas id="dither" aria-hidden="true"></canvas><div class="wrap">
 <div><h1><span>It's so over.</span><span class="glitch" id="h1b">We're so back.</span></h1>
 <p class="lead">Your server dies. Your pages don't.</p>

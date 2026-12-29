@@ -14,6 +14,8 @@ var CARDS=[
 ["score","Server Defender","#chud","rare","300 points in the footer.","Play the game at the bottom."],
 ["konami","Up Up Down Down","#emo","legendary","You know the code.","An old code still works."]];
 var have=[],tt;
+var TOUCH=matchMedia("(pointer:coarse)").matches,TAP=TOUCH?"Tap":"Click";
+if(TOUCH)CARDS[11][5]="An old code still works. Swipe it.";
 try{have=JSON.parse(localStorage.getItem("chud_cards")||"[]").filter(function(id){return CARDS.some(function(c){return c[0]===id})})}catch(e){}
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},2600)}
@@ -35,6 +37,7 @@ function binder(open){
   $("binder").hidden=!open;(open?$("bclose"):$("bindbtn")).focus({preventScroll:true});
 }
 count();
+$("g-msg").textContent=TAP+" the bots. Spare the people.";
 $("bindbtn").onclick=function(){binder(true)};$("bclose").onclick=function(){binder(false)};
 $("binder").onclick=function(e){if(e.target===this)binder(false)};
 
@@ -58,11 +61,20 @@ function rain(id){
     setTimeout(function(n){n.remove()},4500,v);
   }
 }
-var keys=[],typed="",CODE="arrowup,arrowup,arrowdown,arrowdown,arrowleft,arrowright,arrowleft,arrowright,b,a";
+var keys=[],typed="",ARROWS="arrowup,arrowup,arrowdown,arrowdown,arrowleft,arrowright,arrowleft,arrowright",CODE=ARROWS+",b,a";
+function konami(){give("konami");document.body.classList.add("disco");setTimeout(function(){document.body.classList.remove("disco")},6500)}
+// The same code for thumbs: eight swipes.
+var from,swipes=[];
+addEventListener("touchstart",function(e){from=e.touches[0]},{passive:true});
+addEventListener("touchend",function(e){
+  var t=e.changedTouches[0];if(!from)return;var dx=t.clientX-from.clientX,dy=t.clientY-from.clientY;from=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;
+  swipes.push(Math.abs(dx)>Math.abs(dy)?(dx>0?"arrowright":"arrowleft"):(dy>0?"arrowdown":"arrowup"));swipes=swipes.slice(-8);
+  if(swipes.join()===ARROWS)konami()},{passive:true});
 addEventListener("keydown",function(e){
   if(e.key==="Escape"&&!$("binder").hidden)return binder(false);
   keys.push(e.key.toLowerCase());keys=keys.slice(-10);
-  if(keys.join()===CODE){give("konami");document.body.classList.add("disco");setTimeout(function(){document.body.classList.remove("disco")},6500)}
+  if(keys.join()===CODE)konami();
   if(e.key.length===1){typed=(typed+e.key.toLowerCase()).slice(-4);if(typed==="over")rain("#doom");if(typed==="back")rain("#back")}
 });
 var pats=0;document.querySelector(".giant").addEventListener("click",function(){
@@ -109,14 +121,14 @@ function hit(px,py){
       else if(o.k==="human"){score=Math.max(0,score-25);lives--;pops.push({x:o.x,y:o.y,t:"that was a person",a:1})}
       else{slow=4;pops.push({x:o.x,y:o.y,t:"rate limit!",a:1})}
       hud();if(score>=300)give("score");
-      $("g-msg").textContent=score>=500?"We are SO back.":score>=150?"We're so back.":"Click the bots. Spare the people.";
+      $("g-msg").textContent=score>=500?"We are SO back.":score>=150?"We're so back.":TAP+" the bots. Spare the people.";
       return}
   }
 }
 c.addEventListener("pointerdown",function(e){var r=c.getBoundingClientRect();if(on)hit(e.clientX-r.left,e.clientY-r.top)});
 $("play").onclick=function(){
   size();things=[];pops=[];score=0;lives=3;on=true;next=0;slow=0;last=performance.now();hud();
-  sun.classList.add("playing");$("g-msg").textContent="Click the bots. Spare the people.";$("giantface").setAttribute("href","#back");
+  sun.classList.add("playing");$("g-msg").textContent=TAP+" the bots. Spare the people.";$("giantface").setAttribute("href","#back");
   c.focus({preventScroll:true});requestAnimationFrame(frame);
 };
 // Lets the screenshot checks fill the field and open the binder.
