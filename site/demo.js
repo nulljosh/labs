@@ -11,7 +11,7 @@ function snap(){
   events.length=Math.min(events.length,12);
   var req=arr(function(i){return 30+18*Math.sin(i/5+now/9)+(i%7)*3}),cached=req.map(function(v){return Math.round(v*(down?.9:.6))}),turned=arr(function(i){return i%11==0?9:2});
   var sum=function(a){return a.reduce(function(x,y){return x+y},0)};
-  return {version:"demo",now:Math.floor(now),uptime:Math.floor(now-t0)+86400,listen:":8080",saved:true,events:events,sites:sites.map(function(s){
+  return {version:"0.2.0",now:Math.floor(now),uptime:Math.floor(now-t0)+86400,listen:":8080",saved:true,events:events,sites:sites.map(function(s){
     var o={};for(var k in s)o[k]=s[k];
     o.state=down?"over":back?"back":"up";o.latency_ms=14;o.since=Math.floor(now-(down?age-20:back?age-32:age));o.error=down?"connection refused":"";
     o.stats={req:req,cached:cached,turned:turned,errs:arr(function(){return 0}),hour:{req:sum(req),hit:sum(cached),stale:0,blocked:sum(turned),limited:0,challenged:0,err:0,bytes_saved:sum(cached)*41000}};
