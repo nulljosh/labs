@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tweets. Your saved tweets, as a map.</title>
+<meta name="description" content="Search and browse the tweets you saved as a map, grouped by topic. A small Mac app and a single web page. Free and open source.">
+<link rel="canonical" href="https://tweets.jaybulb.com/">
+<link rel="icon" href="icon.png?v=1">
+<link rel="apple-touch-icon" href="icon.png?v=1">
+<meta name="theme-color" content="#0b2a6f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tweets">
+<meta property="og:title" content="Tweets. Your saved tweets, as a map.">
+<meta property="og:description" content="Search and browse the tweets you saved, grouped by topic.">
+<meta property="og:url" content="https://tweets.jaybulb.com/">
+<meta property="og:image" content="https://tweets.jaybulb.com/og.jpg?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="home.css?v=1">
+</head>
+<body>
+<nav class="bar" aria-label="Main">
+  <a class="brand" href="#top"><img src="icon.png?v=1" alt="" width="24" height="24">Tweets</a>
+  <a class="link" href="#features">Features</a>
+  <a class="link" href="#yours">Use your own</a>
+  <a class="link" href="#faq">Questions</a>
+  <a class="get" href="https://github.com/nulljosh/tweets">Get the app</a>
+</nav>
+<main id="top">
+<header class="hero">
+  <h1>Tweets</h1>
+  <p class="hero-line">Everything you saved, on one map.</p>
+  <p class="hero-sub">Search it, pick a topic, follow the lines to what is related.</p>
+  <p class="hero-cta"><a class="pill blue" href="demo">Open the demo</a><a class="hero-link" href="https://github.com/nulljosh/tweets">Get the Mac app &rsaquo;</a></p>
+  <div class="window"><div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Tweets, sample data</span></div><iframe src="demo?embed" title="Tweets running here with made-up sample tweets"></iframe></div>
+</header>
+<section class="sec" id="features"><div class="wrap">
+  <h2>Find it again.</h2>
+  <div class="cards">
+    <article class="card c1"><h3>Search as you type.</h3><p>Words, people and your own notes, all at once.</p></article>
+    <article class="card c2"><h3>Topics in colour.</h3><p>Every tweet lands in a group. Tap one to see only that.</p></article>
+    <article class="card c3"><h3>Related tweets.</h3><p>Lines join tweets that share unusual words.</p></article>
+    <article class="card c4"><h3>Works offline.</h3><p>One file on your Mac. Nothing is sent anywhere.</p></article>
+  </div>
+</div></section>
+<section class="sec alt" id="yours"><div class="wrap">
+  <h2>Use your own.</h2>
+  <p class="intro">Put your saved tweets in <code>tweets.json</code>, then run one script. They stay on your Mac.</p>
+  <pre><code>git clone https://github.com/nulljosh/tweets
+cd tweets &amp;&amp; sh scripts/install.sh</code></pre>
+</div></section>
+<section class="sec" id="faq"><div class="wrap">
+  <h2>Questions.</h2>
+  <div class="faq">
+    <details><summary>Are these real tweets?</summary><p>No. The demo here is made up. The app shows whatever you put in it.</p></details>
+    <details><summary>Does it connect to X?</summary><p>No. It reads a file. It never signs in, posts or replies.</p></details>
+    <details><summary>What do I need?</summary><p>A Mac on macOS 13 or later, Node and Apple's command line tools.</p></details>
+    <details><summary>Is it free?</summary><p>Yes, MIT licence.</p></details>
+  </div>
+</div></section>
+</main>
+<footer>
+  <div class="foot-story"><img src="icon.png?v=1" alt="" width="72" height="72" loading="lazy"><div><h2>Stop losing good ones.</h2><p>A saved tweet is only useful if you can find it. This puts them all in one place you can look around.</p></div></div>
+  <nav class="foot-cols" aria-label="Footer">
+    <div><p>Tweets</p><a href="demo">Demo</a><a href="#features">Features</a><a href="#yours">Use your own</a></div>
+    <div><p>Source</p><a href="https://github.com/nulljosh/tweets">GitHub</a><a href="https://github.com/nulljosh/tweets#readme">Readme</a></div>
+    <div><p>More</p><a href="mailto:info@jaybulb.com?subject=Tweets">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
+  </nav>
+  <div class="word-band" aria-hidden="true"><canvas></canvas></div>
+  <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT License &middot; Not affiliated with X.</p>
+</footer>
+<script src="footer-band.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+[(window.__pwned===undefined?'PASS':'FAIL')+' injected script and handler blocked',(window.__blocked>0?'PASS':'FAIL')+' security policy is on',(location.protocol==='file:'&&typeof T==='object'?'PASS':'FAIL')+' cannot be navigated away'].join('\n')
