@@ -301,11 +301,26 @@ def check_counting(folder):
         db.put("flat", {"kind": "web"})  # the log grows past what was mapped, and old lines stop counting
         db.put("late", {"kind": "ios"})
         assert ask("kind", "ios") == 3 and db.get("late") == {"kind": "ios"}
+        db.put("later", {"kind": "web", "old": {"kind": "ios"}})  # an odd one, added after counting
+        db.put("e\u0301", {"kind": "ios"})  # its key is written with an escape
+        db.put("late", None)
+        assert ask("kind", "ios") == 3 == len(db.find(kind="ios"))
+        db.put("late", {"kind": "ios"})
+        db.put("e\u0301", None)
+        assert ask("kind", "ios") == 3
         db.compact()
         assert ask("kind", "ios") == 3 and db.get("flat") == {"kind": "web"}
         db.close()
         assert raises(ValueError, lambda: db.get("late"))  # closed means closed
         os.remove(path)
+    db = DB(path)  # nothing odd at all, so no document is ever unpacked
+    db.put_all({str(n): {"kind": "ios" if n % 3 else "web"} for n in range(30)})
+    db.put("1", {"kind": "web"})
+    db.put("2", None)
+    slow = sum(db.get(key)["kind"] == "ios" for key in db.index)
+    assert db.query('where kind = "ios" | count') == slow == 18
+    db.close()
+    os.remove(path)
 
 
 def check_docs(folder):
