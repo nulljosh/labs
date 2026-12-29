@@ -17,9 +17,11 @@ This one tries to keep it with few enough that you can read every one before lun
 5. **Prove it.** Crash safety is tested by crashing. Speed is claimed only with a
    benchmark anyone can run.
 6. **Say what it cannot do.** An honest limit beats a hopeful one.
+7. **Ask it the way you would say it.** Start with everything, keep some, follow
+   a link, sort. The order you read is the order it runs.
 
 ## What "as good as the best" means
 
 Not everything they do. The things most programs need, done as safely as they do
 them and far easier to understand: durable writes, fast lookups, changes that
-happen together, many readers at once, and backups without fear.
+happen together, safe sharing, and backups without fear.

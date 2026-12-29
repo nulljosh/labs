@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""book/book.md -> web/book/index.html. Each "## " heading is one page."""
+"""docs/BOOK.md -> web/book/index.html. Each "## " heading is one page."""
 import html
 import pathlib
 import re
 
 root = pathlib.Path(__file__).resolve().parent.parent
-tones = ["#c3cad3", "#97a1ad", "#8a94a0", "#5b6672", "#333b45"]
+tones = ["#9fe0df", "#35bfc0", "#0b6fb3", "#b4532a", "#23485a"]
 
 
 def art(n):
@@ -17,7 +17,7 @@ def art(n):
     return f'<svg viewBox="0 0 360 160" aria-hidden="true">{bands}</svg>'
 
 
-pages = re.split(r"^## ", (root / "book/book.md").read_text(), flags=re.M)[1:]
+pages = re.split(r"^## ", (root / "docs/BOOK.md").read_text(), flags=re.M)[1:]
 body = ""
 for n, page in enumerate(pages, 1):
     title, text = page.split("\n", 1)

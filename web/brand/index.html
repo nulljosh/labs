@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoho brand and design system</title>
+<meta name="description" content="Yoho's mark, colours, typeface and parts.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<style>
+h1{font-size:clamp(40px,9vw,76px)}
+.hero{display:grid;gap:24px;align-items:center;margin-top:32px}
+.hero img{width:min(260px,60vw);border-radius:22.5%;margin:auto}
+.hero h1,.hero .lead{text-align:left;margin-left:0}
+@media(min-width:760px){.hero{grid-template-columns:3fr 2fr}.hero img{width:320px}}
+.sizes{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.sizes figure,.wrong figure{margin:0;text-align:center;font-size:13px;color:var(--soft)}
+.sizes img{display:block;border-radius:22.5%;margin:0 auto 8px}
+.two{display:grid;gap:16px}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.panel{background:var(--card);border-radius:var(--round-l);padding:24px;min-width:0}
+.clear{display:inline-block;padding:32px;background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 10px);border-radius:16px}
+.clear img{display:block;width:128px;border-radius:22.5%}
+.wrong{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wrong div{height:112px;display:grid;place-items:center;background:var(--bg);border-radius:16px;margin-bottom:8px;overflow:hidden}
+.wrong img{width:72px;border-radius:22.5%}
+.sw{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.sw>div{border-radius:var(--round-m);padding:16px;min-height:136px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;line-height:20px}
+.sw b{font-size:17px}
+.big{font-weight:800;font-size:clamp(48px,13vw,136px);line-height:1;letter-spacing:-.02em;margin:8px 0;overflow-wrap:anywhere}
+.nokern{font-kerning:none;font-feature-settings:"kern" 0}
+.weights p{font-size:clamp(24px,5vw,40px);line-height:1.2;margin:8px 0}
+.glyphs{font-size:clamp(22px,4vw,34px);line-height:1.5;overflow-wrap:anywhere;margin:8px 0}
+.steps{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.steps i{display:block;background:var(--lake);border-radius:4px;margin:0 auto 8px}.steps span{font-size:13px;color:var(--soft);text-align:center}
+.parts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pressed{transform:scale(.97);filter:brightness(.88)}
+</style>
+</head>
+<body>
+<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
+<main class="wrap">
+<section class="hero"><div><h1>A fossil that keeps records.</h1><p class="lead">Yoho is named after the national park that holds the Burgess Shale. Its mark is a trilobite, and its body is the log: one layer for every write.</p></div><img src="/icon.svg" alt="The Yoho trilobite on a turquoise lake" width="320" height="320"></section>
+
+<h2>The mark.</h2>
+<div class="two">
+  <div class="panel"><h3>Sizes</h3><div class="sizes" id="sizes"></div></div>
+  <div class="panel"><h3>Clear space</h3><p class="clear"><img src="/icon.svg" alt=""></p><p class="note">Leave a quarter of its width empty on every side. Never smaller than 16 pixels.</p></div>
+</div>
+<h3>Please don't</h3>
+<div class="wrong">
+  <figure><div><img src="/icon.svg" alt="" style="width:104px;height:56px;border-radius:14px"></div>× Stretch it</figure>
+  <figure><div><img src="/icon.svg" alt="" style="filter:hue-rotate(150deg)"></div>× Recolour it</figure>
+  <figure><div><img src="/icon.svg" alt="" style="transform:rotate(28deg)"></div>× Tilt it</figure>
+</div>
+
+<h2>Colour.</h2>
+<p>Lake and shale are Yoho's own. The other two stand for the databases it is compared with. The number is the contrast of the words on each swatch, measured in this page.</p>
+<div class="sw" id="swatches"></div>
+
+<h2>Emerald.</h2>
+<p>Yoho's own typeface, named after the park's Emerald Lake. San Francisco is the inspiration; every letter is drawn in code, in <a href="https://github.com/nulljosh/yoho/tree/main/type">type/build_font.py</a>.</p>
+<div class="panel">
+  <p class="big" id="kern">AVA Type. Yoho To.</p>
+  <p class="parts"><button type="button" class="solid" id="toggle" aria-pressed="true">Kerning on</button><span class="note" id="pairs">Watch AV, Ty, Yo and To.</span></p>
+</div>
+<div class="weights"><p style="font-weight:400">Regular 400. Only add.</p><p style="font-weight:600">Semibold 600. Only add.</p><p style="font-weight:700">Bold 700. Only add.</p><p style="font-weight:800">Heavy 800. Only add.</p></div>
+<p class="glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &amp;@?!$%#()[]{}/+=&lt;&gt;×.,:;‘’“”–—✓</p>
+
+<h2>Space and corners.</h2>
+<div class="two"><div class="panel"><h3>Steps of 8</h3><div class="steps" id="steps"></div></div><div class="panel"><h3>Corners</h3><div class="steps" id="corners"></div></div></div>
+
+<h2>Parts.</h2>
+<div class="panel">
+  <h3>Buttons</h3>
+  <p class="parts"><button type="button" class="solid">Main</button><button type="button" class="solid pressed">Pressed</button><button type="button" class="solid" disabled>Off</button><button type="button" style="background:var(--bg)">Second</button></p>
+  <h3>Field</h3>
+  <p><input value='where kind = "mac"' aria-label="Example field" style="font:16px var(--mono);height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,340px)"></p>
+</div>
+<div class="cards" style="margin-top:12px"><div><h3>Lake card</h3><p>For Yoho's own ideas.</p></div><div><h3>Blue card</h3><p>For SQL.</p></div></div>
+
+<h2>Take it.</h2>
+<p class="cta" style="justify-content:flex-start"><a class="btn solid" href="/icon.svg" download>Icon</a><a class="btn" href="/tokens.css" download>Tokens</a><a class="btn" href="/fonts/Emerald-Regular.ttf" download>Regular</a><a class="btn" href="/fonts/Emerald-Semibold.ttf" download>Semibold</a><a class="btn" href="/fonts/Emerald-Bold.ttf" download>Bold</a><a class="btn" href="/fonts/Emerald-Heavy.ttf" download>Heavy</a></p>
+<p class="fine"><a href="/">Back to Yoho</a></p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), css = getComputedStyle(document.documentElement);
+  for (const n of [128, 64, 32, 16]) $("sizes").insertAdjacentHTML("beforeend", `<figure><img src="/icon.svg" alt="" width="${n}" height="${n}">${n}</figure>`);
+  for (const n of [8, 16, 24, 32, 48, 80]) $("steps").insertAdjacentHTML("beforeend", `<span><i style="width:${n}px;height:${n}px"></i>${n}</span>`);
+  for (const n of [12, 20, 28]) $("corners").insertAdjacentHTML("beforeend", `<span><i style="width:80px;height:80px;border-radius:${n}px"></i>${n}</span>`);
+  const hex = v => { v = v.trim(); return v.length === 4 ? "#" + [...v.slice(1)].map(c => c + c).join("") : v; };
+  const light = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((a, c, i) => a + c * [.2126, .7152, .0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  function paint() {
+    $("swatches").innerHTML = "";
+    for (const [name, token] of [["Lake", "lake"], ["Shale", "shale"], ["SQLite blue", "sqlite"], ["MongoDB green", "mongo"], ["Ink", "ink"], ["Card", "card"]]) {
+      const c = hex(css.getPropertyValue("--" + token)), on = ["#ffffff", "#0b1a20"].sort((a, b) => ratio(b, c) - ratio(a, c))[0];
+      $("swatches").insertAdjacentHTML("beforeend", `<div style="background:${c};color:${on}"><b>${name}</b>${c}<br>--${token}<br>${ratio(on, c).toFixed(1)} to 1</div>`);
+    }
+  }
+  paint();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
+  $("toggle").onclick = () => {
+    const off = $("kern").classList.toggle("nokern");
+    $("toggle").textContent = off ? "Kerning off" : "Kerning on";
+    $("toggle").setAttribute("aria-pressed", String(!off));
+  };
+})();
+</script>
+</body>
+</html>

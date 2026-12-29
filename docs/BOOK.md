@@ -30,7 +30,12 @@ Yoho waits until the drive itself has them. It is slower, and it is true.
 ## The broken last line.
 Pull the plug during a write and the last line stops halfway.
 
-Nobody was told it was saved. When Yoho opens, it cuts that line off and carries on.
+Nobody was told it was saved. Each line starts with a checksum of itself, so Yoho knows a broken one when it sees it. It cuts that line off and carries on.
+
+## All or nothing.
+Some changes only make sense together. Take money from one jar, put it in another.
+
+Yoho writes them as a single line. The whole line arrives, or none of it does.
 
 ## Remember where, not what.
 Reading the whole file for one thing is slow. Keeping everything in memory is costly.
@@ -52,5 +57,10 @@ Yoho is a national park in BC. High on one of its ridges is the Burgess Shale.
 
 Mud buried small animals there, layer on layer. Half a billion years later you can still read what was put in.
 
+## Asking.
+Getting by name is not enough. You want every poem by Ada, newest first.
+
+A query is a row of steps. Start with everything. Keep some. Follow a link. Sort. Stop.
+
 ## What comes next.
-Finding by a field still reads everything. Indexes fix that. Then changes that happen together, a server, and a second engine built on a tree, to see which is faster.
+A server, so many programs can share one file. Then a second engine built on a tree, to see which is faster.

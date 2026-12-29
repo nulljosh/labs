@@ -8,3 +8,4 @@ web/yoho.py
 !.dev.vars.example
 .env*
 !.env.example
+.venv/

@@ -1,20 +1,19 @@
 # Yoho
 
-A small document database. All of it is `yoho.py`, standard library only.
-Read `docs/SOUL.md` before changing behaviour.
+A small document database with its own query language. Why: `docs/SOUL.md`.
+
+@docs/RULES.md
 
 ## Commands
-- Check: `python3 yoho.py`. It must print `ok`.
+- Check: `python3 tests/check.py`. It must print `ok`.
+- Speed: `python3 tools/bench.py`.
 - Ship the site: `tools/deploy.sh`. A push alone deploys nothing.
-
-## Rules
-- Never trade crash safety for speed.
-- One `docs/ROADMAP.md` step per change, explained in plain words in `docs/WHITEPAPER.md`.
-- Every new promise gets a check in `_check()` that breaks it on purpose.
-- No speed claims without a benchmark in the repo.
+- Icon: `python3 tools/icon.py`, then copy `brand/icon.svg` to `web/icon.svg`.
+- Font: `.venv/bin/python type/build_font.py web/fonts` (needs fonttools, skia-pathops, brotli).
 
 ## Traps
 - One `DB` per log: `close()` before reopening. `compact()` swaps the file, so the lock is `<path>.lock`.
 - On a Mac `fsync` is not enough; `_sync` uses `F_FULLFSYNC`.
-- `web/demo.js` runs `yoho.py` in Pyodide, where `fcntl` is missing.
-- Book text is `book/book.md`; `web/book/index.html` is generated from it.
+- The `index` holds where a record sits inside its line, not where the line starts.
+- `web/demo.js` runs `src/yoho.py` in Pyodide, where `fcntl` is missing.
+- Book text is `docs/BOOK.md`; `web/book/index.html` is generated from it.

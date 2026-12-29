@@ -6,6 +6,6 @@
   },
   "routes": [{ "pattern": "yoho.jaybulb.com", "custom_domain": true }],
   "assets": {
-    "directory": "web"
+    "directory": "../web"
   }
 }
