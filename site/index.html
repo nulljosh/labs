@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chudflare: it's over for your origin</title>
+<meta name="description" content="A small front door for your own server. It caches, limits, checks and blocks, and keeps serving saved pages when your server dies.">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#fff;--soft:#f5f7f9;--ink:#0b0d10;--mid:#5b6573;--dim:#8a94a3;--line:#e3e7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--soft:#12161b;--ink:#f2f4f7;--mid:#a3adba;--dim:#6b7684;--line:#222830}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main,footer{max-width:980px;margin:0 auto;padding:0 24px}
+h1{font-size:clamp(56px,13vw,132px);line-height:.92;letter-spacing:-.055em;margin:72px 0 20px}
+.lead{font-size:21px;color:var(--mid);max-width:30em}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace}
+a{color:var(--ink)}
+.cta{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;padding:11px 20px;border-radius:10px;font-weight:600;margin-right:10px}
+iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;margin-top:40px;background:var(--bg)}
+h2{font-size:30px;letter-spacing:-.025em;margin:72px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.cols h3{font-size:17px;margin:0 0 4px}
+.cols p,.quiet{color:var(--mid);margin:0}
+footer{border-top:1px solid var(--line);margin-top:80px;padding-top:24px;padding-bottom:40px;color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>It's over.</h1>
+<p class="lead">Your server fell over. Bots ate your bandwidth. chudflare sits in front of your own server, keeps serving saved pages, and tells you what the bots cost. We're so back.</p>
+<p><a class="cta" href="https://github.com/nulljosh/labs/tree/main/chudflare">Get the code</a><a href="demo.html">Open the demo</a></p>
+<iframe src="demo.html" title="chudflare dashboard demo with made-up traffic"></iframe>
+<p class="quiet">The real dashboard, fed made-up traffic. Every so often the server dies and comes back.</p>
+<h2>What it does</h2>
+<div class="cols">
+<div><h3>Saved copies</h3><p>Answers from memory, and keeps answering when your server is gone.</p></div>
+<div><h3>Guard</h3><p>Rate limits, rules, and a human check with no puzzles.</p></div>
+<div><h3>The bill</h3><p>Reads your access log and shows what bots took, in money.</p></div>
+</div>
+<h2>Run it</h2>
+<pre>go build -o chudflare .
+./chudflare quick localhost:3000
+./chudflare report access.log</pre>
+<h2>What it cannot do</h2>
+<p class="quiet">It is not a global network. A large flood will still take you down. It runs on your machine, so it is only as close to visitors as your machine is.</p>
+</main>
+<footer>chudflare is free and MIT licensed. Not affiliated with Cloudflare.</footer>
+</body>
+</html>
