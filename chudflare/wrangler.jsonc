@@ -1,9 +1,0 @@
-{
-  // Publishes site/ as plain files: npx wrangler deploy
-  "name": "chudflare",
-  "compatibility_date": "2026-12-17",
-  "assets": { "directory": "site", "not_found_handling": "404-page" },
-  "routes": [{ "pattern": "chudflare.jaybulb.com", "custom_domain": true }],
-  "workers_dev": false,
-  "preview_urls": false
-}
