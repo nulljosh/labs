@@ -5,7 +5,7 @@ import pathlib
 import re
 
 root = pathlib.Path(__file__).resolve().parent.parent
-tones = ["#9fe0df", "#35bfc0", "#0b6fb3", "#b4532a", "#23485a"]
+tones = ["#ffdc00", "#ff851b", "#0074d9", "#d42a20", "#23486f"]
 
 
 def art(n):

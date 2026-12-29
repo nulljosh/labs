@@ -1,7 +1,7 @@
 """Print every letter at every weight, to look at. python proof.py out.png"""
 import sys
 from PIL import Image, ImageDraw, ImageFont
-F = lambda w, z: ImageFont.truetype(f"../web/fonts/Emerald-{w}.ttf", z)
+F = lambda w, z: ImageFont.truetype(f"../web/fonts/Burgess-{w}.ttf", z)
 im = Image.new("RGB", (2000, 2150), "white"); d = ImageDraw.Draw(im); y = 20
 for w, z, t in [("Heavy", 120, "ABCDEFGHIJKLMNOPQ"), ("Heavy", 120, "RSTUVWXYZ&@?!0123"), ("Heavy", 120, "abcdefghijklmnopqrstu"), ("Heavy", 120, "vwxyz 456789 Yoho"),
                 ("Regular", 120, "ABCDEFGHIJKLMNOPQRS"), ("Regular", 120, "TUVWXYZ 0123456789"), ("Regular", 120, "abcdefghijklmnopqrstuvwxyz"),

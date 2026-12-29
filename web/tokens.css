@@ -1,13 +1,14 @@
 /* Yoho's design system: every colour, size and curve the site uses. Shown at /brand/. */
-@font-face{font-family:Emerald;font-weight:400;font-display:swap;src:url(/fonts/Emerald-Regular.woff2) format("woff2")}
-@font-face{font-family:Emerald;font-weight:600;font-display:swap;src:url(/fonts/Emerald-Semibold.woff2) format("woff2")}
-@font-face{font-family:Emerald;font-weight:700;font-display:swap;src:url(/fonts/Emerald-Bold.woff2) format("woff2")}
-@font-face{font-family:Emerald;font-weight:800;font-display:swap;src:url(/fonts/Emerald-Heavy.woff2) format("woff2")}
-/* Brand colours: --lake is Yoho's (Emerald Lake), --shale the rust of the Burgess Shale,
-   --sqlite after SQLite's #0F80CC and #003B57, --mongo after MongoDB's #00ED64 and #00684A. */
-:root{color-scheme:light dark;--bg:#fff;--ink:#1d1d1f;--soft:#525c69;--card:#f2f5f7;--line:#d9e1e6;
---lake:#00737a;--on-lake:#fff;--sqlite:#0b6fb3;--mongo:#00804a;--shale:#b4532a;--accent:var(--lake)}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#f5f5f7;--soft:#a7b0bb;--card:#161b1f;--line:#2f383f;
---lake:#47d4d6;--on-lake:#032023;--sqlite:#55b2f2;--mongo:#00ed64;--shale:#f08d5f}}
-:root{--font:Emerald,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;
+@font-face{font-family:Burgess;font-weight:400;font-display:swap;src:url(/fonts/Burgess-Regular.woff2) format("woff2")}
+@font-face{font-family:Burgess;font-weight:600;font-display:swap;src:url(/fonts/Burgess-Semibold.woff2) format("woff2")}
+@font-face{font-family:Burgess;font-weight:700;font-display:swap;src:url(/fonts/Burgess-Bold.woff2) format("woff2")}
+@font-face{font-family:Burgess;font-weight:800;font-display:swap;src:url(/fonts/Burgess-Heavy.woff2) format("woff2")}
+/* From clrs.cc, darkened or lightened where words need it. --brand is Yoho's orange, --navy the ground behind it,
+   --sqlite blue and --mongo green stand for the others, --sun and --stop are for small things. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#0b1f35;--soft:#4b5f75;--card:#f1f5fa;--line:#d5dfea;
+--navy:#001f3f;--on-navy:#fff;--soft-navy:#b9cde3;--orange:#ff851b;--on-orange:#001f3f;
+--brand:#b04a00;--sqlite:#0062b8;--mongo:#187a28;--sun:#ffdc00;--stop:#d42a20;--accent:var(--brand)}
+@media(prefers-color-scheme:dark){:root{--bg:#000a14;--ink:#f3f7fb;--soft:#a9bbce;--card:#0c1c2d;--line:#24394f;
+--navy:#00264d;--brand:#ff9d47;--sqlite:#5cb3ff;--mongo:#2ecc40;--stop:#ff6a61}}
+:root{--font:Burgess,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;
 --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:80px;--round-s:12px;--round-m:20px;--round-l:28px;--round-full:999px}

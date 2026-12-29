@@ -2,7 +2,7 @@
 (() => {
   const canvas = document.getElementById("rock"), ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const tones = ["#9fe0df", "#35bfc0", "#0b6fb3", "#b4532a", "#23485a"];
+  const tones = ["#ffdc00", "#ff851b", "#0074d9", "#d42a20", "#23486f"];
   const H = 22;
   let layers = [], width = 0, frame = 0;
 

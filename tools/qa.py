@@ -114,6 +114,10 @@ with sync_playwright() as p:
     for href in page.eval_on_selector_all("a[href]", "a => [...new Set(a.map(x => x.href))]"):
         if href.startswith("mailto:") or "#" in href:
             continue
+        ours = "https://github.com/nulljosh/yoho/"
+        if href.startswith((ours + "blob/main/", ours + "tree/main/")):  # GitHub limits robots, so look in the repo
+            check(f"file {href}", (pathlib.Path(SITE).parent / href.split("/main/")[1]).exists())
+            continue
         status = page.request.get(href).status
         check(f"link {href}", status == 200, status)
 
@@ -133,7 +137,7 @@ with sync_playwright() as p:
     page = open_page(1000, 900)
     page.goto(base + "/brand/", wait_until="load")
     page.evaluate("document.fonts.ready")
-    check("Emerald loads", page.evaluate("[400,600,700,800].every(w => document.fonts.check(w + ' 20px Emerald'))"))
+    check("Burgess loads", page.evaluate("[400,600,700,800].every(w => document.fonts.check(w + ' 20px Burgess'))"))
     wide = """() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#kern'));
         return Math.max(...[...r.getClientRects()].map(b => b.width)); }"""
     on = page.evaluate(wide)
@@ -144,7 +148,7 @@ with sync_playwright() as p:
     check("kerning tightens the line", on < off, (on, off))
     check("six swatches", page.locator("#swatches > div").count() == 6)
     page.set_viewport_size({"width": 1024, "height": 700})
-    page.set_content("".join(f'<img src="{base}/icon.svg" width="{n}" style="border-radius:22.5%;margin:8px">' for n in (512, 128, 64, 32, 16)))
+    page.set_content('<link rel="icon" href="data:,">' + "".join(f'<img src="{base}/icon.svg" width="{n}" style="border-radius:22.5%;margin:8px">' for n in (512, 128, 64, 32, 16)))
     page.wait_for_timeout(500)
     page.screenshot(path=f"{shots}/icon.png")
     browser.close()

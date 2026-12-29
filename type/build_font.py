@@ -1,6 +1,6 @@
-"""Emerald: Yoho's proportional sans, drawn in code. San Francisco in spirit, no borrowed outlines.
+"""Burgess: Yoho's proportional sans, drawn in code. San Francisco in spirit, no borrowed outlines.
 
-Named after Emerald Lake in Yoho National Park. It starts from Crest, our own earlier typeface.
+Named after the Burgess Shale in Yoho National Park. It starts from Crest, our own earlier typeface.
 
     python build_font.py [out_dir]      needs fonttools, skia-pathops
 
@@ -19,7 +19,7 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from pathops import LineCap, LineJoin, Path, PathOp
 
-FAMILY = "Emerald"
+FAMILY = "Burgess"
 WEIGHTS = {"Regular": (400, 82, 72), "Semibold": (600, 114, 97), "Bold": (700, 138, 114), "Heavy": (800, 172, 138)}
 CAP, ASC, DESC, OV, K, BIG = 705, 750, -204, 11, 0.585, 4000
 

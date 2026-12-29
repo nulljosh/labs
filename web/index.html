@@ -13,14 +13,20 @@
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
 <style>
-h1 span{color:var(--lake)}
-.window{border:1px solid color-mix(in srgb,var(--lake) 45%,var(--bg));border-radius:28px;margin:48px 0 0;overflow:hidden}
-.window .bar{display:flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--lake) 16%,var(--bg));padding:12px 16px;font-size:13px;color:var(--ink)}
-.window .bar i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--shale)}
+.hero{background:var(--navy);color:var(--on-navy);border-radius:28px;padding:32px 16px 16px;margin-top:8px;display:grid;gap:24px}
+.hero .words{padding:0 8px;min-width:0}
+.hero h1{text-align:left;margin:0 0 16px;font-size:clamp(40px,10vw,64px)}
+.hero .lead{text-align:left;margin:0 0 24px;color:var(--soft-navy)}
+.hero .cta{justify-content:flex-start;margin:0}
+.hero .cta .btn:not(.solid){background:none;color:var(--on-navy);box-shadow:inset 0 0 0 2px var(--soft-navy)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;padding:24px 24px 24px 32px;gap:32px}.hero .words{padding:0}}
+.window{border:1px solid color-mix(in srgb,var(--brand) 45%,var(--bg));border-radius:20px;background:var(--bg);color:var(--ink);overflow:hidden;min-width:0}
+.window .bar{display:flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--brand) 16%,var(--bg));padding:12px 16px;font-size:13px;color:var(--ink)}
+.window .bar i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--stop)}
 .window .bar i:nth-child(2){background:var(--sqlite)}.window .bar i:nth-child(3){background:var(--mongo)}
 .window .bar span{margin-left:8px;min-width:0}
-[data-do=crash]:not(:disabled){background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--shale)}
-#log div:not(.dead){border-left:3px solid var(--lake);padding-left:6px}#log .dead{padding-left:9px}
+[data-do=crash]:not(:disabled){background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--stop)}
+#log div:not(.dead){border-left:3px solid var(--brand);padding-left:6px}#log .dead{padding-left:9px}
 #index div{border-left:3px solid var(--sqlite);padding-left:6px}
 form{display:grid;gap:8px;grid-template-columns:104px minmax(0,1fr);padding:16px}
 form .row{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(6,1fr)}
@@ -29,7 +35,7 @@ form .row{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(6,1
 input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .panes{display:grid;gap:16px;padding:0 16px 16px}
 @media(min-width:760px){.panes{grid-template-columns:3fr 2fr}}
-.panes>div{min-width:0}.panes h3{margin:0;font-size:13px;color:var(--lake)}.panes>div+div h3{color:var(--sqlite)}
+.panes>div{min-width:0}.panes h3{margin:0;font-size:13px;color:var(--brand)}.panes>div+div h3{color:var(--sqlite)}
 .panes pre{min-height:96px;max-height:208px;margin:8px 0 0}
 .dead{color:var(--soft);text-decoration:line-through}
 #say{padding:0 16px 16px;margin:0;font-size:15px;color:var(--soft);min-height:64px}
@@ -42,21 +48,21 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
 .three h3{margin:0 8px;display:flex;justify-content:space-between;align-items:baseline}
 .three small,.note{color:var(--soft);font-size:13px;font-weight:400}
 .three pre{flex:1;margin:12px 0 0;white-space:pre-wrap}
-.three .ours{--c:var(--lake);border:2px solid var(--lake);border-top-width:6px}
-.plug{background:color-mix(in srgb,var(--lake) 9%,var(--bg));border-radius:28px;padding:24px}
+.three .ours{--c:var(--brand);border:2px solid var(--brand);border-top-width:6px}
+.plug{background:color-mix(in srgb,var(--brand) 9%,var(--bg));border-radius:28px;padding:24px}
 .plug pre{background:var(--bg)}
-.plug input{width:100%;padding:0;height:44px;border:0;background:none;accent-color:var(--lake)}
+.plug input{width:100%;padding:0;height:44px;border:0;background:none;accent-color:var(--orange)}
 .plug pre{margin:8px 0 16px;overflow-wrap:anywhere}
 .plug .lost{color:var(--soft);opacity:.55}
 .jars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
 .jars>div{--c:var(--sqlite);border-radius:4px 4px 24px 24px;border:2px solid var(--c);border-top-width:8px;background:var(--bg);padding:8px 4px}
-.jars>div:nth-child(2){--c:var(--shale)}.jars>div:nth-child(3){--c:var(--lake)}.jars b{color:var(--c)}
+.jars>div:nth-child(2){--c:var(--sqlite)}.jars>div:nth-child(3){--c:var(--brand)}.jars b{color:var(--c)}
 .jars b{display:block;font-size:clamp(24px,6vw,40px);line-height:1.2}
 .scores{display:grid;gap:12px}
 @media(min-width:760px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .score{background:var(--card);border-radius:28px;padding:16px 24px}
 .score h3{margin:0 0 8px}.score small{display:block}
-.score .bar{--c:var(--lake);display:grid;grid-template-columns:72px minmax(0,1fr) 88px;gap:8px;align-items:center;font-size:13px;line-height:24px;color:var(--soft)}
+.score .bar{--c:var(--brand);display:grid;grid-template-columns:72px minmax(0,1fr) 88px;gap:8px;align-items:center;font-size:13px;line-height:24px;color:var(--soft)}
 .score .sqlite{--c:var(--sqlite)}.score .mongo{--c:var(--mongo)}
 .bar i{display:block;height:6px}.bar u{display:block;height:100%;border-radius:8px;background:var(--c)}
 .bar b{text-align:right;font-variant-numeric:tabular-nums;font-weight:400}
@@ -66,10 +72,12 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
 <body>
 <nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="/brand/">Brand</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
 <main class="wrap">
-<h1>A database<br><span>you can read.</span></h1>
+<section class="hero">
+<div class="words">
+<h1>A database you can read.</h1>
 <p class="lead">Yoho keeps documents in layers: every write goes on top. One Python file, built to show how databases work.</p>
-<p class="cta"><a class="btn solid" href="#try">Try it</a><a class="btn" href="/book/">Read the book</a></p>
-
+<p class="cta"><a class="btn solid" href="/book/">Read the book</a><a class="btn" href="https://github.com/nulljosh/yoho">Get the code</a></p>
+</div>
 <section class="window" id="try" aria-label="Try Yoho">
   <div class="bar"><i></i><i></i><i></i><span>the real yoho.py, in your browser</span></div>
   <form id="f">
@@ -92,6 +100,7 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
     <div><h3>The log on disk</h3><pre id="log" tabindex="0" aria-label="The log on disk"></pre></div>
     <div><h3>The index in memory: key, position, length</h3><pre id="index" tabindex="0" aria-label="The index in memory"></pre></div>
   </div>
+</section>
 </section>
 
 <h2>One question, three languages.</h2>

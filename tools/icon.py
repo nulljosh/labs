@@ -17,10 +17,10 @@ def layer(y, w, fill):
 body = "".join(layer(*one) for one in reversed(LAYERS))
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
-<linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ad6cc"/><stop offset="1" stop-color="#075a78"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b95f0"/><stop offset="1" stop-color="#001f3f"/></linearGradient>
 <radialGradient id="head" cx=".38" cy=".28" r=".9"><stop offset="0" stop-color="#ffeeb0"/><stop offset=".5" stop-color="#ffcf57"/><stop offset="1" stop-color="#f9a52c"/></radialGradient>
 </defs>
-<rect width="1024" height="1024" fill="url(#lake)"/>
+<rect width="1024" height="1024" fill="url(#water)"/>
 <g fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" opacity=".26"><path d="M84 176h140M800 136h116M64 800h84M868 744h96M150 902h110M776 916h120"/></g>
 <g filter="url(#lift)">
 {body}<ellipse cx="512" cy="908" rx="44" ry="34" fill="#cf5a16"/>
@@ -30,7 +30,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <path d="M466 380q46 44 92 0" fill="none" stroke="#14284a" stroke-width="22" stroke-linecap="round"/>
 <g fill="#ff8a7a" opacity=".7"><ellipse cx="318" cy="384" rx="36" ry="22"/><ellipse cx="706" cy="384" rx="36" ry="22"/></g>
 </g>
-<filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="24" stdDeviation="20" flood-color="#032838" flood-opacity=".4"/></filter>
+<filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="24" stdDeviation="20" flood-color="#00142a" flood-opacity=".4"/></filter>
 </svg>
 '''
 (root / "brand").mkdir(exist_ok=True)
