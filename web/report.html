@@ -19,11 +19,12 @@ td,th{padding:6px 0;border-bottom:1px solid var(--line);text-align:right;white-s
 td:first-child,th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;padding-right:16px}
 th{color:var(--mid);font-weight:500}
 td+td,th+th{padding-left:16px}
+.nw{white-space:nowrap}
 </style>
 </head>
 <body>
 <main>
-<h1>Bots took {{size .BotBytes}}. They paid $0.</h1>
+<h1>Bots took <span class="nw">{{size .BotBytes}}</span>. They paid $0.</h1>
 <p>That is {{cost .BotBytes .PerGB}} of your {{cost .Bytes .PerGB}}, at ${{.PerGB}} a gigabyte, across {{.BotReq}} of {{.Req}} requests.</p>
 <p>Names below are what each visitor calls itself. That is a claim, not proof. A bot that lies is counted as unknown, so the real number is this or worse.</p>
 <h2>Who</h2>

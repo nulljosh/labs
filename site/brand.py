@@ -66,11 +66,13 @@ iframe{width:100%;height:620px;border:2px solid var(--ink);border-radius:var(--r
 .dl a{display:inline-block;margin:0 var(--s1) var(--s1) 0;text-decoration:none}
 footer{padding:var(--s6) 0;font-size:14px}footer .w{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap;color:var(--mid)}
 footer svg{width:44px;height:44px;animation:nod 3s ease-in-out infinite}@keyframes nod{50%{transform:translateY(-6px) rotate(-6deg)}}
-@media(max-width:700px){.sws{grid-template-columns:1fr 1fr}.moods{grid-template-columns:repeat(3,1fr)}.cover .w{grid-template-columns:1fr}.cover h1{margin:0}.cover .face{max-width:260px;margin:0 auto}section{padding:var(--s8) 0}.lock{font-size:38px}.wt{display:block}.wt small{display:block}nav a.x{display:none}}
+@media(max-width:700px){.sws{grid-template-columns:1fr 1fr}.moods{grid-template-columns:repeat(3,1fr)}.cover .w{grid-template-columns:1fr}.cover h1{margin:0}.cover .face{max-width:260px;margin:0 auto}section{padding:var(--s8) 0}.lock{font-size:38px}.wt{display:block}.wt small{display:block}.ed{font-size:6.4vw;padding:var(--s2)}nav .w{flex-wrap:wrap;height:auto;justify-content:space-between;gap:0 var(--s1);padding-top:var(--s1)}nav .brand{width:100%}}
+nav a,footer a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 '''
 WORD = lambda c='': f'<div class="lock" style="{c}">{LOGO}chudflare</div>'
-brand = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+brand = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>chudflare brand kit</title><meta name="description" content="The chudflare mark, colours, typeface and faces."><link rel="icon" href="icon.svg"><style>{open('site/tokens.css').read()}{BRAND_CSS}</style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{SYMS}</defs></svg>
 <nav><div class="w"><a class="brand" href="index.html">{LOGO}chudflare</a><a class="x" href="#logo">Logo</a><a class="x" href="#colour">Colour</a><a class="x" href="#type">Type</a><a class="x" href="#faces">Faces</a><a class="x" href="#parts">Parts</a><a class="x" href="#use">In use</a></div></nav>
