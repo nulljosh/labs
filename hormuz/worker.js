@@ -43,8 +43,14 @@ async function status(env) {
   const cached = await env.KV.get(key, "json");
   if (cached && Date.now() - cached.fetchedAt < 60 * 60 * 1000) return json(cached.body);
 
-  const res = await fetch(PORTWATCH, { headers: { "User-Agent": "Mozilla/5.0" } });
-  const days = res.ok ? ((await res.json()).features || []).map((f) => f.attributes) : [];
+  // a thrown fetch or a non-JSON reply falls through to the stale copy too
+  let days = [];
+  try {
+    const res = await fetch(PORTWATCH, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (res.ok) days = ((await res.json()).features || []).map((f) => f.attributes);
+  } catch (e) {
+    console.error("portwatch", e);
+  }
   if (!days.length) {
     if (cached) return json(cached.body); // stale is better than nothing
     return new Response("upstream error", { status: 502 });
@@ -66,22 +72,26 @@ async function oil(url, env) {
   }
 
   const upstream = `https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=${range}&interval=${interval}`;
-  const res = await fetch(upstream, {
-    headers: { "User-Agent": "Mozilla/5.0" },
-  });
-  if (!res.ok) {
+  let body;
+  try {
+    const res = await fetch(upstream, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (res.ok) {
+      const r = (await res.json()).chart.result[0];
+      body = {
+        symbol: "CL=F",
+        timestamps: r.timestamp,
+        closes: r.indicators.quote[0].close,
+        price: r.meta.regularMarketPrice,
+        prevClose: r.meta.chartPreviousClose,
+      };
+    }
+  } catch (e) {
+    console.error("yahoo", e);
+  }
+  if (!body) {
     if (cached) return json(cached.body); // stale is better than nothing
     return new Response("upstream error", { status: 502 });
   }
-  const raw = await res.json();
-  const r = raw.chart.result[0];
-  const body = {
-    symbol: "CL=F",
-    timestamps: r.timestamp,
-    closes: r.indicators.quote[0].close,
-    price: r.meta.regularMarketPrice,
-    prevClose: r.meta.chartPreviousClose,
-  };
   await env.KV.put(key, JSON.stringify({ fetchedAt: Date.now(), body }), {
     expirationTtl: 3600,
   });
