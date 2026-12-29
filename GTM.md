@@ -4,7 +4,7 @@
 
 ## The numbers
 
-Revenue (App Store, first sale 2026-10-09 to 2026-12-21, from Apple's reports): **about $21.50 CAD in proceeds from 19 paid sales.** 938 first downloads since Oct 1: 60 in October, 687 in November (570 of them in four days), 191 in December to the 21st. Top sellers: Notate, Eponym, Kernel. Read again 2026-12-28: 20 paid sales and 1,793 first downloads all time; no Pro plan has sold yet. Apple payouts: not confirmed. Stripe: test payments only, refunded. Traffic: about 37 visits a day across every site (Cloudflare Web Analytics, last read 2026-08-30).
+Revenue (App Store, first sale 2026-10-09 to 2026-12-21, from Apple's reports): **about $21.50 CAD in proceeds from 19 paid sales.** 938 first downloads since Oct 1: 60 in October, 687 in November (570 of them in four days), 191 in December to the 21st. Top sellers: Notate, Eponym, Kernel. Read again 2026-12-28 from Apple's reports: still 19 paid sales (to Dec 27), no Pro plan or trial yet. 1,604 first downloads since Oct 1, 513 of them on December 24 and 25 (Airwell led). Apple payouts: not confirmed. Stripe: test payments only, refunded. Traffic: about 37 visits a day across every site (Cloudflare Web Analytics, last read 2026-08-30).
 
 ## Rules
 
