@@ -83,17 +83,22 @@ The `bench` workflow reruns it.
 
 | Per second | Yoho | SQLite | MongoDB |
 |---|---|---|---|
-| Load, 1,000 per commit | 240,995 | 210,222 | 172,022 |
-| Write, one per commit | 3,283 | 2,576 | 1,929 |
-| Write, 8 threads at once | 3,120 | 711 | 2,532 |
-| Read by key | 244,024 | 129,119 | 3,247 |
-| Scan for a match | 1,479,161 | 2,633,034 | 4,248,094 |
-| Open, ms | 17 | 0.4 | 4.2 |
+| Load, 1,000 per commit | 366,039 | 326,008 | 237,337 |
+| Write, one per commit | 6,502 | 4,496 | 4,232 |
+| Write, 8 threads at once | 3,613 | 734 | 3,666 |
+| Read by key | 381,782 | 233,016 | 6,590 |
+| Scan for a match | 9,835,988 | 3,928,152 | 7,056,657 |
+| Open, ms | 11 | 0.3 | 3.3 |
 
-Yoho leads on writing and on reading by key. It loses full scans, because the others
-match documents in compiled code, and opening, because it reads and checks the whole
-log while SQLite reads almost nothing. On a Mac with a slow drive, writes are decided
-by the drive and come out much closer.
+Yoho leads on loading, single writes, reading by key and counting matches, and is level
+with MongoDB on 8 writers. It loses opening, because it reads and checks the whole log
+while SQLite reads almost nothing. On a Mac with a slow drive, writes are decided by the
+drive and come out much closer.
+
+The scan row counts the documents whose text field equals a value, five times over.
+Yoho looks for the bytes in compiled code, with no Python step per document, and keeps
+the record positions until the next write. So the first count after a write is slower,
+and nested or escaped documents are still unpacked and checked.
 
 ## Why Python, and when not
 

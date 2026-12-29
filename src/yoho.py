@@ -54,6 +54,11 @@ def _whole(line):
     return line.endswith(b"\n") and line[:9] == b"%08x\t" % zlib.crc32(line[9:-1])
 
 
+# A record with an escape or a second brace can hold a field's bytes without holding the
+# field. Each match runs to the end of its record.
+_ODD = re.compile(rb"\\[^\t\n]*"), re.compile(rb"\{[^\t\n{]*\{[^\t\n]*")
+
+
 # --- Values ------------------------------------------------------------------
 
 def _scalar(value):
@@ -236,6 +241,8 @@ class DB:
         # the real file, so a symlink or a change of folder cannot lead elsewhere
         self.path, self.index, self.end = os.path.realpath(path), {}, 0
         self.map = None  # the log as one block of memory, made when first read
+        self.odd, self.vetted = {}, 0  # where odd records start and end, and how far we looked
+        self.rows = None  # every record's start and end, kept from one count to the next write
         # field -> value -> keys, plus each key's entries so they can be taken out again
         self.by, self.terms = {field: {} for field in indexes}, {}
         self.guard = threading.RLock()  # the index: held briefly, never while the drive works
@@ -305,7 +312,7 @@ class DB:
             else:
                 self.index[key] = (at, len(record))
             at += len(record) + 1
-        self.end += len(line)
+        self.end, self.rows = self.end + len(line), None
 
     def _file(self, key, doc):
         # Take the key out of the indexes, then put back what its new document holds.
@@ -422,27 +429,62 @@ class DB:
                     keys = hit
         return keys
 
+    def _spans(self, keys):
+        # Where these keys' records start and end, as two lazy rows that C code can walk.
+        spots = self.index.values() if keys is self.index else list(map(self.index.__getitem__, keys))
+        return map(operator.itemgetter(0), spots), map(sum, spots)
+
+    def _found(self, keys, needle):
+        # True for each record that holds the bytes. There is no Python step per document,
+        # which is what makes a scan quick.
+        return map((-1).__ne__, map(self._view().find, itertools.repeat(needle), *self._spans(keys)))
+
     def _hits(self, keys, needles):
-        # The records of these keys that hold every needle. Nothing is unpacked yet.
+        # The records of these keys that hold every needle. Nothing is unpacked yet,
+        # and it is all lazy, so a limit stops early.
         if not keys:
             return []
-        view = self._view()
-        spots = self.index.values() if keys is self.index else map(self.index.__getitem__, keys)
-        raws = (view[at:at + size] for at, size in spots)
-        for needle in needles:
-            raws = filter(operator.methodcaller("__contains__", needle), raws)  # lazy, so limit stops early
+        spans = map(slice, *self._spans(keys))
+        if needles:
+            spans = itertools.compress(spans, self._found(keys, needles[0]))
+        raws = map(self._view().__getitem__, spans)
+        for needle in needles[1:]:
+            raws = filter(operator.methodcaller("__contains__", needle), raws)
         return raws
 
     def _read(self, keys, needles=()):
         return map(json.loads, self._hits(keys, needles))
 
+    def _vet(self):
+        # Note the odd records, reading only what was added since last time.
+        view = self._view()
+        for pattern in _ODD:
+            for found in pattern.finditer(view, self.vetted, self.end):
+                self.odd[view.rfind(b"\t", 0, found.start()) + 1] = found.end()
+        self.vetted = self.end
+        return self.odd
+
     def _count(self, field, text):
-        # In a flat document with no escapes that names the field once, finding the bytes is
-        # the answer. Anything nested or odd is unpacked and checked properly.
-        label = _label(field)
-        hits = self._hits(self._candidates([(field, text)]), _needles([(field, text)]))
-        return sum(1 if b"\\" not in raw and raw.count(b"{") == 1 and raw.count(label) == 1
-                   else json.loads(raw)[1].get(field) == text for raw in hits)
+        # In a flat document with no escapes, the bytes being there is the answer. Odd
+        # records are unpacked and checked properly.
+        keys = self._candidates([(field, text)])
+        if not keys:
+            return 0
+        needle = _needles([(field, text)])[0]
+        if field in ("true", "false", "null"):  # a key that is not text can write these twice
+            return sum(json.loads(raw)[1].get(field) == text for raw in self._hits(keys, [needle]))
+        view, odd = self._view(), self._vet()
+        if keys is self.index:
+            self.rows = self.rows or tuple(map(list, self._spans(keys)))
+            starts, ends = self.rows
+        else:
+            starts, ends = map(list, self._spans(keys))
+        found = map(view.find, itertools.repeat(needle), starts, ends)
+        if not odd:
+            return len(starts) - operator.countOf(found, -1)
+        hit = list(map((-1).__ne__, found))
+        doubt = odd.keys() & itertools.compress(starts, hit)
+        return hit.count(True) - len(doubt) + sum(json.loads(view[at:odd[at]])[1].get(field) == text for at in doubt)
 
     def _docs(self, keys, needles=()):
         for key, doc in self._read(keys, needles):
@@ -489,7 +531,7 @@ class DB:
                 self._unmap()
                 self.f.close()
                 self.f = open(self.path, "a+b", buffering=0)
-                self.index, self.end = index, end
+                self.index, self.end, self.odd, self.vetted, self.rows = index, end, {}, 0, None
                 _sync_dir(self.path)
             except BaseException:
                 self.close()
