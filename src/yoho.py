@@ -242,6 +242,7 @@ class DB:
         self.path, self.index, self.end = os.path.realpath(path), {}, 0
         self.map = None  # the log as one block of memory, made when first read
         self.odd, self.vetted = {}, 0  # where odd records start and end, and how far we looked
+        self.rows = None  # every record's start and end, kept from one count to the next write
         # field -> value -> keys, plus each key's entries so they can be taken out again
         self.by, self.terms = {field: {} for field in indexes}, {}
         self.guard = threading.RLock()  # the index: held briefly, never while the drive works
@@ -311,7 +312,7 @@ class DB:
             else:
                 self.index[key] = (at, len(record))
             at += len(record) + 1
-        self.end += len(line)
+        self.end, self.rows = self.end + len(line), None
 
     def _file(self, key, doc):
         # Take the key out of the indexes, then put back what its new document holds.
@@ -472,11 +473,17 @@ class DB:
         needle = _needles([(field, text)])[0]
         if field in ("true", "false", "null"):  # a key that is not text can write these twice
             return sum(json.loads(raw)[1].get(field) == text for raw in self._hits(keys, [needle]))
-        view, odd, hit = self._view(), self._vet(), self._found(keys, needle)
+        view, odd = self._view(), self._vet()
+        if keys is self.index:
+            self.rows = self.rows or tuple(map(list, self._spans(keys)))
+            starts, ends = self.rows
+        else:
+            starts, ends = map(list, self._spans(keys))
+        found = map(view.find, itertools.repeat(needle), starts, ends)
         if not odd:
-            return operator.countOf(hit, True)
-        hit = list(hit)
-        doubt = odd.keys() & itertools.compress(self._spans(keys)[0], hit)
+            return len(starts) - operator.countOf(found, -1)
+        hit = list(map((-1).__ne__, found))
+        doubt = odd.keys() & itertools.compress(starts, hit)
         return hit.count(True) - len(doubt) + sum(json.loads(view[at:odd[at]])[1].get(field) == text for at in doubt)
 
     def _docs(self, keys, needles=()):
@@ -524,7 +531,7 @@ class DB:
                 self._unmap()
                 self.f.close()
                 self.f = open(self.path, "a+b", buffering=0)
-                self.index, self.end, self.odd, self.vetted = index, end, {}, 0
+                self.index, self.end, self.odd, self.vetted, self.rows = index, end, {}, 0, None
                 _sync_dir(self.path)
             except BaseException:
                 self.close()

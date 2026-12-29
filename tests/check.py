@@ -319,6 +319,10 @@ def check_counting(folder):
     db.put("2", None)
     slow = sum(db.get(key)["kind"] == "ios" for key in db.index)
     assert db.query('where kind = "ios" | count') == slow == 18
+    db.put("4", {"kind": "web"})  # a write after a count: what was kept must be thrown out
+    assert db.query('where kind = "ios" | count') == 17
+    db.compact()
+    assert db.query('where kind = "ios" | count') == 17
     db.close()
     os.remove(path)
 
