@@ -152,7 +152,7 @@ function save(s,change){
   return api("PUT","/api/sites/"+encodeURIComponent(s.host),next).then(load,fail);
 }
 
-var words={up:"up",back:"so back",over:"it's over",unknown:"checking"};
+var words={up:"up",back:"so back",over:"it's so over",unknown:"checking"};
 
 function makeCard(host){
   var c={s:null,rulesKey:null};
@@ -275,9 +275,9 @@ function drawMood(o){
   var up=o.sites.filter(function(s){return s.state==="up"});
   var h=$("mood"),t,w,cls="";
   if(!o.sites.length){t="Nothing yet.";w="Add a site below and it goes behind chudflare."}
-  else if(over.length){t="It's over.";cls="over";w=over[0].host+" stopped answering "+ago(o.now-over[0].since)+" ago."+(over[0].cache?" Saved pages are still being served.":"")}
+  else if(over.length){t=over.length===o.sites.length?"It's so over.":"It's kinda over.";cls="over";w=over[0].host+" stopped answering "+ago(o.now-over[0].since)+" ago."+(over[0].cache?" Saved pages are still being served.":"")}
   else if(back.length){t="We're so back.";cls="back";w=back[0].host+" answered again "+ago(o.now-back[0].since)+" ago."}
-  else if(up.length===o.sites.length){t="Still up.";w="Everything answers. Nobody is more surprised than us."}
+  else if(up.length===o.sites.length){t="We're so back.";cls="back";w="Everything answers. Nobody is more surprised than us."}
   else{t="One moment.";w="Knocking on your server."}
   h.textContent=t;h.className=cls;$("why").textContent=w;
   document.title=(cls==="over"?"it's over · ":"")+"chudflare";

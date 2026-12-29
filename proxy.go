@@ -298,7 +298,7 @@ func (a *App) modifyResponse(res *http.Response) error {
 		_, proxyMust := cc["proxy-revalidate"]
 		e := &entry{
 			shared:  !aside && (public || smax || looksLikeItsName(res.Request.URL.Path, res.Header.Get("Content-Type"))),
-			noStale: must || proxyMust,
+			noStale: !aside && (must || proxyMust),
 			key:     st.key, host: st.site.Host, status: res.StatusCode, header: hdr,
 			stored: now, expires: now.Add(ttl), baseAge: originAge(res.Header),
 		}
@@ -351,7 +351,7 @@ func (a *App) noteHealth(host string, up bool, latency time.Duration, errText st
 		if up {
 			log.Printf("%s: we're so back", host)
 		} else {
-			log.Printf("%s: it's over (%s)", host, errText)
+			log.Printf("%s: it's so over (%s)", host, errText)
 		}
 	}
 }

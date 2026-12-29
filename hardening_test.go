@@ -76,6 +76,9 @@ func TestPathRulesCannotBeSidestepped(t *testing.T) {
 func TestSavedPagesForBadDays(t *testing.T) {
 	o, hits := origin(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
+		if r.URL.Path == "/" {
+			w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
+		}
 		if r.URL.Path == "/private" {
 			w.Header().Set("Cache-Control", "private")
 		}
