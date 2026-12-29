@@ -7,5 +7,5 @@
 - [x] 5. Transactions: checksums and `put_all`
 - [x] 6. A query language
 - [ ] 7. A server, so many programs can share one database
-- [ ] 8. Open without replaying the whole log
+- [x] 8. Open without replaying the whole log, after a clean close
 - [ ] 9. The same thing on a B-tree, then compare speed

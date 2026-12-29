@@ -13,11 +13,13 @@
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
 <style>
-.hero{background:var(--field);color:var(--on-field);border-radius:28px;padding:32px 16px 16px;margin-top:8px;display:grid;gap:24px}
+.hero{background:var(--field) linear-gradient(#0a1f55,#1a52b8 70%,#2f72d6);color:var(--on-field);border-radius:28px;padding:32px 16px 16px;margin-top:8px;display:grid;gap:24px}
+.hero h1 em{display:block;font-style:normal;color:var(--peach)}
 .hero .words{padding:0 8px;min-width:0}
 .hero h1{text-align:left;margin:0 0 16px;font-size:clamp(40px,10vw,64px)}
 .hero .lead{text-align:left;margin:0 0 24px;color:var(--soft-field)}
 .hero .cta{justify-content:flex-start;margin:0}
+.hero .cta .btn.solid{background:#fff;color:#0a1f55}
 .hero .cta .btn:not(.solid){background:none;color:var(--on-field);box-shadow:inset 0 0 0 2px var(--soft-field)}
 @media(min-width:900px){.hero{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;padding:24px 24px 24px 32px;gap:32px}.hero .words{padding:0}.hero h1{font-size:clamp(40px,4.8vw,52px)}}
 .window{border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);overflow:hidden;min-width:0}
@@ -75,6 +77,7 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
 .jars>div{--c:var(--ink);border-radius:20px;border:1px solid var(--line);background:var(--bg);padding:8px 4px}
 .jars>div:nth-child(3){--c:var(--brand);border-color:var(--brand)}.jars b{color:var(--c)}
 .jars b{display:block;font-size:clamp(24px,6vw,40px);line-height:1.2}
+.cards>div:nth-child(odd){background:var(--tint)}
 .scores{display:grid;gap:12px}
 @media(min-width:760px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .score{background:var(--card);border-radius:28px;padding:16px 24px}
@@ -93,7 +96,7 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
 <main class="wrap">
 <section class="hero">
 <div class="words">
-<h1>A database you can read.</h1>
+<h1>A database <em>you can read.</em></h1>
 <p class="lead">Yoho keeps documents in layers: every write goes on top. One Python file, built to show how databases work.</p>
 <p class="cta"><a class="btn solid" href="/book/">Read the book</a><a class="btn" href="https://github.com/nulljosh/yoho">Get the code</a></p>
 </div>
@@ -161,14 +164,14 @@ ORDER BY p.stars DESC</pre></div>
 </div>
 
 <h2>The scoreboard.</h2>
-<p>Yoho against SQLite and MongoDB, all three told to wait for the drive on every commit. One clean <a href="https://github.com/nulljosh/yoho/actions">GitHub machine</a>, 20,000 small documents, middle of three rounds. Writes swing from run to run. Thick bars with a tick are the best, or level with it.</p>
+<p>Yoho against SQLite and MongoDB, all three told to wait for the drive on every commit. One clean <a href="https://github.com/nulljosh/yoho/actions">GitHub machine</a>, 20,000 small documents, middle of five rounds. Writes swing from run to run. Thick bars with a tick are the best, or level with it. Open is the time to the first read after a clean close.</p>
 <div class="scores">
-  <div class="score"><h3>Read by key <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>373,785</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:64.0%"></u></i><b>239,263</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:1.8%"></u></i><b>6,649</b></div></div>
-  <div class="score"><h3>8 writers at once <small>per second, more is better</small></h3><div class="bar yoho"><span>Yoho</span><i><u style="width:91.4%"></u></i><b>3,470</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:19.2%"></u></i><b>730</b></div><div class="bar mongo best"><span>MongoDB</span><i><u style="width:100.0%"></u></i><b>3,797</b></div></div>
-  <div class="score"><h3>1 writer <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>6,626</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:69.2%"></u></i><b>4,585</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:64.4%"></u></i><b>4,266</b></div></div>
-  <div class="score"><h3>Bulk load <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>380,740</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:87.1%"></u></i><b>331,653</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:61.4%"></u></i><b>233,665</b></div></div>
-  <div class="score"><h3>Count matches in 20,000 documents <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>9,823,791</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:39.8%"></u></i><b>3,913,521</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:69.2%"></u></i><b>6,795,891</b></div></div>
-  <div class="score"><h3>Open the database <small>milliseconds, less is better</small></h3><div class="bar yoho"><span>Yoho</span><i><u style="width:54.8%"></u></i><b>1.7</b></div><div class="bar sqlite best"><span>SQLite</span><i><u style="width:9.7%"></u></i><b>0.3</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:100.0%"></u></i><b>3.1</b></div></div>
+  <div class="score"><h3>Read by key <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>368,596</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:52.1%"></u></i><b>191,991</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:1.8%"></u></i><b>6,727</b></div></div>
+  <div class="score"><h3>8 writers at once <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>16,036</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:47.7%"></u></i><b>7,649</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:33.3%"></u></i><b>5,343</b></div></div>
+  <div class="score"><h3>1 writer <small>per second, more is better</small></h3><div class="bar yoho"><span>Yoho</span><i><u style="width:89.1%"></u></i><b>3,689</b></div><div class="bar sqlite best"><span>SQLite</span><i><u style="width:100.0%"></u></i><b>4,140</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:70.2%"></u></i><b>2,908</b></div></div>
+  <div class="score"><h3>Bulk load <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>666,156</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:51.3%"></u></i><b>341,878</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:41.0%"></u></i><b>273,173</b></div></div>
+  <div class="score"><h3>Count matches in 20,000 documents <small>per second, more is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:100.0%"></u></i><b>12,692,580</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:42.9%"></u></i><b>5,447,271</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:61.1%"></u></i><b>7,756,018</b></div></div>
+  <div class="score"><h3>Open the database <small>milliseconds, less is better</small></h3><div class="bar yoho best"><span>Yoho</span><i><u style="width:6.5%"></u></i><b>0.2</b></div><div class="bar sqlite"><span>SQLite</span><i><u style="width:12.9%"></u></i><b>0.4</b></div><div class="bar mongo"><span>MongoDB</span><i><u style="width:100.0%"></u></i><b>3.1</b></div></div>
 </div>
 <p class="note">Run it yourself: <code>python3 tools/bench.py</code>. The others still do far more: many machines, copies on other servers, sums and groups, and years of use. Keep anything precious in one of them.</p>
 

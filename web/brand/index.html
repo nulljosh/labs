@@ -39,7 +39,7 @@ h1{font-size:clamp(40px,9vw,76px)}
 <body>
 <nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="/brand/">Brand</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
 <main class="wrap">
-<section class="hero"><div><h1>A fossil that keeps records.</h1><p class="lead">Yoho is named after the national park that holds the Burgess Shale. Its mark is a trilobite, and its body is the log: one layer for every write.</p></div><img src="/icon.svg" alt="The Yoho trilobite on blue water" width="320" height="320"></section>
+<section class="hero"><div><h1>Layers that keep records.</h1><p class="lead">Yoho is named after the national park that holds the Burgess Shale. Its mark is a database in three layers, and the peach lid is the newest write.</p></div><img src="/icon.svg" alt="The Yoho mark: a database in three layers" width="320" height="320"></section>
 
 <h2>The mark.</h2>
 <div class="two">
@@ -54,7 +54,7 @@ h1{font-size:clamp(40px,9vw,76px)}
 </div>
 
 <h2>Colour.</h2>
-<p>Yellow on blue is Yoho. Red and green stand for the databases it is compared with. The number is the contrast of the words on each swatch, measured in this page.</p>
+<p>Blue and peach are Yoho. Coral and green stand for the databases it is compared with. The number is the contrast of the words on each swatch, measured in this page.</p>
 <div class="sw" id="swatches"></div>
 
 <h2>Burgess.</h2>
@@ -93,7 +93,7 @@ h1{font-size:clamp(40px,9vw,76px)}
   const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
   function paint() {
     $("swatches").innerHTML = "";
-    for (const [name, token] of [["Yellow", "press"], ["Blue", "field"], ["Words", "brand"], ["Ink", "ink"], ["SQL red", "sqlite"], ["Mongo green", "mongo"]]) {
+    for (const [name, token] of [["Blue", "press"], ["Sky", "field"], ["Peach", "peach"], ["Ink", "ink"], ["SQL coral", "sqlite"], ["Mongo green", "mongo"]]) {
       const c = hex(css.getPropertyValue("--" + token)), on = ["#ffffff", "#0b1a20"].sort((a, b) => ratio(b, c) - ratio(a, c))[0];
       $("swatches").insertAdjacentHTML("beforeend", `<div style="background:${c};color:${on}"><b>${name}</b>${c}<br>--${token}<br>${ratio(on, c).toFixed(1)} to 1</div>`);
     }
