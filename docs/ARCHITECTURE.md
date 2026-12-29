@@ -6,7 +6,7 @@ It runs in a browser, on iPhone, Mac, and Apple Watch, and from the terminal. Th
 
 ## How it runs
 
-**Web:** You open numen.heyitsmejosh.com. The page reopens your last sheet from the browser's own storage, or starts you blank. Each time you type, it reads the sum, works out which other sums it depends on, and recalculates those first. Moving a card or turning on its graph saves too. Nothing is sent anywhere; there is no server.
+**Web:** You open numen.jaybulb.com. The page reopens your last sheet from the browser's own storage, or starts you blank. Each time you type, it reads the sum, works out which other sums it depends on, and recalculates those first. Moving a card or turning on its graph saves too. Nothing is sent anywhere; there is no server.
 
 **iOS/macOS:** The app reopens your sheet from local storage on the device. Each sum is a card you can drag. The Swift code follows exactly the same rules as the web version. Every change is saved as you make it.
 
