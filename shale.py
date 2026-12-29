@@ -1,7 +1,11 @@
 """Shale: a tiny document database on an append-only log. Run this file to check it."""
-import fcntl
 import json
 import os
+
+try:
+    import fcntl
+except ImportError:  # the browser demo has none
+    fcntl = None
 
 
 def _sync(fd):

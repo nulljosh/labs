@@ -2,6 +2,8 @@
 
 ![version](https://img.shields.io/badge/version-v0.3.0-blue) [![tests](https://github.com/nulljosh/shale/actions/workflows/test.yml/badge.svg)](https://github.com/nulljosh/shale/actions/workflows/test.yml) ![license](https://img.shields.io/badge/license-MIT-green)
 
+**Try it: [shale.jaybulb.com](https://shale.jaybulb.com)**, with the [book](https://shale.jaybulb.com/book/) and [docs](https://shale.jaybulb.com/docs/).
+
 A small document database, built to understand how they work. It behaves a bit like MongoDB and stores everything in a file that only gets added to.
 
 Named after shale, the rock that builds up in layers and gets compacted. BC's Burgess Shale still shows what landed in it half a billion years ago.

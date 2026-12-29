@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shale docs</title>
+<meta name="description" content="Every method, the file format and what Shale promises.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<style>main{max-width:720px}h1{text-align:left;font-size:48px}h2{margin-top:52px;font-size:30px}h3{margin-bottom:4px}</style>
+</head>
+<body>
+<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Shale</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="https://github.com/nulljosh/shale">GitHub</a></nav>
+<main class="wrap">
+<h1>Docs</h1>
+<p>All of Shale is <a href="https://github.com/nulljosh/shale/blob/main/shale.py">shale.py</a>. Copy it next to your code. It needs Python 3 on a Mac or Linux.</p>
+
+<h2>Methods</h2>
+<h3><code>DB(path)</code></h3>
+<p>Opens the log at <code>path</code>, or starts a new one. Reads it once to build the index.</p>
+<h3><code>db.put(key, doc)</code></h3>
+<p>Saves a document. <code>key</code> is text, <code>doc</code> is a dict that JSON can hold. It is on disk when this returns. <code>doc=None</code> deletes the key.</p>
+<h3><code>db.get(key)</code></h3>
+<p>Returns the newest document, or <code>None</code>. Each call reads a fresh copy, so changing it changes nothing until you <code>put</code> it.</p>
+<h3><code>db.find(**want)</code></h3>
+<p>Returns every document whose fields equal the ones you name, like <code>db.find(kind="web")</code>. It reads all of them.</p>
+<h3><code>db.compact()</code></h3>
+<p>Rewrites the log with only the live documents. It needs free disk space about the size of those documents.</p>
+
+<h2>The file</h2>
+<p>One line per write. Each line is a JSON list of the key and the document. A delete has <code>null</code>.</p>
+<pre>["1", {"app": "nimble"}]
+["2", {"app": "pan"}]
+["2", null]</pre>
+
+<h2>What it promises</h2>
+<p>A write that returned survives a crash. A half-written last line is cut off on the next open. A crash during compaction leaves the old log or the new one. If a write fails, the database closes, and you open it again.</p>
+
+<h2>What it does not do</h2>
+<p>One process at a time. No transactions, indexes on fields, server or access control. Keys must fit in memory. Opening takes longer as the log grows. See the <a href="https://github.com/nulljosh/shale/blob/main/roadmap.md">roadmap</a>.</p>
+<p class="fine">MIT License · © 2026 Joshua Trommel</p>
+</main>
+</body>
+</html>
