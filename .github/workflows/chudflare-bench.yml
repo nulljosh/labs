@@ -1,0 +1,25 @@
+name: chudflare Benchmarks
+on:
+  push:
+    branches: [main]
+    paths: ["chudflare/**", ".github/workflows/chudflare-bench.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+          cache: false
+      - run: sudo apt-get update -q && sudo apt-get install -yq nginx varnish wrk caddy
+      - run: |
+          set -o pipefail
+          bash chudflare/bench/run.sh | tee "$GITHUB_STEP_SUMMARY"
