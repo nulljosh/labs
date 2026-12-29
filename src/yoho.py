@@ -6,6 +6,7 @@
 """
 import itertools
 import json
+import mmap
 import operator
 import os
 import re
@@ -26,8 +27,8 @@ def _sync(fd):
     # On a Mac, fsync stops at the drive's own cache. F_FULLFSYNC goes all the way.
     if hasattr(fcntl, "F_FULLFSYNC"):
         fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
-    else:
-        os.fsync(fd)
+    else:  # fdatasync skips the timestamps, nothing needed to read the data back
+        getattr(os, "fdatasync", os.fsync)(fd)
 
 
 def _sync_dir(path):
@@ -64,9 +65,15 @@ def _terms(value):
     return dict.fromkeys(v for v in (value if isinstance(value, list) else [value]) if _scalar(v))
 
 
+def _label(field):
+    return json.dumps(field).encode() + b": "
+
+
 def _needles(equal):
     # A document whose field is this text holds these very bytes, because we wrote it.
-    return [json.dumps(value).encode() for _, value in equal if isinstance(value, str)]
+    # A key and a dotted path are not written that way, so for those look for the text alone.
+    return [(b"" if field == "_key" or "." in field else _label(field)) + json.dumps(value).encode()
+            for field, value in equal if isinstance(value, str)]
 
 
 def _dig(doc, path):
@@ -218,6 +225,7 @@ class DB:
             indexes = (indexes,)
         # the real file, so a symlink or a change of folder cannot lead elsewhere
         self.path, self.index, self.end = os.path.realpath(path), {}, 0
+        self.map = None  # the log as one block of memory, made when first read
         # field -> value -> keys, plus each key's entries so they can be taken out again
         self.by, self.terms = {field: {} for field in indexes}, {}
         self.guard = threading.RLock()  # the index: held briefly, never while the drive works
@@ -243,8 +251,21 @@ class DB:
 
     def close(self):
         with self.turn, self.guard:
+            self._unmap()
             self.f.close()
             self.lock.close()
+
+    def _unmap(self):
+        if self.map is not None:
+            self.map.close()
+            self.map = None
+
+    def _view(self):
+        # Mapped once, and again only after the log has grown past it.
+        if self.map is None or len(self.map) < self.end:
+            self._unmap()
+            self.map = mmap.mmap(self.f.fileno(), 0, access=mmap.ACCESS_READ)
+        return self.map
 
     def _replay(self):
         with open(self.path, "rb") as log:
@@ -267,19 +288,25 @@ class DB:
         else:  # only the key and "is it a delete" matter, so leave the document unparsed
             pairs = ((scanstring(r.decode(), 2)[0], None if r.endswith(b" null]") else r) for r in records)
         for record, (key, doc) in zip(records, pairs):
-            for field, term in self.terms.pop(key, ()):
-                del self.by[field][term][key]
-                if not self.by[field][term]:
-                    del self.by[field][term]
+            if self.by:
+                self._file(key, doc)
             if doc is None:
                 self.index.pop(key, None)
             else:
                 self.index[key] = (at, len(record))
-                self.terms[key] = [(f, t) for f in self.by for t in _terms(_dig(doc, f))]
-                for field, term in self.terms[key]:
-                    self.by[field].setdefault(term, {})[key] = None
             at += len(record) + 1
         self.end += len(line)
+
+    def _file(self, key, doc):
+        # Take the key out of the indexes, then put back what its new document holds.
+        for field, term in self.terms.pop(key, ()):
+            del self.by[field][term][key]
+            if not self.by[field][term]:
+                del self.by[field][term]
+        if doc is not None:
+            self.terms[key] = [(f, t) for f in self.by for t in _terms(_dig(doc, f))]
+            for field, term in self.terms[key]:
+                self.by[field].setdefault(term, {})[key] = None
 
     def put(self, key, doc):
         """Save a document. doc=None deletes it."""
@@ -339,7 +366,7 @@ class DB:
 
     def _raw(self, key):
         at, size = self.index[key]
-        return os.pread(self.f.fileno(), size, at)
+        return self._view()[at:at + size]
 
     def get(self, key):
         with self.guard:
@@ -355,6 +382,8 @@ class DB:
         """Run a query, top to bottom. Values come in by name: $who -> who="Ada"."""
         stages = _parse(text, args)
         with self.guard:
+            if self._plain_count(stages):
+                return self._count(*stages[0][1][0][0][::2])
             docs = self._start(*stages[0])
             for word, arg in stages:
                 if word == "where":
@@ -383,14 +412,35 @@ class DB:
                     keys = hit
         return keys
 
+    def _hits(self, keys, needles):
+        # The records of these keys that hold every needle. Nothing is unpacked yet.
+        if not keys:
+            return []
+        view = self._view()
+        spots = self.index.values() if keys is self.index else map(self.index.__getitem__, keys)
+        raws = (view[at:at + size] for at, size in spots)
+        for needle in needles:
+            raws = filter(operator.methodcaller("__contains__", needle), raws)  # lazy, so limit stops early
+        return raws
+
     def _read(self, keys, needles=()):
-        for key in keys:
-            raw = self._raw(key)
-            for needle in needles:
-                if needle not in raw:
-                    break
-            else:
-                yield json.loads(raw)
+        return map(json.loads, self._hits(keys, needles))
+
+    def _plain_count(self, stages):
+        # where field = "text" | count
+        if [word for word, _ in stages] != ["where", "count"] or len(stages[0][1]) != 1:
+            return False
+        tests = stages[0][1][0]
+        field, op, value = tests[0]
+        return len(tests) == 1 and op == "=" and isinstance(value, str) and field != "_key" and "." not in field
+
+    def _count(self, field, text):
+        # In a flat document that names the field once, finding the bytes is the answer.
+        # Anything nested or odd is unpacked and checked properly.
+        label = _label(field)
+        hits = self._hits(self._candidates([(field, text)]), _needles([(field, text)]))
+        return sum(1 if raw.count(b"{") == 1 and raw.count(label) == 1
+                   else json.loads(raw)[1].get(field) == text for raw in hits)
 
     def _docs(self, keys, needles=()):
         for key, doc in self._read(keys, needles):
@@ -434,6 +484,7 @@ class DB:
                 _sync(f.fileno())
             os.replace(tmp, self.path)  # all or nothing: the old log or the new one
             try:
+                self._unmap()
                 self.f.close()
                 self.f = open(self.path, "a+b", buffering=0)
                 self.index, self.end = index, end
