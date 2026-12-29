@@ -8,7 +8,7 @@ trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 export GOBIN="${PEBBLE_BIN:-$W/bin}"
 [ -x "$GOBIN/pebble" ] || go install github.com/letsencrypt/pebble/v2/cmd/pebble@v2.8.0
 [ -x "$GOBIN/pebble-challtestsrv" ] || go install github.com/letsencrypt/pebble/v2/cmd/pebble-challtestsrv@v2.8.0
-go build -o "$W/chudflare" .
+go build -o "$W/chudflare" ./cmd/chudflare
 
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout "$W/ca.key" -out "$W/ca.pem" \
   -subj /CN=localhost -addext subjectAltName=DNS:localhost,IP:127.0.0.1 -addext basicConstraints=critical,CA:TRUE 2>/dev/null

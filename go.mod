@@ -1,4 +1,4 @@
-module chudflare
+module github.com/nulljosh/chudflare
 
 go 1.26.0
 

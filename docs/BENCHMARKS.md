@@ -1,6 +1,6 @@
 # Benchmarks
 
-One GitHub runner, 4 cores, everything on the same machine. `wrk` with 64 connections for 10 seconds. 28 December 2026, commit `cd23ae6b`. Runners differ, so compare rows within a run, not between runs. `bench/run.sh` repeats it all, and CI runs it on every push.
+One GitHub runner, 4 cores, everything on the same machine. `wrk` with 64 connections for 10 seconds. 28 December 2026, commit `86e5282`. Runners differ, so compare rows within a run, not between runs. `bench/run.sh` repeats it all, and CI runs it on every push.
 
 ## Speed
 

@@ -7,7 +7,7 @@ W=$(mktemp -d)
 chmod 755 "$W"
 trap 'kill $(jobs -p) 2>/dev/null || true; [ -f "$W/varnish.pid" ] && kill "$(cat "$W/varnish.pid")" 2>/dev/null || true' EXIT
 DUR=${DUR:-10s}
-go build -o "$W/chudflare" .
+go build -o "$W/chudflare" ./cmd/chudflare
 mkdir "$W/www"
 head -c 1024 /dev/zero | tr '\0' a >"$W/www/small.txt"
 printf '<!doctype html><title>page</title>an ordinary page' >"$W/www/page.html"

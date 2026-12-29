@@ -1,12 +1,20 @@
 # chudflare
 
-Go. Standard library plus `golang.org/x/crypto` for certificates, nothing else. A folder in labs until it has a live domain.
+One Go binary in front of your own server. Code in `cmd/chudflare`, website in `site/`.
 
-- `proxy.go` request path, `cache.go` saved copies, `guard.go` rules, limits and the check, `admin.go` dashboard API, `report.go` bot cost report, `folder.go` static sites, `autotls.go` certificates, `deploy/` server setup, `web/` pages.
-- Live at chudflare.jaybulb.com: `python3 site/build.py`, then `wrangler deploy`. A push does not deploy.
-- Only the loop in `autotls.go` may ask for a certificate, never a visitor: Let's Encrypt allows a few tries an hour.
-- Test with `go test ./...`, then `test/https.sh` (fake Let's Encrypt). `test/deploy.sh` runs in CI only. Benchmarks run in CI (`chudflare-bench.yml`), not on the 8 GB iMac.
+## Commands
+- Build: `go build ./cmd/chudflare`
+- Test: `go test ./...`, `test/https.sh`, `test/layout.sh`. `test/deploy.sh` runs in CI only.
+- Site: `python3 site/build.py`, then `wrangler deploy`. A push deploys nothing.
+- README GIFs: `uv run --with playwright --with pillow python tools/gifs.py`
+
+## Traps
 - A cached page must never reach the wrong visitor. Any caching change gets a test in `hardening_test.go`.
-- White and cool greys. Colour only for over (red) and back (green).
-- Scanlines only in the footer, never over the whole page.
-- `STRATEGY.md` is local and gitignored: the repo is public.
+- Only the loop in `autotls.go` may ask for a certificate, never a visitor: Let's Encrypt allows a few tries an hour.
+- `site/*.html` and `cmd/chudflare/web/face-*.svg` are built. Edit `site/build.py`, not the output.
+- Benchmarks run in CI, not on the 8 GB iMac.
+
+## Rules
+- White and cool greys. Red means over, green means back, nothing else gets colour.
+- Scanlines only in the footer.
+- The root holds README, LICENSE, CLAUDE.md and files a tool reads there. Everything else goes in a folder.

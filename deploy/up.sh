@@ -21,7 +21,7 @@ case $(ssh "$SERVER" uname -m) in
 esac
 TMP=$(mktemp -d)
 trap 'rm -rf "${TMP:?}"' EXIT
-(cd "$HERE/.." && CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH go build -trimpath -ldflags='-s -w' -o "$TMP/chudflare" .)
+(cd "$HERE/.." && CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH go build -trimpath -ldflags='-s -w' -o "$TMP/chudflare" ./cmd/chudflare)
 cp "$HERE/chudflare.service" "$TMP/"
 mkdir "$TMP/site" && (cd "$FOLDER" && tar -cf - --exclude '.git' --exclude '.env*' .) | tar -xf - -C "$TMP/site"
 

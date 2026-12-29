@@ -7,13 +7,12 @@ import (
 	"html/template"
 	"net/http"
 	"strings"
+
+	"github.com/nulljosh/chudflare/site/fonts"
 )
 
 //go:embed web/*
 var webFS embed.FS
-
-//go:embed site/fonts/*.woff2
-var fontFS embed.FS
 
 // webPage reads one of our pages and puts the typeface and the faces inside it,
 // so a page never has to ask for a second file while a site is down.
@@ -25,7 +24,7 @@ func webPage(name string, weights ...string) string {
 	var css strings.Builder
 	for _, w := range weights {
 		style, num, _ := strings.Cut(w, ":")
-		f, err := fontFS.ReadFile("site/fonts/ChudSans-" + style + ".woff2")
+		f, err := fonts.FS.ReadFile("ChudSans-" + style + ".woff2")
 		if err != nil {
 			panic(err)
 		}
