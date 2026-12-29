@@ -3,7 +3,8 @@ name: site
 # Builds the typeface and tries every page in a real browser. Results are in the run's files.
 on:
   push:
-    branches: [kit]
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 jobs:

@@ -272,7 +272,7 @@ def check_queries(folder):
 def check_docs(folder):
     # Links point somewhere, and the example in the README runs.
     for base, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in (".git", ".wrangler", "node_modules")]
+        dirs[:] = [d for d in dirs if d not in (".git", ".venv", ".wrangler", "node_modules")]
         for name in files:
             if name.endswith(".md"):
                 text = read(os.path.join(base, name)).decode()
