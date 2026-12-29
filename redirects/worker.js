@@ -33,6 +33,7 @@ const MOVED = {
   evidna: "ergot", noema: "ergot",
   thinkpond: "flint",
   plaintxt: "plain",
+  shale: "yoho",
 };
 
 export default {
