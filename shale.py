@@ -1,4 +1,4 @@
-"""A tiny document database on an append-only log. Run this file to check it."""
+"""Shale: a tiny document database on an append-only log. Run this file to check it."""
 import fcntl
 import json
 import os
@@ -26,10 +26,10 @@ def _line(key, doc):
 
 
 class DB:
-    # ponytail: one process at a time, everything in RAM. A server (step 5) and
-    # file positions (step 3) lift those.
+    # ponytail: one process at a time, a server (step 5) lifts that. RAM holds only
+    # where each document sits in the file, so find() reads them all (step 4).
     def __init__(self, path):
-        self.path, self.docs, good = path, {}, 0
+        self.path, self.index, self.end = path, {}, 0
         self.f = open(path, "a+b")
         _sync_dir(path)
         self.f.seek(0)
@@ -37,16 +37,20 @@ class DB:
             if not line.endswith(b"\n"):
                 break  # half-written by a crash, never confirmed
             self._apply(line)
-            good += len(line)
-        self.f.truncate(good)
+        self.f.truncate(self.end)
 
     def _apply(self, line):
-        # Live writes and replay share this, so memory always matches the disk.
+        # Live writes and replay share this, so the index always matches the disk.
         key, doc = json.loads(line)
         if doc is None:
-            self.docs.pop(key, None)
+            self.index.pop(key, None)
         else:
-            self.docs[key] = doc
+            self.index[key] = (self.end, len(line))
+        self.end += len(line)
+
+    def _read(self, key):
+        at, size = self.index[key]
+        return os.pread(self.f.fileno(), size, at)
 
     def put(self, key, doc):
         """Save a document. doc=None deletes it."""
@@ -62,25 +66,28 @@ class DB:
             raise
         self._apply(line)
 
-    # get and find hand back the stored dicts: after changing one, put() it.
     def get(self, key):
-        return self.docs.get(key)
+        return json.loads(self._read(key))[1] if key in self.index else None
 
     def find(self, **want):
-        return [d for d in self.docs.values()
-                if all(d.get(k) == v for k, v in want.items())]
+        docs = (self.get(key) for key in self.index)
+        return [d for d in docs if all(d.get(k) == v for k, v in want.items())]
 
     def compact(self):
         """Rewrite the log with only the live documents."""
-        tmp = self.path + ".tmp"
+        tmp, index, end = self.path + ".tmp", {}, 0
         with open(tmp, "wb") as f:
-            for key, doc in self.docs.items():
-                f.write(_line(key, doc))
+            for key in self.index:
+                line = self._read(key)
+                f.write(line)
+                index[key] = (end, len(line))
+                end += len(line)
             f.flush()
             _sync(f.fileno())
         os.replace(tmp, self.path)  # all or nothing: the old log or the new one
         self.f.close()
         self.f = open(self.path, "a+b")
+        self.index, self.end = index, end
         _sync_dir(self.path)
 
 
@@ -119,7 +126,9 @@ def _check():
         db.compact()
         assert os.path.getsize(path) < size
         db.put("3", {"kind": "ios"})  # still writable after the swap
-        assert DB(path).docs == db.docs and len(db.docs) == 2
+        again = DB(path)
+        assert len(db.index) == 2 and again.index == db.index
+        assert [again.get(k) for k in db.index] == [{"app": "nimble", "n": 19}, {"kind": "ios"}]
 
         real, _sync = _sync, crash  # a write that fails
         try:

@@ -1,9 +1,13 @@
-# db
+<img src="icon.svg" width="80" height="80" alt="Shale icon">
 
-A small document database, built to understand how they work. It acts like MongoDB and stores everything in a log that only gets added to.
+![version](https://img.shields.io/badge/version-v0.3.0-blue) [![tests](https://github.com/nulljosh/shale/actions/workflows/test.yml/badge.svg)](https://github.com/nulljosh/shale/actions/workflows/test.yml) ![license](https://img.shields.io/badge/license-MIT-green)
+
+A small document database, built to understand how they work. It behaves a bit like MongoDB and stores everything in a file that only gets added to.
+
+Named after shale, the rock that builds up in layers and gets compacted. BC's Burgess Shale still shows what landed in it half a billion years ago.
 
 ```python
-from db import DB
+from shale import DB
 
 db = DB("apps.log")
 db.put("1", {"app": "nimble", "kind": "web"})
@@ -13,23 +17,14 @@ db.put("1", None)  # delete
 db.compact()
 ```
 
-`python3 db.py` checks it.
+`python3 shale.py` checks it. Python only, nothing to install, Mac and Linux.
+
+## Features
+
+Writes are on disk before `put` returns, and a half-written last line is dropped on the next open. `compact()` throws away old versions without ever risking the good copy. Only file positions live in memory, so the documents can be bigger than RAM.
 
 ## How it works
 
-Every write is one line at the end of a file. Opening the database reads the file from the top and keeps the newest version of each document. A crash can only damage the last line, so that line is dropped.
+![How Shale works](architecture.svg)
 
-The log keeps every old version, so it only grows. Compaction writes the live documents to a new file and renames it over the old one. A rename is all or nothing, so a crash leaves one good log.
-
-## The other kinds
-
-Key-value (Redis) is get and put by key. Document (MongoDB) can also search inside the values. Relational (SQLite, Postgres) has tables, joins and SQL, and is the best default for a real app. Graph (Neo4j) is for data that is mostly links. Underneath, most of them store data in a log (fast writes) or a B-tree (fast reads from disk).
-
-## Steps
-
-- [x] 1. Log and replay
-- [x] 2. Compaction
-- [ ] 3. Keep only file positions in memory, so the data can be bigger than RAM
-- [ ] 4. Indexes, so `find` stops looking at everything
-- [ ] 5. Transactions and a server
-- [ ] 6. The same thing on a B-tree, then compare speed
+More in the [whitepaper](WHITEPAPER.md). What is next is in the [roadmap](roadmap.md).

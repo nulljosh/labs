@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" font-family="system-ui, sans-serif" font-size="14">
+  <rect width="640" height="200" fill="#fff"/>
+  <g fill="none" stroke="#333b45" stroke-width="1.5">
+    <rect x="20" y="70" width="110" height="60" rx="8"/>
+    <rect x="220" y="70" width="170" height="60" rx="8"/>
+    <rect x="480" y="70" width="140" height="60" rx="8"/>
+    <path d="M130 100H220M390 85H480M480 115H390"/>
+    <path d="M212 95l8 5-8 5M472 80l8 5-8 5M398 110l-8 5 8 5"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="75" y="105">your code</text>
+    <text x="305" y="96">index in RAM</text>
+    <text x="305" y="116">key to file position</text>
+    <text x="550" y="96">log on disk</text>
+    <text x="550" y="116">one write per line</text>
+    <text x="175" y="90">put, get</text>
+    <text x="435" y="75">append</text>
+    <text x="435" y="137">read</text>
+  </g>
+</svg>
