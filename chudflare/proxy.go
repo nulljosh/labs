@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
-	"crypto/tls"
 	"encoding/hex"
 	"errors"
 	"log"
@@ -29,6 +28,7 @@ type App struct {
 	health    *Health
 	transport *http.Transport
 	now       func() time.Time
+	certs     *certs // nil unless auto_tls is on
 }
 
 func newApp(c *Config, path string) (*App, error) {
@@ -59,6 +59,11 @@ func newApp(c *Config, path string) (*App, error) {
 		return nil, err
 	}
 	a.snap.Store(sn)
+	if c.AutoTLS {
+		if a.certs, err = a.newCerts(c); err != nil {
+			return nil, err
+		}
+	}
 	return a, nil
 }
 
@@ -120,9 +125,15 @@ func newID() string {
 var errStale = errors.New("origin answered with an error and we have an older copy")
 
 func (a *App) newProxy(s *siteRT) *httputil.ReverseProxy {
+	var transport http.RoundTripper = a.transport
+	if s.folder != nil {
+		transport = s.folder
+	}
 	return &httputil.ReverseProxy{
 		Rewrite: func(pr *httputil.ProxyRequest) {
-			pr.SetURL(s.origin)
+			if s.folder == nil {
+				pr.SetURL(s.origin)
+			}
 			if s.hostHeader != "" {
 				pr.Out.Host = s.hostHeader
 			} else {
@@ -146,7 +157,7 @@ func (a *App) newProxy(s *siteRT) *httputil.ReverseProxy {
 				}
 			}
 		},
-		Transport:      a.transport,
+		Transport:      transport,
 		ModifyResponse: a.modifyResponse,
 		ErrorHandler:   a.proxyError,
 		ErrorLog:       log.New(discard{}, "", 0),
@@ -368,6 +379,15 @@ func (a *App) checkOrigins(ctx context.Context) {
 		wg.Add(1)
 		go func(s *siteRT) {
 			defer wg.Done()
+			if s.folder != nil {
+				_, err := s.folder.open()
+				if err != nil {
+					a.noteHealth(s.Host, false, 0, plainErr(err))
+				} else {
+					a.noteHealth(s.Host, true, time.Millisecond, "")
+				}
+				return
+			}
 			req, err := http.NewRequestWithContext(ctx, http.MethodHead, s.origin.String()+"/", nil)
 			if err != nil {
 				return
@@ -410,20 +430,6 @@ func (a *App) background(ctx context.Context) {
 			a.limiter.sweep(a.now())
 		}
 	}
-}
-
-// getCertificate serves the certificate a site was given in the config.
-func (a *App) getCertificate(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
-	sn := a.snap.Load()
-	if s := sn.lookup(normHost(hello.ServerName)); s != nil && s.cert != nil {
-		return s.cert, nil
-	}
-	for _, s := range sn.sites {
-		if s.cert != nil {
-			return s.cert, nil
-		}
-	}
-	return nil, errors.New("no certificate for " + hello.ServerName)
 }
 
 func (a *App) hasCerts() bool {

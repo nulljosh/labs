@@ -18,6 +18,7 @@ type siteStatus struct {
 	State     string   `json:"state"`
 	LatencyMS int64    `json:"latency_ms"`
 	Since     int64    `json:"since"`
+	HTTPS     string   `json:"https,omitempty"`
 	Err       string   `json:"error,omitempty"`
 	Stats     siteView `json:"stats"`
 }
@@ -52,6 +53,9 @@ func (a *App) overview() overview {
 	for _, s := range sn.cfg.Sites {
 		h := a.health.get(s.Host)
 		st := siteStatus{Site: *s, State: h.mood(now), LatencyMS: h.LatencyMS, Err: h.Err, Stats: a.stats.view(s.Host, now)}
+		if sn.wantsCert(s.Host) {
+			st.HTTPS = a.certs.say(s.Host)
+		}
 		if !h.Since.IsZero() {
 			st.Since = h.Since.Unix()
 		}
@@ -114,11 +118,14 @@ func (a *App) admin() http.Handler {
 				// Certificate paths and the Host override are set in the
 				// file, so a change from the dashboard keeps them.
 				in.Cert, in.Key, in.OriginHost = old.Cert, old.Key, old.OriginHost
+				if in.Folder = old.Folder; in.Folder != "" {
+					in.Origin, moved = "", false
+				}
 				*old = in
 				return nil
 			}
 			// A new site from the API cannot name files on this machine.
-			in.Cert, in.Key = "", ""
+			in.Cert, in.Key, in.Folder = "", "", ""
 			c.Sites = append(c.Sites, &in)
 			return nil
 		})

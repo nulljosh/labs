@@ -310,11 +310,11 @@ page = f'''<!doctype html>
 {card('Human check','No pictures. No tracking.')}
 {card('Bot bill','What bots cost you.')}
 {card('Dashboard','Live, on localhost.')}
-{card('TLS','Your certs, wildcards too.')}{card('One file','Nothing else to install.')}
+{card('TLS','Free certificates, on their own.')}{card('Hosting','Point it at a folder.')}
 </div>{wall(23,24)}</section>
 <section><div class="meme reveal">{face('emo','bob')}<div><h2>It can't do everything.</h2><p class="sub">One machine, not a global network. A big flood still takes you down.</p><div class="bubble">we know. it's so over.</div></div>{face('doom','bob')}</div></section>
 {march(41,14,True)}
-<section id="use"><h2 class="reveal">Use it.</h2><p class="sub reveal">Go 1.25.</p>
+<section id="use"><h2 class="reveal">Use it.</h2><p class="sub reveal">Go 1.26.</p>
 {step_('Build it','One binary.','git clone https://github.com/nulljosh/labs\ncd labs/chudflare\ngo build -o chudflare .')}
 {step_('Put it in front','Site :8080, dashboard :9090.','./chudflare quick localhost:3000')}
 {step_('Keep the settings','Optional.','./chudflare init\n./chudflare run')}

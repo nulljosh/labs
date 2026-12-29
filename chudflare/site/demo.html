@@ -271,7 +271,7 @@ function drawSites(sites){
     var w=words[s.state];
     if(s.state==="up")w="up, "+s.latency_ms+" ms";
     c.word.textContent=w;
-    c.origin.textContent="goes to "+s.origin+(s.error?"  ("+s.error+")":"");
+    c.origin.textContent=(s.folder?"serves "+s.folder:"goes to "+s.origin)+(s.error?"  ("+s.error+")":"")+(s.https?"  ·  https "+s.https:"");
     c.attack.setAttribute("aria-pressed",String(!!s.under_attack));
     c.cache.setAttribute("aria-pressed",String(!!s.cache));
     c.keep.setAttribute("aria-pressed",String(!!s.keep_pages));

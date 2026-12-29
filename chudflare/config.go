@@ -26,13 +26,19 @@ type Config struct {
 	TrustProxy    bool    `json:"trust_proxy,omitempty"`
 	ChallengeBits int     `json:"challenge_bits,omitempty"`
 	Secret        string  `json:"secret,omitempty"`
+	AutoTLS       bool    `json:"auto_tls,omitempty"`
+	ACMEEmail     string  `json:"acme_email,omitempty"`
+	ACMEURL       string  `json:"acme_url,omitempty"`
+	ACMECA        string  `json:"acme_ca,omitempty"`
+	CertDir       string  `json:"cert_dir,omitempty"`
 	Sites         []*Site `json:"sites"`
 }
 
 // Site is one hostname and the server that really answers for it.
 type Site struct {
 	Host        string `json:"host"`
-	Origin      string `json:"origin"`
+	Origin      string `json:"origin,omitempty"`
+	Folder      string `json:"folder,omitempty"`
 	OriginHost  string `json:"origin_host,omitempty"`
 	Cache       bool   `json:"cache"`
 	DefaultTTL  int    `json:"default_ttl,omitempty"`
@@ -66,7 +72,8 @@ type cRule struct {
 type siteRT struct {
 	Site
 	origin     *url.URL
-	hostHeader string // empty means pass the visitor's Host through
+	folder     *folder // set instead of origin
+	hostHeader string  // empty means pass the visitor's Host through
 	rules      []cRule
 	proxy      *httputil.ReverseProxy
 	cert       *tls.Certificate
@@ -154,6 +161,9 @@ func (c *Config) normalize() error {
 	if c.Listen == "" && c.TLSListen == "" {
 		c.Listen = ":8080"
 	}
+	if c.AutoTLS && c.TLSListen == "" {
+		c.TLSListen = ":443"
+	}
 	if c.Admin == "" {
 		c.Admin = "127.0.0.1:9090"
 	}
@@ -190,12 +200,16 @@ func (c *Config) normalize() error {
 		}
 		seen[s.Host] = true
 		s.Origin = strings.TrimRight(strings.TrimSpace(s.Origin), "/")
-		u, err := url.Parse(s.Origin)
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-			return fmt.Errorf("%s: origin must look like http://127.0.0.1:3000", s.Host)
-		}
-		if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
-			return fmt.Errorf("%s: origin must be a plain address", s.Host)
+		if s.Folder != "" {
+			if s.Origin != "" {
+				return fmt.Errorf("%s: pick origin or folder, not both", s.Host)
+			}
+			if !filepath.IsAbs(s.Folder) {
+				return fmt.Errorf("%s: folder must be a full path", s.Host)
+			}
+			s.Folder = filepath.Clean(s.Folder)
+		} else if err := checkOrigin(s); err != nil {
+			return err
 		}
 		if s.DefaultTTL < 0 || s.RateLimit < 0 {
 			return fmt.Errorf("%s: numbers cannot be negative", s.Host)
@@ -210,6 +224,17 @@ func (c *Config) normalize() error {
 			s.Rules[i].Method = strings.ToUpper(strings.TrimSpace(s.Rules[i].Method))
 			s.Rules[i].Action = strings.ToLower(strings.TrimSpace(s.Rules[i].Action))
 		}
+	}
+	return nil
+}
+
+func checkOrigin(s *Site) error {
+	u, err := url.Parse(s.Origin)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return fmt.Errorf("%s: origin must look like http://127.0.0.1:3000", s.Host)
+	}
+	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
+		return fmt.Errorf("%s: origin must be a plain address", s.Host)
 	}
 	return nil
 }
@@ -267,6 +292,8 @@ func (a *App) build(c *Config) (*snapshot, error) {
 		rt := &siteRT{Site: *s}
 		rt.origin, _ = url.Parse(s.Origin)
 		switch {
+		case s.Folder != "":
+			rt.folder = &folder{dir: s.Folder}
 		case s.OriginHost != "":
 			rt.hostHeader = s.OriginHost
 		case !isLocalName(rt.origin.Hostname()):
@@ -331,6 +358,12 @@ func (a *App) mutate(fn func(c *Config) error) error {
 		}
 	}
 	a.snap.Store(sn)
+	if a.certs != nil {
+		select {
+		case a.certs.kick <- struct{}{}:
+		default:
+		}
+	}
 	return nil
 }
 

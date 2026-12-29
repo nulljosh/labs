@@ -15,19 +15,23 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
+
+	"golang.org/x/crypto/acme"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 const usage = `chudflare: it's over for your origin. we're so back.
 
   chudflare run    [-config chudflare.json]     serve the sites in the config
   chudflare quick  <origin> [-listen :8080]     put one server behind it, no config
-  chudflare init   [-config chudflare.json]     write a starter config
+  chudflare init   [-host example.com -https]   write a starter config
+  chudflare add    -host b.com -folder ./public put one more site in it
   chudflare report <access.log> [-per-gb 0.09]  what bots cost you
   chudflare version
 `
@@ -46,6 +50,8 @@ func main() {
 		err = cmdQuick(os.Args[2:])
 	case "init":
 		err = cmdInit(os.Args[2:])
+	case "add":
+		err = cmdAdd(os.Args[2:])
 	case "report":
 		err = cmdReport(os.Args[2:])
 	case "version", "-v", "--version":
@@ -64,12 +70,31 @@ func main() {
 func cmdInit(args []string) error {
 	f := flag.NewFlagSet("init", flag.ExitOnError)
 	path := f.String("config", "chudflare.json", "where to write")
+	host := f.String("host", "*", "the site's name, like example.com")
+	origin := f.String("origin", "http://127.0.0.1:3000", "the server behind it")
+	folder := f.String("folder", "", "serve this folder instead of a server")
+	https := f.Bool("https", false, "ports 80 and 443, with a free certificate from Let's Encrypt (you accept their terms)")
+	email := f.String("email", "", "where Let's Encrypt may write to you")
 	_ = f.Parse(args)
 	if _, err := os.Stat(*path); !errors.Is(err, fs.ErrNotExist) {
 		return fmt.Errorf("%s is already there, not touching it", *path)
 	}
 	c := defaultConfig()
-	c.Sites = []*Site{{Host: "*", Origin: "http://127.0.0.1:3000", Cache: true, KeepPages: true, DefaultTTL: 3600, RateLimit: 600}}
+	s := &Site{Host: *host, Origin: *origin, Cache: true, KeepPages: true, DefaultTTL: 3600, RateLimit: 600}
+	if *folder != "" {
+		dir, err := filepath.Abs(*folder)
+		if err != nil {
+			return err
+		}
+		s.Origin, s.Folder = "", dir
+	}
+	c.Sites = []*Site{s}
+	if *https {
+		if !publicName(normHost(*host)) {
+			return errors.New("https needs the site's full name: -host example.com")
+		}
+		c.Listen, c.TLSListen, c.AutoTLS, c.ACMEEmail = ":80", ":443", true, *email
+	}
 	if err := c.normalize(); err != nil {
 		return err
 	}
@@ -77,6 +102,42 @@ func cmdInit(args []string) error {
 		return err
 	}
 	fmt.Println("wrote", *path)
+	return nil
+}
+
+// cmdAdd puts one more site in the config. A name already there is left alone.
+func cmdAdd(args []string) error {
+	f := flag.NewFlagSet("add", flag.ExitOnError)
+	path := f.String("config", "chudflare.json", "config file")
+	host := f.String("host", "", "the site's name, like example.com")
+	origin := f.String("origin", "", "the server behind it")
+	folder := f.String("folder", "", "serve this folder instead of a server")
+	_ = f.Parse(args)
+	c, err := loadConfig(*path)
+	if err != nil {
+		return err
+	}
+	name := normHost(*host)
+	for _, s := range c.Sites {
+		if s != nil && normHost(s.Host) == name {
+			fmt.Println(name, "is already there")
+			return nil
+		}
+	}
+	s := &Site{Host: name, Origin: *origin, Cache: true, KeepPages: true, DefaultTTL: 3600, RateLimit: 600}
+	if *folder != "" {
+		if s.Folder, err = filepath.Abs(*folder); err != nil {
+			return err
+		}
+	}
+	c.Sites = append(c.Sites, s)
+	if err := c.normalize(); err != nil {
+		return err
+	}
+	if err := saveConfig(*path, c); err != nil {
+		return err
+	}
+	fmt.Println("added", name)
 	return nil
 }
 
@@ -183,16 +244,18 @@ func serve(app *App) error {
 	}
 
 	if cfg.Listen != "" {
-		if err := start(cfg.Listen, app, nil); err != nil {
+		if err := start(cfg.Listen, http.HandlerFunc(app.plainHTTP), nil); err != nil {
 			return err
 		}
 		log.Printf("visitors on %s", cfg.Listen)
 	}
 	if cfg.TLSListen != "" {
-		if !app.hasCerts() {
+		if app.certs == nil && !app.hasCerts() {
 			return errors.New("tls_listen is set but no site has a cert and key")
 		}
-		if err := start(cfg.TLSListen, app, &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: app.getCertificate}); err != nil {
+		if err := start(cfg.TLSListen, app, &tls.Config{
+			MinVersion: tls.VersionTLS12, GetCertificate: app.getCertificate, NextProtos: []string{"h2", "http/1.1", acme.ALPNProto},
+		}); err != nil {
 			return err
 		}
 		log.Printf("visitors on %s with TLS", cfg.TLSListen)
@@ -203,6 +266,9 @@ func serve(app *App) error {
 	log.Printf("dashboard on http://%s", cfg.Admin)
 
 	go app.background(ctx)
+	if app.certs != nil {
+		go app.keepCerts(ctx)
+	}
 
 	select {
 	case err := <-fail:
