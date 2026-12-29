@@ -27,6 +27,9 @@
 <h3><code>db.compact()</code></h3>
 <p>Rewrites the log with only the live documents. It needs free disk space about the size of those documents.</p>
 
+<h3><code>db.close()</code></h3>
+<p>Lets go of the log. Only one open <code>DB</code> may hold it, so a second one raises <code>RuntimeError</code>. The lock is the small <code>.lock</code> file beside the log.</p>
+
 <h2>The file</h2>
 <p>One line per write. Each line is a JSON list of the key and the document. A delete has <code>null</code>.</p>
 <pre>["1", {"app": "nimble"}]

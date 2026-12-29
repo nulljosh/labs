@@ -40,6 +40,15 @@ class DB:
         self.path, self.index, self.end = path, {}, 0
         # field -> value -> keys, plus each key's values so they can be taken out again
         self.by, self.values = {field: {} for field in indexes}, {}
+        # A second opener could cut off a line we are still writing, so lock it out.
+        # The lock has its own file because compact() replaces the log.
+        self.lock = open(path + ".lock", "ab")
+        if fcntl:
+            try:
+                fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                self.lock.close()
+                raise RuntimeError(path + " is already open")
         self.f = open(path, "a+b")
         _sync_dir(path)
         self.f.seek(0)
@@ -48,6 +57,10 @@ class DB:
                 break  # half-written by a crash, never confirmed
             self._apply(line)
         self.f.truncate(self.end)
+
+    def close(self):
+        self.f.close()
+        self.lock.close()
 
     def _apply(self, line):
         # Live writes and replay share this, so the index always matches the disk.
@@ -79,7 +92,7 @@ class DB:
             self.f.flush()
             _sync(self.f.fileno())
         except OSError:
-            self.f.close()  # the end of the log is unknown now, reopen to repair
+            self.close()  # the end of the log is unknown now, reopen to repair
             raise
         self._apply(line)
 
@@ -129,7 +142,10 @@ def _check():
             db.put(key, doc)
         db.put("a", {"kind": "ios"})  # moves from one value to another
         db.put("b", None)
-        for db in (db, DB(path, indexes=("kind",))):  # live, then replayed
+        for reopen in (False, True):  # live, then replayed
+            if reopen:
+                db.close()
+                db = DB(path, indexes=("kind",))
             assert db.find(kind="web") == [] and db.find(kind="ios") == [{"kind": "ios"}]
             assert db.find(kind=None) == [{}] and db.find(kind=[1]) == [{"kind": [1]}]
             reads, get = [], db.get
@@ -141,12 +157,18 @@ def _check():
 
         path = os.path.join(folder, "check.log")
         db = DB(path)
+        try:
+            DB(path)
+            raise AssertionError("opened twice")
+        except RuntimeError:
+            pass
         db.put("1", {"app": "nimble", "kind": "web"})
         db.put("2", {"app": "pan", "kind": "ios"})
         db.put("2", None)
         with open(path, "ab") as f:
             f.write(b'["3", {"ap')  # a crash in the middle of a write
 
+        db.close()
         db = DB(path)
         assert db.get("1")["app"] == "nimble" and db.get("2") is None
         assert db.find(kind="web") == [db.get("1")] and db.find(kind="ios") == []
@@ -161,14 +183,18 @@ def _check():
         except OSError:
             pass
         os.replace = real
-        assert os.path.getsize(path) == size and DB(path).get("1")["n"] == 19
+        db.close()
+        db = DB(path)
+        assert os.path.getsize(path) == size and db.get("1")["n"] == 19
 
         db.compact()
         assert os.path.getsize(path) < size
         db.put("3", {"kind": "ios"})  # still writable after the swap
-        again = DB(path)
-        assert len(db.index) == 2 and again.index == db.index
-        assert [again.get(k) for k in db.index] == [{"app": "nimble", "n": 19}, {"kind": "ios"}]
+        index = db.index
+        db.close()
+        db = DB(path)
+        assert len(index) == 2 and db.index == index
+        assert [db.get(k) for k in index] == [{"app": "nimble", "n": 19}, {"kind": "ios"}]
 
         real, _sync = _sync, crash  # a write that fails
         try:

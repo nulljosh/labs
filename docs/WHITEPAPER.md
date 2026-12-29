@@ -44,7 +44,8 @@ with what is on disk, and there is no second file to protect.
 
 ## Limits
 
-One process at a time. `find` on a field without an index reads every
+One process at a time, and a second one is refused: opening cuts off an
+unfinished last line, which could be one the first is still writing. `find` on a field without an index reads every
 document. There are no transactions.
 Opening takes longer as the log grows. The roadmap takes these one at a time.
 

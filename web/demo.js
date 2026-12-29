@@ -33,6 +33,7 @@ def run(action, key, text):
         return "Copied the live lines to a new file and swapped it in."
     with open("demo.log", "ab") as f:
         f.write(b'["half", {"wr')
+    db.close()
     db = DB("demo.log")
     return "Wrote half a line, then reopened. The broken line was cut off."
 

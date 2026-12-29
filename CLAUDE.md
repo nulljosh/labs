@@ -14,6 +14,7 @@ Read `docs/SOUL.md` before changing behaviour.
 - No speed claims without a benchmark in the repo.
 
 ## Traps
+- One `DB` per log: `close()` before reopening. `compact()` swaps the file, so the lock is `<path>.lock`.
 - On a Mac `fsync` is not enough; `_sync` uses `F_FULLFSYNC`.
 - `web/demo.js` runs `shale.py` in Pyodide, where `fcntl` is missing.
 - Book text is `book/book.md`; `web/book/index.html` is generated from it.
