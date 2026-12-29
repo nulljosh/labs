@@ -23,11 +23,11 @@
 .window{border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);overflow:hidden;min-width:0}
 .window .bar{display:flex;gap:6px;align-items:center;background:var(--card);padding:12px 16px;font-size:13px;color:var(--ink)}
 .window .bar i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--stop)}
-.window .bar i:nth-child(2){background:var(--sqlite)}.window .bar i:nth-child(3){background:var(--mongo)}
+.window .bar i:nth-child(2){background:var(--sun)}.window .bar i:nth-child(3){background:var(--mongo)}
 .window .bar span{margin-left:8px;min-width:0}
 [data-do=crash]:not(:disabled){background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--stop)}
 #log div:not(.dead){border-left:3px solid var(--brand);padding-left:6px}#log .dead{padding-left:9px}
-#index div{border-left:3px solid var(--sqlite);padding-left:6px}
+#index div{border-left:3px solid var(--brand);padding-left:6px}
 form{display:grid;gap:8px;grid-template-columns:104px minmax(0,1fr);padding:16px}
 form .row{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(6,1fr)}
 .row button{grid-column:span 2;padding:0 8px}.row button:nth-child(n+4){grid-column:span 3}
@@ -35,7 +35,7 @@ form .row{grid-column:1/-1;display:grid;gap:8px;grid-template-columns:repeat(6,1
 input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .panes{display:grid;gap:16px;padding:0 16px 16px}
 @media(min-width:760px){.panes{grid-template-columns:3fr 2fr}}
-.panes>div{min-width:0}.panes h3{margin:0;font-size:13px;color:var(--brand)}.panes>div+div h3{color:var(--sqlite)}
+.panes>div{min-width:0}.panes h3{margin:0;font-size:13px;color:var(--brand)}
 .panes pre{min-height:96px;max-height:208px;margin:8px 0 0}
 .dead{color:var(--soft);text-decoration:line-through}
 #say{padding:0 16px 16px;margin:0;font-size:15px;color:var(--soft);min-height:64px}
@@ -43,20 +43,20 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
 #say{overflow-wrap:anywhere}
 .three{display:grid;gap:12px}
 @media(min-width:900px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.three>div{--c:var(--sqlite);border:1px solid var(--line);border-top:6px solid var(--c);background:var(--card);border-radius:28px;padding:16px;display:flex;flex-direction:column}
+.three>div{--c:var(--sqlite);border:1px solid var(--line);background:var(--card);border-radius:28px;padding:16px;display:flex;flex-direction:column}
 .three>div:nth-child(2){--c:var(--mongo)}.three h3{color:var(--c)}.three pre{background:var(--bg)}
 .three h3{margin:0 8px;display:flex;justify-content:space-between;align-items:baseline}
 .three small,.note{color:var(--soft);font-size:13px;font-weight:400}
 .three pre{flex:1;margin:12px 0 0;white-space:pre-wrap}
-.three .ours{--c:var(--brand);background:var(--tint);border:2px solid var(--brand);border-top-width:6px}
+.three .ours{--c:var(--brand);background:var(--tint);border-color:var(--brand)}
 .plug{background:var(--tint);border-radius:28px;padding:24px}
 .plug pre{background:var(--bg)}
 .plug input{width:100%;padding:0;height:44px;border:0;background:none;accent-color:var(--press)}
 .plug pre{margin:8px 0 16px;overflow-wrap:anywhere}
 .plug .lost{color:var(--soft);opacity:.55}
 .jars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
-.jars>div{--c:var(--sqlite);border-radius:4px 4px 24px 24px;border:2px solid var(--c);border-top-width:8px;background:var(--bg);padding:8px 4px}
-.jars>div:nth-child(2){--c:var(--sqlite)}.jars>div:nth-child(3){--c:var(--brand)}.jars b{color:var(--c)}
+.jars>div{--c:var(--ink);border-radius:20px;border:1px solid var(--line);background:var(--bg);padding:8px 4px}
+.jars>div:nth-child(3){--c:var(--brand);border-color:var(--brand)}.jars b{color:var(--c)}
 .jars b{display:block;font-size:clamp(24px,6vw,40px);line-height:1.2}
 .scores{display:grid;gap:12px}
 @media(min-width:760px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -68,6 +68,7 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
 .bar b{text-align:right;font-variant-numeric:tabular-nums;font-weight:400}
 .score .best{color:var(--ink);font-weight:700}.best i{height:14px}.best b{font-weight:700}.best b::before{content:"\2713\00a0" / ""}
 .score:has(.yoho.best){background:var(--tint)}
+@media(max-width:499px){input{padding:0 12px}form{grid-template-columns:88px minmax(0,1fr)}#ask{grid-template-columns:minmax(0,1fr) 72px}#ask button{padding:0}}
 </style>
 </head>
 <body>
@@ -93,7 +94,7 @@ input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 1
     </div>
   </form>
   <form id="ask">
-    <input id="q" value='where kind = "mac" | select _key, kind' aria-label="Query">
+    <input id="q" value='where kind = "mac"' aria-label="Query">
     <button class="solid" disabled>Ask</button>
   </form>
   <p id="say" role="status">Loading Python. This takes a few seconds the first time.</p>
