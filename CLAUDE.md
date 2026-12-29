@@ -73,7 +73,7 @@ To regenerate: `asc apps list --paginate`, then `asc versions list --app <id> --
 
 ## Stack
 - Auth: web apps use jaybulb-api. Supabase (`spark`) only for installed native apps until their new builds ship.
-- Hosting: Cloudflare Pages and Workers via `wrangler pages deploy`. A push deploys nothing.
+- Hosting: Cloudflare Pages and Workers via `wrangler pages deploy`. A push deploys nothing, except in repos with a deploy workflow (`.github/workflows/deploy*.yml`), which ship from main on their own.
 - Renames: add the old name to `redirects/`, deploy, delete its DNS record. No record per old name.
 - DNS: curl with `CLOUDFLARE_DNS_TOKEN` from `~/.config/fish/secrets.fish` (not `CLOUDFLARE_API_TOKEN`, that breaks wrangler OAuth).
 - Apple: xcodegen `project.yml`, SwiftUI, iOS 17+/macOS 14+, `asc xcode archive`/`export`.
