@@ -85,14 +85,14 @@ var errNoSite = errors.New("no such site")
 // admin serves the dashboard and its API. It has its own port.
 func (a *App) admin() http.Handler {
 	mux := http.NewServeMux()
+	dash := []byte(webPage("dash.html", allWeights...))
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
-		b, _ := webFS.ReadFile("web/dash.html")
 		h := w.Header()
 		h.Set("Content-Type", "text/html; charset=utf-8")
-		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'")
+		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; font-src data:; frame-ancestors 'none'; base-uri 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
-		_, _ = w.Write(b)
+		_, _ = w.Write(dash)
 	})
 	mux.HandleFunc("GET /api/overview", func(w http.ResponseWriter, _ *http.Request) {
 		reply(w, 200, a.overview())

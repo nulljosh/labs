@@ -1,6 +1,7 @@
-# builds site/index.html
+# Builds site/index.html. Run from chudflare/: python3 site/build.py
 # Faces are our own line drawings in the chud wojak style, on a 700x840 grid.
-def sym(i, body): return f'<symbol id="{i}" viewBox="110 215 700 840"><g fill="none" stroke="#0b0d10" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path stroke="#fff" stroke-width="30" d="M140 1060C130 990 180 975 238 955C270 920 292 860 296 815C286 700 278 640 282 540C270 380 330 250 520 232C690 236 775 330 778 470C790 570 786 660 760 740C730 810 690 870 640 900C625 912 615 915 615 948C700 960 790 955 800 1000V1060z"/>{body}</g></symbol>'
+def halo(*ds, w=30, more=""): return "".join(f'<path stroke="#fff" stroke-width="{w}" d="{d}"/>' for d in ds) + more
+def sym(i, body, ring): return f'<symbol id="{i}" viewBox="95 184 730 876"><g fill="none" stroke="#0b0d10" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">{ring}{body}</g></symbol>'
 BODY = ('<path fill="#fff" d="M140 1060C130 990 180 975 238 955C270 920 292 860 296 815C286 700 278 640 282 540C270 380 330 250 520 232C690 236 775 330 778 470C790 570 786 660 760 740C730 810 690 870 640 900C625 912 615 915 615 948C700 960 790 955 800 1000V1060z"/>'
         '<path d="M335 958q30-8 40-48M372 780q8 34-2 70M575 875q22-22 50-5M438 996q30 2 42 22h26q14-16 42-20"/>')
 HAIR = '<path fill="#0b0d10" d="M283 468C276 400 276 340 296 310C330 268 385 240 450 230C520 222 600 232 650 252L722 278L746 312L748 345L706 312L690 325L640 308L622 318L575 314L500 330L420 350L388 385L375 440L358 505L330 528C305 510 296 480 283 468z"/>'
@@ -26,58 +27,67 @@ emo = (BODY
        + '<text x="470" y="1025" fill="#fff" stroke="none" font-family="Comic Sans MS,Marker Felt,cursive" font-size="54" text-anchor="middle">it\'s so over</text>'
        + SPECS + EYES + NOSE + FROWN
        + '<path fill="#0b0d10" d="M250 700L215 560L170 590L225 450L165 430L270 350L240 270L360 290L390 215L470 260L560 218L590 270L720 240L710 310L800 330L760 390L805 480L765 470L790 640L730 600L735 720L690 520L660 380L640 520L600 400L545 640L520 450L470 600L450 430L380 640L370 520L330 740L310 600z"/>')
-SYMS = sym('back', back) + sym('soy', cans) + sym('doom', cry) + sym('chud', chud) + sym('emo', emo)
-LOGO = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--ink)"/><circle cx="11" cy="13" r="2.2" fill="var(--bg)"/><circle cx="21" cy="13" r="2.2" fill="var(--bg)"/><path class="mouth" d="M10 22q6 0 12 0" stroke="var(--bg)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>'
+HEAD_D = "M140 1060C130 990 180 975 238 955C270 920 292 860 296 815C286 700 278 640 282 540C270 380 330 250 520 232C690 236 775 330 778 470C790 570 786 660 760 740C730 810 690 870 640 900C625 912 615 915 615 948C700 960 790 955 800 1000V1060z"
+HAIR_D = "M283 468C276 400 276 340 296 310C330 268 385 240 450 230C520 222 600 232 650 252L722 278L746 312L748 345L706 312L690 325L640 308L622 318L575 314L500 330L420 350L388 385L375 440L358 505L330 528C305 510 296 480 283 468z"
+EMO_D = "M250 700L215 560L170 590L225 450L165 430L270 350L240 270L360 290L390 215L470 260L560 218L590 270L720 240L710 310L800 330L760 390L805 480L765 470L790 640L730 600L735 720L690 520L660 380L640 520L600 400L545 640L520 450L470 600L450 430L380 640L370 520L330 740L310 600z"
+EDGE = halo(HEAD_D, HAIR_D)
+CANS = halo("M292 560C250 110 790 120 776 540", w=56, more='<ellipse cx="300" cy="600" rx="56" ry="92" stroke="#fff" stroke-width="30"/><ellipse cx="780" cy="585" rx="30" ry="80" stroke="#fff" stroke-width="30"/>')
+SYMS = (sym('back', back, EDGE) + sym('soy', cans, EDGE + CANS) + sym('doom', '', '<g transform="translate(62 150) scale(.86)"><g transform="rotate(24 540 700) translate(-40 40)">' + EDGE + '</g>' + cry + '</g>')
+        + sym('chud', chud, EDGE) + sym('emo', emo, EDGE + halo(EMO_D)))
+# The mark: two square lenses and a flat mouth. The same drawing is site/icon.svg.
+MARK = ('<rect width="32" height="32" rx="7" fill="var(--ink,#0b0d10)"/>'
+        '<path d="M5.5 9.5h8.5v7.5H5.5zM18 9.5h8.5v7.5H18zM14 12h4" fill="none" stroke="var(--bg,#fff)" stroke-width="2.4"/>'
+        '<path d="M10 23.5h12" stroke="var(--bg,#fff)" stroke-width="2.8"/>')
+LOGO = f'<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">{MARK}</svg>'
+open('site/icon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'+MARK.replace('var(--ink,#0b0d10)','#0b0d10').replace('var(--bg,#fff)','#fff')+'</svg>\n')
 def face(i, cls=''): return f'<svg class="face {cls}" aria-hidden="true"><use href="#{i}"/></svg>'
 
-CSS = r'''
-:root{--bg:#fff;--soft:#f5f7f9;--ink:#0b0d10;--mid:#535e6c;--dim:#8a94a3;--line:#dfe4ea;--over:#d92d20;--back:#0f7a45}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--soft:#12161b;--ink:#f2f4f7;--mid:#a3adba;--dim:#6b7684;--line:#232a33;--over:#ff5c4d;--back:#3ecf8e}}
+CSS = open('site/tokens.css').read() + r'''
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);font-kerning:normal;overflow-x:hidden}
 body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(100,116,139,.09) 0 1px,transparent 1px 3px)}
 body::before{content:"";position:fixed;left:0;right:0;top:-20vh;height:18vh;z-index:49;pointer-events:none;background:linear-gradient(transparent,rgba(100,116,139,.09),transparent);animation:beam 7s linear infinite}
 @keyframes beam{to{transform:translateY(140vh)}}
 a{color:inherit}.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:22px;height:56px;font-size:14px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.03em;text-decoration:none;margin-right:auto}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.01em;text-decoration:none;margin-right:auto}
 .mark{width:28px;height:28px}
 nav a.l{text-decoration:none;color:var(--mid)}nav a.l:hover{color:var(--ink)}
 @media(max-width:640px){nav a.l{display:none}}
 header{position:relative;min-height:calc(100vh - 56px);display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
 #dither{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.55}
 header .wrap{position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:center;width:100%;padding-top:56px;padding-bottom:56px}
-h1{font-size:clamp(58px,10.5vw,128px);line-height:.9;letter-spacing:-.06em;margin:0 0 24px;font-weight:850}
+h1{font-size:clamp(58px,10.5vw,128px);line-height:.9;letter-spacing:-.008em;margin:0 0 24px;font-weight:800}
 h1 span{display:block}
 .glitch{position:relative;animation:jolt 4s steps(1) infinite}
 @keyframes jolt{0%,92%,100%{transform:none;text-shadow:none}93%{transform:translateX(-4px);text-shadow:5px 0 var(--over),-5px 0 var(--dim)}95%{transform:translateX(3px);text-shadow:-4px 0 var(--back),4px 0 var(--dim)}97%{transform:none}}
-.lead{font-size:21px;color:var(--mid);max-width:27em;background:var(--bg);box-shadow:0 0 0 8px var(--bg);border-radius:4px}
-.btn{font:600 15px inherit;font-family:inherit;display:inline-block;border:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:11px 18px;border-radius:10px;text-decoration:none;cursor:pointer;transition:transform .15s}
+.lead{font-size:21px;color:var(--mid);max-width:27em;width:fit-content;background:var(--bg);box-shadow:0 0 0 8px var(--bg);border-radius:4px}
+.btn{font-weight:600;font-size:15px;font-family:inherit;display:inline-block;border:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:11px 18px;border-radius:10px;text-decoration:none;cursor:pointer;transition:transform .15s}
 .btn:hover{transform:translateY(-2px)}.btn.solid{background:var(--ink);color:var(--bg)}.btn[aria-pressed="true"]{background:var(--over);border-color:var(--over);color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .face{overflow:hidden;width:100%;aspect-ratio:700/840;color:var(--ink);display:block}
-.bob{animation:bob 5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-12px) rotate(-1.5deg)}}
+.bob{animation:bob 5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-12px) rotate(-1.5deg)}}.bob.flip{animation-name:bobf}@keyframes bobf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-12px) rotate(-1.5deg)}}
 .hface{max-width:380px;justify-self:center;position:relative}
 .hface .on-over{display:none}body.over .hface .on-over,body.kinda .hface .on-over{display:block}body.over .hface .on-back,body.kinda .hface .on-back{display:none}
 .bubble{position:relative;display:inline-block;border:2px solid var(--ink);background:var(--bg);border-radius:16px;padding:8px 14px;font-weight:700;font-size:15px}
 @media(max-width:820px){header .wrap{grid-template-columns:1fr}.hface{max-width:220px}}
-.ticker{overflow:hidden;border-bottom:1px solid var(--line);background:var(--ink);color:var(--bg);font:600 13px ui-monospace,Menlo,monospace;white-space:nowrap;padding:8px 0}
+.ticker{overflow:hidden;border-bottom:1px solid var(--line);background:var(--ink);color:var(--bg);font:600 14px var(--sans);white-space:nowrap;padding:8px 0}
 .ticker div{display:inline-block;animation:run 30s linear infinite}@keyframes run{to{transform:translateX(-50%)}}
 section{padding:96px 0 0}
-h2{font-size:clamp(34px,5.5vw,62px);line-height:1;letter-spacing:-.045em;margin:0 0 12px}
+h2{font-size:clamp(34px,5.5vw,62px);line-height:1;letter-spacing:-.018em;margin:0 0 12px}
 .sub{color:var(--mid);max-width:36em;margin:0 0 28px}
 .reveal{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}
 .sim{border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:10px 10px 0 var(--line)}
 .simtop{display:flex;gap:16px;align-items:center;padding:14px 18px;border-bottom:2px solid var(--ink)}
 .simtop .face{width:64px;flex:none}
-.verdict{font-size:clamp(24px,4.4vw,44px);font-weight:850;letter-spacing:-.04em;line-height:1}
+.verdict{font-size:clamp(24px,4.4vw,44px);font-weight:850;letter-spacing:-.012em;line-height:1}
 body.over .verdict{color:var(--over)}
 .why{color:var(--mid);font-size:14px}
 #flow{width:100%;height:340px;display:block}
 .controls{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px;border-top:2px solid var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
-.stats div{padding:12px 18px;border-right:1px solid var(--line)}.stats b{display:block;font:700 24px ui-monospace,Menlo,monospace}.stats span{font-size:12px;color:var(--dim)}
+.stats div{padding:12px 18px;border-right:1px solid var(--line)}.stats b{display:block;font:700 26px var(--sans)}.stats span{font-size:12px;color:var(--dim)}
 @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}#flow{height:280px}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
 .card{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--bg);transition:transform .2s,border-color .2s,box-shadow .2s}
@@ -91,8 +101,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .step{display:grid;grid-template-columns:230px 1fr;gap:18px;margin-bottom:18px;align-items:start}.step h3{margin:6px 0;font-size:18px}.step p{margin:0;color:var(--dim);font-size:14px}
 @media(max-width:720px){.step{grid-template-columns:1fr}}
 .code{position:relative;min-width:0}pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:13px/1.8 ui-monospace,Menlo,monospace}
-.copy{position:absolute;top:8px;right:8px;font:12px ui-monospace,monospace;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:4px 8px;cursor:pointer}
-.price{font-size:52px;font-weight:850;letter-spacing:-.05em;line-height:1;margin:8px 0}
+.copy{position:absolute;top:8px;right:8px;font:600 12px var(--sans);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:4px 8px;cursor:pointer}
+.price{font-size:52px;font-weight:850;letter-spacing:-.015em;line-height:1;margin:8px 0}
 .card.soon{border-style:dashed}
 footer{margin-top:120px;border-top:2px solid var(--ink);position:relative}
 footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px;padding-top:44px;padding-bottom:28px;font-size:14px}
@@ -101,7 +111,7 @@ footer h4{margin:0 0 8px;font-size:12px;color:var(--dim)}footer a{display:block;
 #land{display:block;width:100%;image-rendering:pixelated}
 
 .c{margin:0;position:relative;text-align:center}
-.c b{display:inline-block;background:#fff;color:#0b0d10;border:2px solid #0b0d10;border-radius:12px;padding:3px 9px;font:800 12px/1.3 ui-monospace,Menlo,monospace;white-space:nowrap;position:relative;z-index:1;margin-bottom:4px}
+.c b{display:inline-block;background:#fff;color:#0b0d10;border:2px solid #0b0d10;border-radius:12px;padding:3px 9px;font:700 13px/1.3 var(--sans);white-space:nowrap;position:relative;z-index:1;margin-bottom:4px}
 .march{overflow:hidden;margin-top:70px;border-bottom:3px solid var(--ink)}
 .march>div{display:flex;width:max-content;animation:run 45s linear infinite}.march.rev>div{animation-direction:reverse}.march:hover>div{animation-play-state:paused}
 .march .c{width:150px;padding:0 8px;flex:none}
@@ -111,22 +121,23 @@ footer h4{margin:0 0 8px;font-size:12px;color:var(--dim)}footer a{display:block;
 @keyframes hopf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-7px) rotate(-2deg)}}
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;align-items:end;margin-top:56px}
 .tile{border:2px solid var(--line);border-radius:12px;padding:8px 6px 0;cursor:pointer;background:var(--soft);transition:transform .15s,border-color .15s}
-.tile:hover{transform:scale(1.14) rotate(-3deg);border-color:var(--ink);z-index:2}.tile b{font-size:10px;padding:2px 6px}
+.tile:hover{transform:scale(1.14) rotate(-3deg);border-color:var(--ink);z-index:2}.tile b{font-size:11px;padding:2px 6px}
 .tile.pop .face{animation:pop .5s}@keyframes pop{30%{transform:scale(1.35) rotate(9deg)}60%{transform:scale(.9) rotate(-6deg)}}
 .crowd{display:flex;justify-content:center;align-items:flex-end;margin-top:-10px}
 .crowd .c{width:11%;min-width:92px;margin:0 -1.5%}
 .peek{position:absolute;width:130px;bottom:0;transition:transform .5s}
-.peek.l{left:-24px;transform:rotate(14deg) translateY(38px)}.peek.r{right:-24px;transform:rotate(-14deg) translateY(38px)}
+.peek.l{left:-150px;transform:rotate(14deg) translateY(38px)}.peek.r{right:-150px;transform:rotate(-14deg) translateY(38px)}
 .peek:hover{transform:translateY(-6px)}
 section{position:relative}
-@media(max-width:900px){.peek{display:none}.march .c{width:110px}}
+@media(max-width:1400px){.peek{display:none}}@media(max-width:900px){.march .c{width:124px}}
+@media(max-width:700px){.wall{grid-template-columns:repeat(3,1fr)}.wall .tile:nth-child(n+13){display:none}.tile b{font-size:10px;padding:2px 5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:76px}}
 .sunset{position:relative;height:460px;overflow:hidden;border-bottom:2px solid var(--ink)}
 .sunset #land{position:absolute;left:0;bottom:0;height:100%;width:100%}
 .giant{position:absolute;left:50%;bottom:-30px;width:300px;margin-left:-150px;animation:rise 6s ease-in-out infinite}
 @keyframes rise{50%{transform:translateY(-22px) rotate(2deg)}}
 .giant b{font-size:18px}
 .walker{position:absolute;bottom:0;width:86px;animation:walk var(--t) linear infinite;animation-delay:var(--w)}
-.walker .face{animation:hop .7s ease-in-out infinite}
+.walker .face{animation:hop .7s ease-in-out infinite}.walker .face.flip{animation-name:hopf}
 @keyframes walk{from{left:-100px}to{left:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 '''
@@ -195,9 +206,9 @@ function paint(){
     var X=d.x*W,Y=d.y*H;g.fillStyle=d.state==="blocked"||d.state==="fail"?over:d.state==="saved"?back:d.bot?dim:ink;
     if(d.bot){g.fillRect(X-4,Y-4,8,8)}else{g.beginPath();g.arc(X,Y,5,0,7);g.fill()}
   });
-  g.font="700 13px ui-monospace,Menlo,monospace";g.textAlign="center";
+  g.font='700 14px "Chud Sans",sans-serif';g.textAlign="center";
   if(s.guard){g.fillStyle=ink;g.fillRect(W*.5-5,0,10,H);g.fillRect(W*.5-56,H/2-17,112,34);g.fillStyle=bg;g.fillText("chudflare",W*.5,H/2+5)}
-  var sx=W*.93;g.fillStyle=s.dead?over:ink;g.fillRect(sx-26,H/2-44,52,88);g.fillStyle=bg;
+  var sx=Math.min(W*.93,W-38);g.fillStyle=s.dead?over:ink;g.fillRect(sx-26,H/2-44,52,88);g.fillStyle=bg;
   for(var k=0;k<4;k++)g.fillRect(sx-18,H/2-34+k*20,36,4);
   g.fillStyle=s.dead?over:dim;g.fillText(s.dead?"DEAD":"server",sx,H/2+64);
   g.textAlign="left";g.fillStyle=dim;g.fillText("● people   ■ bots",12,H-12);
@@ -272,7 +283,7 @@ page = f'''<!doctype html>
 <link rel="icon" href="icon.svg"><style>{CSS}</style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">{SYMS}</svg>
 <nav><div class="wrap"><a class="brand" href="#top">{LOGO}chudflare</a>
-<a class="l" href="#demo">Demo</a><a class="l" href="#can">Capabilities</a><a class="l" href="#use">Usage</a><a class="l" href="#price">Pricing</a></div></nav>
+<a class="l" href="#demo">Demo</a><a class="l" href="#can">Capabilities</a><a class="l" href="#use">Usage</a><a class="l" href="#price">Pricing</a><button class="bindbtn" id="bindbtn" type="button">Cards <b id="have">0</b>/12</button></div></nav>
 <header id="top"><canvas id="dither" aria-hidden="true"></canvas><div class="wrap">
 <div><h1><span>It's so over.</span><span class="glitch" id="h1b">We're so back.</span></h1>
 <p class="lead">Your server dies. Your pages don't.</p>
@@ -299,15 +310,15 @@ page = f'''<!doctype html>
 {card('Human check','No pictures. No tracking.')}
 {card('Bot bill','What bots cost you.')}
 {card('Dashboard','Live, on localhost.')}
-{card('TLS','Your certs, wildcards too.')}
-</div>{wall(23,18)}</section>
+{card('TLS','Your certs, wildcards too.')}{card('One file','Nothing else to install.')}
+</div>{wall(23,24)}</section>
 <section><div class="meme reveal">{face('emo','bob')}<div><h2>It can't do everything.</h2><p class="sub">One machine, not a global network. A big flood still takes you down.</p><div class="bubble">we know. it's so over.</div></div>{face('doom','bob')}</div></section>
 {march(41,14,True)}
 <section id="use"><h2 class="reveal">Use it.</h2><p class="sub reveal">Go 1.25.</p>
-{step_('1. Build it','One binary.','git clone https://github.com/nulljosh/labs\ncd labs/chudflare\ngo build -o chudflare .')}
-{step_('2. Put it in front','Site :8080, dashboard :9090.','./chudflare quick localhost:3000')}
-{step_('3. Keep the settings','Optional.','./chudflare init\n./chudflare run')}
-{step_('4. See the bill','Optional.','./chudflare report /var/log/nginx/access.log')}
+{step_('Build it','One binary.','git clone https://github.com/nulljosh/labs\ncd labs/chudflare\ngo build -o chudflare .')}
+{step_('Put it in front','Site :8080, dashboard :9090.','./chudflare quick localhost:3000')}
+{step_('Keep the settings','Optional.','./chudflare init\n./chudflare run')}
+{step_('See the bill','Optional.','./chudflare report /var/log/nginx/access.log')}
 </section>
 <section id="price">{peek(1,'r')}{peek(0,'l')}<h2 class="reveal">Pricing.</h2><div class="grid">
 <div class="card reveal"><h3>Run it yourself</h3><div class="price">$0</div><p>All of it. MIT.</p><p style="margin-top:14px"><a class="btn solid" href="{GH}">Get the code</a></p></div>
@@ -316,13 +327,32 @@ page = f'''<!doctype html>
 </div></section>
 {march(55,14)}
 </main>
-<footer><div class="sunset" aria-hidden="true"><canvas id="land"></canvas>
+<footer><div class="sunset"><canvas id="land"></canvas><canvas id="game" tabindex="0" aria-label="Defend the server: click the bots"></canvas>
+<div class="gbar"><button class="btn solid" id="play" type="button">Defend the server</button><span id="g-msg">Click the bots. Spare the people.</span></div>
+<div class="hud"><span>score <b id="g-score">0</b></span><span>best <b id="g-best">0</b></span><span id="g-lives">&#9632;&#9632;&#9632;</span></div>
 <div class="c giant"><b id="giantsay">we're so back</b><svg class="face"><use id="giantface" href="#back"/></svg></div>
 {"".join(one(60+i,"walker",False,f"--t:{26+i*3}s;--w:-{i*5.5}s") for i in range(7))}</div><div class="wrap"><div><a class="brand" href="#top" style="color:var(--ink)">{LOGO}chudflare</a><p class="sub">It's so over. We're so back.<br>Not affiliated with Cloudflare.</p></div>
-<div><h4>Product</h4><a href="#demo">Demo</a><a href="demo.html">Dashboard</a><a href="#price">Pricing</a></div>
+<div><h4>Product</h4><a href="#demo">Demo</a><a href="demo.html">Dashboard</a><a href="#price">Pricing</a><a href="brand.html">Brand kit</a></div>
 <div><h4>Code</h4><a href="{GH}">GitHub</a><a href="{GH}#run-it">Run it</a><a href="https://github.com/nulljosh/labs/blob/main/chudflare/BENCHMARKS.md">Benchmarks</a></div>
 <div><h4>Elsewhere</h4><a href="https://jaybulb.com">jaybulb.com</a></div></div></footer>
+<div id="binder" hidden role="dialog" aria-modal="true" aria-label="Card collection"><div class="sheet"><div class="bhead"><h2>Your cards</h2><button class="btn" id="bclose" type="button">Close</button></div><div id="cards"></div></div></div>
+<div id="toast" role="status"></div>
 <script>/*solver*/{SOLVER}{JS}{POW}</script>
 </body></html>
 '''
+page = page.replace('</style>', open('site/extra.css').read() + '</style>').replace('</script>\n</body>', '</script>\n<script>' + open('site/game.js').read() + '</script>\n</body>')
 open('site/index.html','w').write(page)
+
+exec(open('site/brand.py').read())
+
+# The same faces, as single drawings for the pages chudflare itself serves.
+import re
+for i in ('doom', 'back', 'chud'):
+    m = re.search(rf'<symbol id="{i}"(.*?)</symbol>', SYMS, re.S)
+    open(f'web/face-{i}.svg', 'w').write(f'<svg class="face f-{i}" aria-hidden="true"{m.group(1)}</svg>\n')
+
+# The dashboard with made-up traffic, so it can be tried without a server.
+FONTS = '\n'.join(l for l in open('site/tokens.css').read().split('\n') if l.startswith('@font-face'))
+dash = open('web/dash.html').read().replace('/*fonts*/', FONTS)
+for i in ('doom', 'back', 'chud'): dash = dash.replace(f'<!--{i}-->', open(f'web/face-{i}.svg').read().strip())
+open('site/demo.html', 'w').write(dash.replace('<script>', '<script>\n' + open('site/demo.js').read() + '</script>\n<script>', 1))

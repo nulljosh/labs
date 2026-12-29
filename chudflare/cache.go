@@ -142,6 +142,20 @@ var encodings = []string{"br", "gzip", "zstd"}
 
 // acceptClass boils Accept-Encoding down to a stable short string.
 func acceptClass(r *http.Request) string {
+	if v := r.Header["Accept-Encoding"]; len(v) == 0 {
+		return ""
+	} else if len(v) == 1 {
+		switch v[0] { // what browsers, curl and most programs send
+		case "gzip, deflate, br", "br, gzip, deflate":
+			return "br, gzip"
+		case "gzip, deflate, br, zstd":
+			return "br, gzip, zstd"
+		case "gzip", "gzip, deflate", "deflate, gzip":
+			return "gzip"
+		case "identity":
+			return ""
+		}
+	}
 	have := map[string]bool{}
 	for _, v := range r.Header.Values("Accept-Encoding") {
 		for _, part := range strings.Split(v, ",") {
@@ -179,6 +193,9 @@ var unkeyed = []string{
 
 // hasCookies reports whether the visitor sends any cookie that is not ours.
 func hasCookies(r *http.Request) bool {
+	if len(r.Header["Cookie"]) == 0 {
+		return false
+	}
 	for _, c := range r.Cookies() {
 		if c.Name != passCookie {
 			return true
@@ -389,10 +406,27 @@ func (t *teeBody) Read(p []byte) (int, error) {
 func (t *teeBody) Close() error { return t.rc.Close() }
 
 // serveEntry writes a remembered response. label is HIT or STALE.
+var acceptBytes = []string{"bytes"}
+
+// plainGet is a request for the whole file, with nothing to compare first.
+func plainGet(r *http.Request) bool {
+	if r.Method != http.MethodGet {
+		return false
+	}
+	for _, k := range []string{"Range", "If-None-Match", "If-Modified-Since", "If-Match", "If-Unmodified-Since", "If-Range"} {
+		if len(r.Header[k]) > 0 {
+			return false
+		}
+	}
+	return true
+}
+
 func serveEntry(w http.ResponseWriter, r *http.Request, e *entry, label string, now time.Time) {
 	h := w.Header()
 	for k, v := range e.header {
-		h[k] = append([]string(nil), v...)
+		// Shared, not copied. Everything after this replaces values whole,
+		// and the clipped capacity makes an append allocate its own.
+		h[k] = v[:len(v):len(v)]
 	}
 	age := e.baseAge + int64(now.Sub(e.stored).Seconds())
 	h.Set("Age", strconv.FormatInt(max(age, 0), 10))
@@ -403,6 +437,16 @@ func serveEntry(w http.ResponseWriter, r *http.Request, e *entry, label string, 
 		if r.Method != http.MethodHead {
 			_, _ = w.Write(e.body)
 		}
+		return
+	}
+	if plainGet(r) && len(e.header["Content-Type"]) > 0 {
+		// The common case: the whole file, in one write.
+		if len(e.header["Content-Encoding"]) == 0 {
+			h["Accept-Ranges"] = acceptBytes
+		}
+		h.Set("Content-Length", strconv.Itoa(len(e.body)))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(e.body)
 		return
 	}
 	var mod time.Time

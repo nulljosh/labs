@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -150,6 +151,12 @@ func serve(app *App) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	if os.Getenv("GOGC") == "" {
+		// Requests leave little behind and saved copies live long, so tidying
+		// up less often costs a few megabytes and buys a lot of speed.
+		debug.SetGCPercent(400)
+	}
 
 	fail := make(chan error, 3)
 	var servers []*http.Server

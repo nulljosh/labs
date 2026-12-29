@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"encoding/base64"
 	"fmt"
 	"html/template"
 	"net/http"
@@ -11,7 +12,42 @@ import (
 //go:embed web/*
 var webFS embed.FS
 
-var tmpl = template.Must(template.ParseFS(webFS, "web/page.html", "web/challenge.html"))
+//go:embed site/fonts/*.woff2
+var fontFS embed.FS
+
+// webPage reads one of our pages and puts the typeface and the faces inside it,
+// so a page never has to ask for a second file while a site is down.
+func webPage(name string, weights ...string) string {
+	b, err := webFS.ReadFile("web/" + name)
+	if err != nil {
+		panic(err)
+	}
+	var css strings.Builder
+	for _, w := range weights {
+		style, num, _ := strings.Cut(w, ":")
+		f, err := fontFS.ReadFile("site/fonts/ChudSans-" + style + ".woff2")
+		if err != nil {
+			panic(err)
+		}
+		fmt.Fprintf(&css, "@font-face{font-family:\"Chud Sans\";font-weight:%s;src:url(data:font/woff2;base64,%s) format(\"woff2\")}\n",
+			num, base64.StdEncoding.EncodeToString(f))
+	}
+	page := strings.Replace(string(b), "/*fonts*/", css.String(), 1)
+	for _, face := range []string{"doom", "back", "chud"} {
+		svg, err := webFS.ReadFile("web/face-" + face + ".svg")
+		if err != nil {
+			panic(err)
+		}
+		page = strings.ReplaceAll(page, "<!--"+face+"-->", strings.TrimSpace(string(svg)))
+	}
+	return page
+}
+
+var allWeights = []string{"Regular:400", "Semibold:600", "Bold:700", "Heavy:800 900"}
+
+var tmpl = template.Must(template.Must(
+	template.New("page.html").Parse(webPage("page.html", "Heavy:800"))).
+	New("challenge.html").Parse(webPage("challenge.html", "Heavy:800")))
 
 type pageKind int
 
@@ -72,7 +108,7 @@ func (a *App) page(w http.ResponseWriter, r *http.Request, kind pageKind, id str
 		return
 	}
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; font-src data:")
 	w.WriteHeader(d.Status)
 	if r.Method != http.MethodHead {
 		_ = tmpl.ExecuteTemplate(w, "page.html", d)
@@ -111,7 +147,7 @@ func (a *App) challengePage(w http.ResponseWriter, r *http.Request, sn *snapshot
 		ret = safeReturn(r.PostFormValue("r"))
 	}
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'")
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; form-action 'self'")
 	w.WriteHeader(http.StatusForbidden)
 	if r.Method == http.MethodHead {
 		return
