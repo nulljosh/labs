@@ -4,6 +4,8 @@
 - [x] 2. Compaction
 - [x] 3. Keep only file positions in memory
 - [x] 4. Indexes, so `find` stops reading everything
-- [ ] 5. Transactions and a server
-- [ ] 6. The same thing on a B-tree, then compare speed
-- [x] Landing page, book and docs at shale.jaybulb.com
+- [x] 5. Transactions: checksums and `put_all`
+- [x] 6. A query language
+- [ ] 7. A server, so many programs can share one database
+- [ ] 8. Open without replaying the whole log
+- [ ] 9. The same thing on a B-tree, then compare speed

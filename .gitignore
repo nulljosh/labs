@@ -1,6 +1,6 @@
 *.log*
 __pycache__/
-web/shale.py
+web/yoho.py
 
 # wrangler files
 .wrangler
@@ -8,3 +8,4 @@ web/shale.py
 !.dev.vars.example
 .env*
 !.env.example
+.venv/

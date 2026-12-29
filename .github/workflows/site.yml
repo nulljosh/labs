@@ -1,0 +1,29 @@
+---
+name: site
+# Builds the typeface and tries every page in a real browser. Results are in the run's files.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q fonttools skia-pathops brotli pillow playwright
+      - run: python type/build_font.py web/fonts
+      - run: mkdir -p shots && cd type && python proof.py ../shots/proof.png
+      - run: cp src/yoho.py web/yoho.py && python tools/qa.py local shots shots/demo.gif
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site
+          path: |
+            shots
+            web/fonts

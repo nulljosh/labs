@@ -1,0 +1,14 @@
+/* Yoho's design system: every colour, size and curve the site uses. Shown at /brand/. */
+@font-face{font-family:Burgess;font-weight:400;font-display:swap;src:url(/fonts/Burgess-Regular.woff2) format("woff2")}
+@font-face{font-family:Burgess;font-weight:600;font-display:swap;src:url(/fonts/Burgess-Semibold.woff2) format("woff2")}
+@font-face{font-family:Burgess;font-weight:700;font-display:swap;src:url(/fonts/Burgess-Bold.woff2) format("woff2")}
+@font-face{font-family:Burgess;font-weight:800;font-display:swap;src:url(/fonts/Burgess-Heavy.woff2) format("woff2")}
+/* From clrs.cc, darkened or lightened where words need it. --brand is Yoho's orange, --navy the ground behind it,
+   --sqlite blue and --mongo green stand for the others, --sun and --stop are for small things. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#0b1f35;--soft:#4b5f75;--card:#f1f5fa;--line:#d5dfea;
+--navy:#001f3f;--on-navy:#fff;--soft-navy:#b9cde3;--orange:#ff851b;--on-orange:#001f3f;
+--brand:#b04a00;--sqlite:#0062b8;--mongo:#187a28;--sun:#ffdc00;--stop:#d42a20;--accent:var(--brand)}
+@media(prefers-color-scheme:dark){:root{--bg:#000a14;--ink:#f3f7fb;--soft:#a9bbce;--card:#0c1c2d;--line:#24394f;
+--navy:#00264d;--brand:#ff9d47;--sqlite:#5cb3ff;--mongo:#2ecc40;--stop:#ff6a61}}
+:root{--font:Burgess,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;
+--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:80px;--round-s:12px;--round-m:20px;--round-l:28px;--round-full:999px}

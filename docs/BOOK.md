@@ -1,4 +1,4 @@
-# The Shale Book
+# The Yoho Book
 
 ## What is a database?
 A database is a program that remembers for you.
@@ -10,12 +10,12 @@ The hard part is the word "after".
 ## Start with a file.
 The simplest way to remember is to write it down.
 
-Shale writes to one file. Each thing you save becomes one line: the name, then the thing.
+Yoho writes to one file. Each thing you save becomes one line: the name, then the thing.
 
 ## Only add.
 Changing the middle of a file is risky. If the power fails halfway, both the old and the new are gone.
 
-So Shale never changes a line. A newer line for the same name simply wins.
+So Yoho never changes a line. A newer line for the same name simply wins.
 
 ## Forgetting is writing.
 How do you delete from a file you only add to?
@@ -25,17 +25,22 @@ You add a line that says this name is now empty.
 ## When is it really saved?
 Your computer is polite and a bit dishonest. It says "saved" while the words are still on their way.
 
-Shale waits until the drive itself has them. It is slower, and it is true.
+Yoho waits until the drive itself has them. It is slower, and it is true.
 
 ## The broken last line.
 Pull the plug during a write and the last line stops halfway.
 
-Nobody was told it was saved. When Shale opens, it cuts that line off and carries on.
+Nobody was told it was saved. Each line starts with a checksum of itself, so Yoho knows a broken one when it sees it. It cuts that line off and carries on.
+
+## All or nothing.
+Some changes only make sense together. Take money from one jar, put it in another.
+
+Yoho writes them as a single line. The whole line arrives, or none of it does.
 
 ## Remember where, not what.
 Reading the whole file for one thing is slow. Keeping everything in memory is costly.
 
-So Shale keeps a note of where each newest line starts and how long it is. Then it reads just that.
+So Yoho keeps a note of where each newest line starts and how long it is. Then it reads just that.
 
 ## The pile grows.
 Every old version is still in the file, taking up room.
@@ -48,9 +53,14 @@ The new file takes the old one's name in a single step.
 Before the step you have the old file. After it you have the new one. There is no in between.
 
 ## The name.
-Shale is rock that builds up in layers and is pressed tight by its own weight.
+Yoho is a national park in BC. High on one of its ridges is the Burgess Shale.
 
-In the Burgess Shale, in BC, the layers still hold what fell into them half a billion years ago.
+Mud buried small animals there, layer on layer. Half a billion years later you can still read what was put in.
+
+## Asking.
+Getting by name is not enough. You want every poem by Ada, newest first.
+
+A query is a row of steps. Start with everything. Keep some. Follow a link. Sort. Stop.
 
 ## What comes next.
-Finding by a field still reads everything. Indexes fix that. Then changes that happen together, a server, and a second engine built on a tree, to see which is faster.
+A server, so many programs can share one file. Then a second engine built on a tree, to see which is faster.

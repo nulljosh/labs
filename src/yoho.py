@@ -1,0 +1,443 @@
+"""Yoho: a small document database on an append-only log, with its own query language.
+
+    db = DB("apps.log")
+    db.put("pan", {"kind": "ios"})
+    db.query("where kind = $kind | sort _key | limit 5", kind="ios")
+"""
+import itertools
+import json
+import operator
+import os
+import re
+import shutil
+import threading
+import zlib
+from json.decoder import scanstring
+
+try:
+    import fcntl
+except ImportError:  # the browser demo has none
+    fcntl = None
+
+
+# --- The log -----------------------------------------------------------------
+
+def _sync(fd):
+    # On a Mac, fsync stops at the drive's own cache. F_FULLFSYNC goes all the way.
+    if hasattr(fcntl, "F_FULLFSYNC"):
+        fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
+    else:
+        os.fsync(fd)
+
+
+def _sync_dir(path):
+    # A new or renamed file is only safe once its folder is on disk too.
+    fd = os.open(os.path.dirname(os.path.abspath(path)), os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+_encode = json.JSONEncoder(allow_nan=False).encode  # built once, not per document
+
+
+def _line(records):
+    # One write is one line: a checksum, then its [key, doc] records, a tab apart.
+    # JSON never holds a raw tab or newline, so splitting on them is safe.
+    body = b"\t".join(records)
+    return b"%08x\t%s\n" % (zlib.crc32(body), body)
+
+
+def _whole(line):
+    return line.endswith(b"\n") and line[:9] == b"%08x\t" % zlib.crc32(line[9:-1])
+
+
+# --- Values ------------------------------------------------------------------
+
+def _scalar(value):
+    return value is None or isinstance(value, (str, int, float))
+
+
+def _terms(value):
+    # The plain values a field stands for: itself, or each item of a list.
+    return dict.fromkeys(v for v in (value if isinstance(value, list) else [value]) if _scalar(v))
+
+
+def _needles(equal):
+    # A document whose field is this text holds these very bytes, because we wrote it.
+    return [json.dumps(value).encode() for _, value in equal if isinstance(value, str)]
+
+
+def _dig(doc, path):
+    """The value at "a.b.c", or None."""
+    if path in doc:
+        return doc[path]
+    for part in path.split("."):
+        if not isinstance(doc, dict):
+            return None
+        doc = doc.get(part)
+    return doc
+
+
+# --- The query language: see docs/QUERY.md ------------------------------------
+
+_OPS = {
+    "=": operator.eq, "!=": operator.ne,
+    "<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge,
+    "in": lambda value, many: value in many,
+    "has": operator.contains,
+}
+
+_TOKEN = re.compile(r"""\s*(?:
+    (?P<text>"(?:\\.|[^"\\])*"|'[^']*')
+  | (?P<number>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)
+  | (?P<sign>->|<-|!=|<=|>=|[=<>|,\[\]])
+  | (?P<name>\$\w+)
+  | (?P<word>[^\W\d][\w.]*)
+)""", re.X)
+
+
+def _parse(query, args):
+    """Turn a query into a list of (word, argument) stages."""
+    tokens, at, query = [], 0, query.rstrip()
+    while at < len(query):
+        found = _TOKEN.match(query, at)
+        if not found:
+            raise ValueError(f"can't read {query[at:].strip()!r}")
+        tokens.append((found.lastgroup, found[found.lastgroup]))
+        at = found.end()
+    tokens.reverse()  # so pop() takes the next one
+
+    def take(kind=None):
+        if not tokens:
+            raise ValueError("the query stops too soon")
+        found, token = tokens.pop()
+        if kind and found != kind:
+            raise ValueError(f"expected a {kind}, got {token!r}")
+        return token
+
+    def then(expected):  # takes `expected` if it is next
+        return bool(tokens) and tokens[-1][1] == expected and bool(tokens.pop())
+
+    def value():
+        if then("["):
+            items = []
+            while not then("]"):
+                if items and not then(","):
+                    raise ValueError("a list looks like [1, 2]")
+                items.append(value())
+            return items
+        kind = tokens[-1][0] if tokens else None
+        token = take()
+        if kind == "text":
+            return json.loads(token) if token[0] == '"' else token[1:-1]
+        if kind == "number" or token in ("true", "false", "null"):
+            return json.loads(token)
+        if kind == "name":
+            if token[1:] not in args:
+                raise ValueError(f"no value given for {token}")
+            return args[token[1:]]  # handed over as a value, never read as query text
+        raise ValueError(f"expected a value, got {token!r}")
+
+    def test():
+        path, op = take("word"), take()
+        if op not in _OPS:
+            raise ValueError(f"expected one of {' '.join(_OPS)}, got {op!r}")
+        return path, op, value()
+
+    stages = []
+    while True:
+        word, arg = take(), None
+        if word == "where":
+            arg = [[test()]]  # an "or" of "and"s
+            while tokens and tokens[-1][1] in ("and", "or"):
+                if take() == "or":
+                    arg.append([])
+                arg[-1].append(test())
+        elif word in ("->", "<-"):
+            arg = take("word")
+        elif word == "sort":
+            arg = take("word"), then("desc")
+        elif word == "limit":
+            arg = value()
+            if type(arg) is not int or arg < 0:
+                raise ValueError("limit takes a whole number")
+        elif word == "select":
+            arg = [take("word")]
+            while then(","):
+                arg.append(take("word"))
+        elif word != "count":
+            raise ValueError(f"unknown word {word!r}: use where, ->, <-, sort, limit, select or count")
+        stages.append((word, arg))
+        if not tokens:
+            return stages
+        if word in ("select", "count"):
+            raise ValueError(f"{word} ends a query")
+        if not then("|"):
+            raise ValueError(f"expected |, got {tokens[-1][1]!r}")
+
+
+def _test(doc, path, op, want):
+    try:
+        return _OPS[op](_dig(doc, path), want)
+    except TypeError:  # 3 < "a" is not a match, and never an error
+        return False
+
+
+def _where(docs, groups):
+    return (d for d in docs if any(all(_test(d, *test) for test in group) for group in groups))
+
+
+def _order(value):
+    # One order for mixed types: numbers, then text, then the rest.
+    if isinstance(value, (int, float)):
+        return 0, value
+    if isinstance(value, str):
+        return 1, value
+    return 2, json.dumps(value, sort_keys=True)
+
+
+def _sort(docs, path, reverse):
+    docs = list(docs)
+    have = [d for d in docs if _dig(d, path) is not None]
+    have.sort(key=lambda d: _order(_dig(d, path)), reverse=reverse)
+    return have + [d for d in docs if _dig(d, path) is None]  # missing goes last, both ways
+
+
+def _select(docs, paths):
+    return ({path: _dig(d, path) for path in paths} for d in docs)
+
+
+# --- The database ------------------------------------------------------------
+
+class DB:
+    # ponytail: keys and indexes live in RAM, so they have to fit there. A B-tree lifts that.
+    def __init__(self, path, indexes=()):
+        if isinstance(indexes, str):  # ("kind") is a string to Python, not a tuple
+            indexes = (indexes,)
+        # the real file, so a symlink or a change of folder cannot lead elsewhere
+        self.path, self.index, self.end = os.path.realpath(path), {}, 0
+        # field -> value -> keys, plus each key's entries so they can be taken out again
+        self.by, self.terms = {field: {} for field in indexes}, {}
+        self.guard = threading.RLock()  # the index: held briefly, never while the drive works
+        self.turn = threading.RLock()  # one thread at a time talks to the drive
+        # group commit: writes waiting, whether someone is leading, how many shared last time
+        self.news, self.queue, self.leading, self.crowd = threading.Condition(), [], False, 0
+        # A second process could cut off a line we are still writing, so lock it out.
+        # The lock has its own file because compact() replaces the log.
+        self.lock = open(self.path + ".lock", "ab")
+        if fcntl:
+            try:
+                fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                self.lock.close()
+                raise RuntimeError(f"{self.path} is already open")
+        self.f = open(self.path, "a+b", buffering=0)
+        try:
+            _sync_dir(self.path)
+            self._replay()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        with self.turn, self.guard:
+            self.f.close()
+            self.lock.close()
+
+    def _replay(self):
+        with open(self.path, "rb") as log:
+            for line in log:
+                if _whole(line):
+                    self._apply(line)
+                # Only the last write can be unfinished. Anything else was confirmed
+                # once (or predates checksums), so stop instead of throwing data away.
+                elif log.read(1) or (line.startswith(b"[") and line.endswith(b"\n")):
+                    raise ValueError(f"{self.path} is damaged at byte {self.end}")
+        self.f.truncate(self.end)
+
+    def _apply(self, line, docs=None):
+        # Live writes and replay share this, so the index always matches the disk.
+        records, at = line[9:-1].split(b"\t"), self.end + 9
+        if self.by:  # an index files values as the disk has them
+            pairs = map(json.loads, records)
+        elif docs:
+            pairs = docs.items()
+        else:  # only the key and "is it a delete" matter, so leave the document unparsed
+            pairs = ((scanstring(r.decode(), 2)[0], None if r.endswith(b" null]") else r) for r in records)
+        for record, (key, doc) in zip(records, pairs):
+            for field, term in self.terms.pop(key, ()):
+                del self.by[field][term][key]
+                if not self.by[field][term]:
+                    del self.by[field][term]
+            if doc is None:
+                self.index.pop(key, None)
+            else:
+                self.index[key] = (at, len(record))
+                self.terms[key] = [(f, t) for f in self.by for t in _terms(_dig(doc, f))]
+                for field, term in self.terms[key]:
+                    self.by[field].setdefault(term, {})[key] = None
+            at += len(record) + 1
+        self.end += len(line)
+
+    def put(self, key, doc):
+        """Save a document. doc=None deletes it."""
+        self.put_all({key: doc})
+
+    def put_all(self, docs):
+        """Save several documents at once: all of them or none."""
+        docs = dict(docs)  # ours now: the caller may change theirs while we wait
+        for key, doc in docs.items():
+            if not isinstance(key, str) or not isinstance(doc, (dict, type(None))):
+                raise TypeError("key must be a str, doc a dict or None")
+        if not docs:
+            return
+        line = _line([_encode([k, d]).encode() for k, d in docs.items()])
+        entry = [line, None, docs]  # the second is True once saved, or what went wrong
+        with self.news:
+            self.queue.append(entry)
+            self.news.notify_all()
+            self.news.wait_for(lambda: entry[1] is not None or not self.leading)
+            lead = entry[1] is None  # nobody wrote it for us while we waited
+            self.leading = self.leading or lead
+        if lead:
+            self._lead()
+        if entry[1] is not True:
+            raise OSError("the write did not reach the disk") from entry[1]
+
+    def _lead(self):
+        # Group commit: one writer waits for the drive on behalf of all who queued.
+        try:
+            with self.news:
+                # Others were writing a moment ago, so give them a moment to join.
+                self.news.wait_for(lambda: len(self.queue) >= self.crowd, timeout=0.005)
+                batch, self.queue = self.queue, []
+                self.crowd = len(batch)
+            with self.turn:
+                self._commit(batch)
+        finally:
+            with self.news:
+                self.leading = False
+                self.news.notify_all()
+
+    def _commit(self, batch):
+        try:
+            rest = memoryview(b"".join(line for line, _, _ in batch))
+            while rest:  # the system may take it in pieces
+                rest = rest[self.f.write(rest):]
+            _sync(self.f.fileno())
+            with self.guard:  # only now, safely on disk, can anyone read it
+                for entry in batch:
+                    self._apply(entry[0], entry[2])
+                    entry[1] = True
+        except BaseException as error:  # even Ctrl-C: the log or the index is half done
+            for entry in batch:
+                entry[1] = entry[1] or error
+            self.close()
+            raise
+
+    def _raw(self, key):
+        at, size = self.index[key]
+        return os.pread(self.f.fileno(), size, at)
+
+    def get(self, key):
+        with self.guard:
+            return json.loads(self._raw(key))[1] if key in self.index else None
+
+    def find(self, **want):
+        """Documents whose fields equal these, in no promised order."""
+        with self.guard:
+            found = self._read(self._candidates(want.items()), _needles(want.items()))
+            return [doc for _, doc in found if all(doc.get(k) == v for k, v in want.items())]
+
+    def query(self, text, /, **args):
+        """Run a query, top to bottom. Values come in by name: $who -> who="Ada"."""
+        stages = _parse(text, args)
+        with self.guard:
+            docs = self._start(*stages[0])
+            for word, arg in stages:
+                if word == "where":
+                    docs = _where(docs, arg)
+                elif word == "->":
+                    docs = self._forward(docs, arg)
+                elif word == "<-":
+                    docs = self._backward(docs, arg)
+                elif word == "sort":
+                    docs = _sort(docs, *arg)
+                elif word == "limit":
+                    docs = itertools.islice(docs, arg)
+                elif word == "select":
+                    docs = _select(docs, arg)
+                else:  # count
+                    return sum(1 for _ in docs)
+            return list(docs)
+
+    def _candidates(self, equal):
+        # The shortest list of keys that could match these field = value pairs.
+        keys = self.index
+        for field, value in equal:
+            if field in self.by and _scalar(value):
+                hit = self.by[field].get(value, {})
+                if len(hit) < len(keys):
+                    keys = hit
+        return keys
+
+    def _read(self, keys, needles=()):
+        for key in keys:
+            raw = self._raw(key)
+            for needle in needles:
+                if needle not in raw:
+                    break
+            else:
+                yield json.loads(raw)
+
+    def _docs(self, keys, needles=()):
+        for key, doc in self._read(keys, needles):
+            doc["_key"] = key
+            yield doc
+
+    def _start(self, word, arg):
+        # The planner: with no "or", _key or an index narrows what has to be read.
+        keys, equal = self.index, {}
+        if word == "where" and len(arg) == 1:
+            equal = {path: value for path, op, value in arg[0] if op == "="}
+            keys = self._candidates(equal.items())
+            if "_key" in equal:
+                keys = [k for k in [equal["_key"]] if isinstance(k, str) and k in self.index]
+        return self._docs(keys, _needles(equal.items()))
+
+    def _forward(self, docs, field):  # -> field: the documents it names
+        return self._docs(dict.fromkeys(
+            k for doc in docs for k in _terms(_dig(doc, field)) if k in self.index))
+
+    def _backward(self, docs, field):  # <- field: the documents that name these
+        targets = dict.fromkeys(doc["_key"] for doc in docs)
+        if field in self.by:
+            return self._docs(dict.fromkeys(k for t in targets for k in self.by[field].get(t, ())))
+        return (doc for doc in self._docs(self.index)
+                if any(t in targets for t in _terms(_dig(doc, field))))
+
+    def compact(self):
+        """Rewrite the log with only the live documents."""
+        with self.turn, self.guard:
+            self.f.fileno()  # raises if closed: a stale handle must not replace anything
+            tmp, index, end = self.path + ".tmp", {}, 0
+            with open(tmp, "wb") as f:
+                shutil.copymode(self.path, tmp)  # whoever could read it still can, no more
+                for key, (at, size) in self.index.items():
+                    line = _line([os.pread(self.f.fileno(), size, at)])
+                    f.write(line)
+                    index[key] = (end + 9, size)
+                    end += len(line)
+                f.flush()
+                _sync(f.fileno())
+            os.replace(tmp, self.path)  # all or nothing: the old log or the new one
+            try:
+                self.f.close()
+                self.f = open(self.path, "a+b", buffering=0)
+                self.index, self.end = index, end
+                _sync_dir(self.path)
+            except BaseException:
+                self.close()
+                raise

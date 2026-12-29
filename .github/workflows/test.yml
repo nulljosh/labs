@@ -8,8 +8,10 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 shale.py
+      - run: python3 tests/check.py
+      - name: The root stays clean
+        run: test "$(git ls-files | grep -v / | LC_ALL=C sort | tr '\n' ' ')" = ".gitignore CLAUDE.md LICENSE README.md "
