@@ -16,14 +16,14 @@
 <p>All of Shale is <a href="https://github.com/nulljosh/shale/blob/main/shale.py">shale.py</a>. Copy it next to your code. It needs Python 3 on a Mac or Linux.</p>
 
 <h2>Methods</h2>
-<h3><code>DB(path)</code></h3>
-<p>Opens the log at <code>path</code>, or starts a new one. Reads it once to build the index.</p>
+<h3><code>DB(path, indexes=())</code></h3>
+<p>Opens the log at <code>path</code>, or starts a new one. Reads it once to build the index. Name fields in <code>indexes</code> to search them fast.</p>
 <h3><code>db.put(key, doc)</code></h3>
 <p>Saves a document. <code>key</code> is text, <code>doc</code> is a dict that JSON can hold. It is on disk when this returns. <code>doc=None</code> deletes the key.</p>
 <h3><code>db.get(key)</code></h3>
 <p>Returns the newest document, or <code>None</code>. Each call reads a fresh copy, so changing it changes nothing until you <code>put</code> it.</p>
 <h3><code>db.find(**want)</code></h3>
-<p>Returns every document whose fields equal the ones you name, like <code>db.find(kind="web")</code>. It reads all of them.</p>
+<p>Returns every document whose fields equal the ones you name, like <code>db.find(kind="web")</code>. It reads all of them, unless a field is indexed. Order is not promised.</p>
 <h3><code>db.compact()</code></h3>
 <p>Rewrites the log with only the live documents. It needs free disk space about the size of those documents.</p>
 
@@ -37,7 +37,7 @@
 <p>A write that returned survives a crash. A half-written last line is cut off on the next open. A crash during compaction leaves the old log or the new one. If a write fails, the database closes, and you open it again.</p>
 
 <h2>What it does not do</h2>
-<p>One process at a time. No transactions, indexes on fields, server or access control. Keys must fit in memory. Opening takes longer as the log grows. See the <a href="https://github.com/nulljosh/shale/blob/main/docs/ROADMAP.md">roadmap</a>.</p>
+<p>One process at a time. No transactions, server or access control. Keys must fit in memory. Opening takes longer as the log grows. See the <a href="https://github.com/nulljosh/shale/blob/main/docs/ROADMAP.md">roadmap</a>.</p>
 <p class="fine">MIT License · © 2026 Joshua Trommel</p>
 </main>
 </body>

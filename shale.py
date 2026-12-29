@@ -25,15 +25,21 @@ def _sync_dir(path):
         os.close(fd)
 
 
+def _scalar(value):
+    return value is None or isinstance(value, (str, int, float))
+
+
 def _line(key, doc):
     return json.dumps([key, doc]).encode() + b"\n"
 
 
 class DB:
     # ponytail: one process at a time, a server (step 5) lifts that. RAM holds only
-    # where each document sits in the file, so find() reads them all (step 4).
-    def __init__(self, path):
+    # where each document sits in the file, so an index costs a little more per key.
+    def __init__(self, path, indexes=()):
         self.path, self.index, self.end = path, {}, 0
+        # field -> value -> keys, plus each key's values so they can be taken out again
+        self.by, self.values = {field: {} for field in indexes}, {}
         self.f = open(path, "a+b")
         _sync_dir(path)
         self.f.seek(0)
@@ -46,10 +52,17 @@ class DB:
     def _apply(self, line):
         # Live writes and replay share this, so the index always matches the disk.
         key, doc = json.loads(line)
+        for field, value in self.values.pop(key, ()):
+            self.by[field][value].pop(key)
+            if not self.by[field][value]:
+                del self.by[field][value]
         if doc is None:
             self.index.pop(key, None)
         else:
             self.index[key] = (self.end, len(line))
+            self.values[key] = [(f, doc.get(f)) for f in self.by if _scalar(doc.get(f))]
+            for field, value in self.values[key]:
+                self.by[field].setdefault(value, {})[key] = None
         self.end += len(line)
 
     def _read(self, key):
@@ -74,7 +87,14 @@ class DB:
         return json.loads(self._read(key))[1] if key in self.index else None
 
     def find(self, **want):
-        docs = (self.get(key) for key in self.index)
+        """Documents whose fields equal these, in no promised order."""
+        keys = self.index
+        for field, value in want.items():
+            if field in self.by and _scalar(value):
+                hit = self.by[field].get(value, {})
+                if len(hit) < len(keys):
+                    keys = hit  # the shortest list of candidates
+        docs = (self.get(key) for key in keys)
         return [d for d in docs if all(d.get(k) == v for k, v in want.items())]
 
     def compact(self):
@@ -103,6 +123,22 @@ def _check():
         raise OSError("fake crash")
 
     with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "index.log")
+        db = DB(path, indexes=("kind",))
+        for key, doc in [("a", {"kind": "web"}), ("b", {"kind": "ios"}), ("c", {}), ("d", {"kind": [1]})]:
+            db.put(key, doc)
+        db.put("a", {"kind": "ios"})  # moves from one value to another
+        db.put("b", None)
+        for db in (db, DB(path, indexes=("kind",))):  # live, then replayed
+            assert db.find(kind="web") == [] and db.find(kind="ios") == [{"kind": "ios"}]
+            assert db.find(kind=None) == [{}] and db.find(kind=[1]) == [{"kind": [1]}]
+            reads, get = [], db.get
+            db.get = lambda key: reads.append(key) or get(key)
+            db.find(kind="ios")
+            assert reads == ["a"]  # only the match was read
+        db.compact()
+        assert db.find(kind="ios") == [{"kind": "ios"}]
+
         path = os.path.join(folder, "check.log")
         db = DB(path)
         db.put("1", {"app": "nimble", "kind": "web"})

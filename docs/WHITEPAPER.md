@@ -35,9 +35,17 @@ RAM holds each key with the position and length of its newest line. `get` reads
 that one line from disk. The documents can be far bigger than memory, as long as
 the keys fit. This is the idea behind Bitcask.
 
+## Indexes
+
+Finding by a field used to read every document. Name the fields you search and
+Shale keeps a list, in memory, of which keys hold which value. `find` then reads
+only those. The list is rebuilt from the log on open, so it can never disagree
+with what is on disk, and there is no second file to protect.
+
 ## Limits
 
-One process at a time. `find` reads every document. There are no transactions.
+One process at a time. `find` on a field without an index reads every
+document. There are no transactions.
 Opening takes longer as the log grows. The roadmap takes these one at a time.
 
 ## The road not taken

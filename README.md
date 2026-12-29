@@ -8,7 +8,7 @@ from shale import DB
 db = DB("apps.log")
 db.put("1", {"app": "nimble", "kind": "web"})
 db.get("1")
-db.find(kind="web")
+db.find(kind="web")  # DB("apps.log", indexes=("kind",)) makes this fast
 db.put("1", None)  # delete
 db.compact()
 ```
@@ -26,7 +26,7 @@ Copy `shale.py` next to your code. It needs Python 3 on a Mac or Linux. `python3
 
 ## Limits
 
-One process at a time, `find` reads every document, and there are no transactions yet. It is for learning, so keep your real data somewhere else.
+One process at a time, `find` reads every document unless the field is indexed, and there are no transactions yet. It is for learning, so keep your real data somewhere else.
 
 ## Docs
 
