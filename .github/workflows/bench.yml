@@ -4,7 +4,7 @@ name: bench
 on:
   push:
     branches: [main]
-    paths: [src/**, tools/bench.py, .github/workflows/bench.yml]
+    paths: [src/**, bench/**, .github/workflows/bench.yml]
   workflow_dispatch:
 
 jobs:
@@ -17,9 +17,5 @@ jobs:
         ports: ["27017:27017"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: pip install -q pymongo
-      - run: MONGO_URL=mongodb://127.0.0.1:27017 python tools/bench.py | tee bench.txt
+      - run: MONGO_URL=mongodb://127.0.0.1:27017 cargo run --release -p bench | tee bench.txt
       - run: cat bench.txt >> "$GITHUB_STEP_SUMMARY"

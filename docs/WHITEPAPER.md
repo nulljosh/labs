@@ -13,7 +13,7 @@ document as JSON, a tab apart. A delete is a document of `null`. Nothing already
 written is changed.
 
 ```
-9a1c33d0	["josh", {"name": "Joshua"}]
+9a1c33d0	["josh",{"name":"Joshua"}]
 ```
 
 That makes writing fast and recovery simple. Reading the file from the top, the
@@ -35,7 +35,7 @@ covers all of them. When others were writing a moment ago, Yoho gives them a few
 thousandths of a second to join. This is group commit. Nobody can read a write until it is on
 disk, and reading never waits for the drive.
 
-If a write fails, even from Ctrl-C, the database closes itself. Writing more after
+If a write fails, the database closes itself. Writing more after
 a broken line would damage the middle of the file.
 
 ## All or nothing
@@ -61,18 +61,18 @@ Name the fields you search and Yoho keeps a list, in memory, of which keys hold
 which value. A list is filed under each of its items. The index is rebuilt from
 the log on open, so it cannot disagree with the disk.
 
-## Queries
+## The language
 
-The text becomes a row of steps. Documents flow through one at a time, so
-`limit 5` stops reading after the fifth match. When a test is `field = "text"`,
+The sentence becomes a row of steps. Documents flow through one at a time, so
+`first 5` stops reading after the fifth match. When a test is `field is text`,
 Yoho looks for those bytes in the stored line first and parses only the documents
-that hold them. If the first step is a `where` with
-no `or` that tests `_key` or an indexed field, only those documents are read. That
-is the whole planner. The [language](QUERY.md) has its own page.
+that hold them. If the first step is a `where` with no `or` that tests the name or
+an indexed field, only those documents are read. That is the whole planner. The
+[language](LANGUAGE.md) has its own page.
 
 ## Opening
 
-`close()` leaves a hash table of the index beside the log. The next open reads
+Closing leaves a hash table of the index beside the log. The next open reads
 neither: a key is looked up in the table where it lies, and its record is checked
 against its own checksum before it is returned. The first write or search checks
 the whole log and builds the index in memory. So nothing unchecked is ever handed
@@ -87,44 +87,14 @@ first one is still writing. Threads can share one database.
 
 ## Speed
 
-From `tools/bench.py` on a GitHub Ubuntu runner: Python 3.13, SQLite 3.45, MongoDB 8,
-20,000 small documents, every engine told to wait for the drive on each commit. Each number is the middle of
-five rounds.
-The `bench` workflow reruns it.
+<!-- speed -->
 
-| Per second | Yoho | SQLite | MongoDB |
-|---|---|---|---|
-| Load, 1,000 per commit | 666,156 | 341,878 | 273,173 |
-| Write, one per commit | 3,689 | 4,140 | 2,908 |
-| Write, 8 threads at once | 16,036 | 7,649 | 5,343 |
-| Read by key | 368,596 | 191,991 | 6,727 |
-| Scan for a match | 12,692,580 | 5,447,271 | 7,756,018 |
-| Open, ms | 0.2 | 0.4 | 3.1 |
+## Why Rust
 
-Yoho leads on loading, eight writers at once, reading by key, counting matches and
-opening. With one writer SQLite was ahead in this run, by about a tenth, and level in
-another run of the same engine. Writes swing from run to run. SQLite's threads share one
-connection here, which is its quickest way to take many writers.
-
-The open row is the time to open and read one document after a clean `close()`. The
-first write or search after it also checks the log and loads the index, so it takes
-longer. After a crash, or if the saved index is missing, Yoho reads the whole log.
-
-The scan row counts the documents whose text field equals a value, five times over.
-Yoho looks for the bytes in compiled code, with no Python step per document, and keeps
-the record positions until the next write. So the first count after a write is slower,
-and nested or escaped documents are still unpacked and checked.
-
-## Why Python, and when not
-
-An early version was raced against a small Rust program doing the same work, and Rust
-was quicker at reading and scanning. Yoho has since moved its scan into compiled code,
-so those figures no longer hold. Writing would not change, because the drive decides
-it. C and C++ would land near Rust.
-
-Yoho stays in Python for now. It is one file anyone can read, it installs by being
-copied and the browser demo runs it as is. If speed becomes the point, the core
-moves to Rust, which keeps memory mistakes out of a program that guards data.
+The first version was one Python file. It was easy to read, and Python's overhead
+showed in every read and write. Rust keeps memory mistakes out of a program that
+guards data, needs no runtime, and builds for the browser demo too. Writing one
+document at a time did not get faster, because the drive decides that.
 
 ## Limits
 

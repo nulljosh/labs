@@ -1,0 +1,10 @@
+[package]
+name = "bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+yoho = { path = ".." }
+rusqlite = { version = "0.37", features = ["bundled"] }
+mongodb = { version = "3", features = ["sync"] }
