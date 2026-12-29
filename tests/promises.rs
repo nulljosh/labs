@@ -211,6 +211,15 @@ fn telling_in_plain_english() {
         json!({"name": "Joshua Trommel", "city": {"name": "Vancouver", "since": 2001}, "happy": true})
     );
     assert!(db.tell("change nobody with a 1").is_err());
+    // a name that looks like a number is still a name
+    db.tell("save 1.50 with kind tea").unwrap();
+    assert_eq!(keys(&db, "get 1.50"), ["1.50"]);
+    assert_eq!(keys(&db, "where key is 1.50"), ["1.50"]);
+    // names from outside come in as values too
+    let who = [("who", json!("josh"))];
+    db.tell_with("change $who with stars 5", &who).unwrap();
+    assert_eq!(db.tell_with("forget $who", &who).unwrap(), 1);
+    assert_eq!(db.tell("forget 1.50").unwrap(), 1);
     for n in 0..6 {
         db.put(&n.to_string(), json!({"kind": if n % 2 == 0 { "web" } else { "ios" }})).unwrap();
     }

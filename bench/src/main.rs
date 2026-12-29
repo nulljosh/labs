@@ -115,7 +115,7 @@ impl Engine for Lite {
         let text: String = self.with(|con| {
             con.prepare_cached("SELECT doc FROM d WHERE key = ?1").unwrap().query_row([key], |r| r.get(0)).unwrap()
         });
-        yoho::parse(&text)
+        serde_json::from_str(&text).unwrap()
     }
     fn count_ios(&self) -> usize {
         self.with(|con| {
@@ -148,7 +148,7 @@ impl Mongo {
         Mongo { url: url.into(), docs: Mongo::pick(url) }
     }
     fn row(key: &str, doc: Value) -> bson::Document {
-        let mut row = bson::serialize_to_document(&doc).unwrap();
+        let mut row = bson::to_document(&doc).unwrap();
         row.insert("_id", key);
         row
     }
@@ -163,7 +163,7 @@ impl Engine for Mongo {
     }
     fn get(&self, key: &str) -> Value {
         let found = self.docs.find_one(bson::doc! {"_id": key}).run().unwrap().unwrap();
-        bson::deserialize_from_document(found).unwrap()
+        bson::from_document(found).unwrap()
     }
     fn count_ios(&self) -> usize {
         self.docs.count_documents(bson::doc! {"kind": "ios"}).run().unwrap() as usize

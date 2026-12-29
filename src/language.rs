@@ -115,9 +115,28 @@ impl<'a> Reader<'a> {
         token.ok_or(Error::Say("the sentence stops too soon".into()))
     }
 
+    fn arg(&self, name: &str) -> Result<Value> {
+        match self.args.iter().find(|(n, _)| *n == name) {
+            Some((_, value)) => Ok(value.clone()),
+            None => say(format!("no value given for ${name}")),
+        }
+    }
+
+    // A document's name is text, even when it looks like a number.
+    fn named(&mut self) -> Result<Value> {
+        match self.peek(0) {
+            Some(Token::Word(_)) => Ok(Value::String(self.name("a name")?)),
+            _ => self.value(),
+        }
+    }
+
     fn name(&mut self, what: &str) -> Result<String> {
         match self.next()? {
             Token::Word(w) | Token::Text(w) => Ok(w),
+            Token::Name(n) => match self.arg(&n)? {
+                Value::String(s) => Ok(s),
+                _ => say(format!("${n} has to be text to name something")),
+            },
             other => say(format!("expected {what}, got {}", spoken(&other))),
         }
     }
@@ -136,10 +155,7 @@ impl<'a> Reader<'a> {
         Ok(match self.next()? {
             Token::Text(t) => Value::String(t),
             // handed over as a value, never read as words
-            Token::Name(n) => match self.args.iter().find(|(name, _)| *name == n) {
-                Some((_, value)) => value.clone(),
-                None => return say(format!("no value given for ${n}")),
-            },
+            Token::Name(n) => self.arg(&n)?,
             Token::Word(w) => match w.as_str() {
                 "true" | "yes" => Value::Bool(true),
                 "false" | "no" => Value::Bool(false),
@@ -233,15 +249,16 @@ fn test(read: &mut Reader) -> Result<Test> {
     let Some(&(_, op)) = OPS.iter().find(|(words, _)| read.take(words)) else {
         return say(format!("after {path:?} say: is, is not, over, under, at least, at most, has or is one of"));
     };
+    let one = |read: &mut Reader| if path == "_key" { read.named() } else { read.value() };
     let want = if op == Op::OneOf && !read.is(0, "[") && !matches!(read.peek(0), Some(Token::Name(_))) {
-        let mut items = vec![read.value()?];
+        let mut items = vec![one(read)?];
         while (read.is(0, ",") || read.is(0, "or")) && read.peek(1).is_some() {
             read.at += 1;
-            items.push(read.value()?);
+            items.push(one(read)?);
         }
         Value::Array(items)
     } else {
-        read.value()?
+        one(read)?
     };
     Ok(Test { path, op, want })
 }
@@ -279,7 +296,7 @@ fn parse(sentence: &str, args: &[(&str, Value)]) -> Result<Vec<Step>> {
     let all = read.any(&["everything", "all"]);
     // "get pan": one word on its own is a key
     if !all && !read.done() && !starts_step(&read) && !read.is(0, ",") && !read.is(0, "|") {
-        let want = read.value()?;
+        let want = read.named()?;
         steps.push(Step::Where(vec![vec![Test { path: "_key".into(), op: Op::Is, want }]]));
     }
     while !read.done() {
@@ -310,6 +327,7 @@ fn parse(sentence: &str, args: &[(&str, Value)]) -> Result<Vec<Step>> {
             Step::LinkedBy(read.name("a field")?)
         } else if read.any(&["sort by", "sorted by"]) {
             let path = read.name("a field")?;
+            let path = if path == "key" { "_key".into() } else { path };
             read.take(",");
             let down = read.any(&["highest first", "backwards", "descending", "desc"]);
             if !down {
@@ -651,6 +669,7 @@ impl DB {
             read.take("with");
             let mut new = Map::new();
             pairs(&mut read, &mut new)?;
+            let _one = change.then(|| crate::hold(&self.changing));
             let doc = if change {
                 let Some(Value::Object(mut old)) = self.get(&key)? else {
                     return say(format!("there is no {key:?} to change"));

@@ -71,6 +71,13 @@ mod real {
         file: File,
     }
 
+    #[cfg(test)]
+    impl From<File> for Writer {
+        fn from(file: File) -> Writer {
+            Writer { file }
+        }
+    }
+
     impl Writer {
         /// Adds the bytes and waits for the drive. On a Mac, Rust's sync_data is F_FULLFSYNC.
         pub fn append(&mut self, bytes: &[u8]) -> io::Result<()> {

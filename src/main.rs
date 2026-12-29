@@ -1,7 +1,7 @@
 //! `yoho apps.log "count where kind is ios"`, or leave the sentence off to keep talking.
 
 use std::io::{BufRead, IsTerminal, Write};
-use yoho::{Result, DB};
+use yoho::{Result, Value, DB};
 
 const HELP: &str = "\
 yoho <file> [sentence]
@@ -44,7 +44,15 @@ fn main() {
     }
     let db = DB::open(&args[0]).unwrap_or_else(|e| fail(e));
     if args.len() > 1 {
-        match run(&db, &args[1..].join(" ")) {
+        // the shell strips quotes, so put them back around any word that held spaces
+        let sentence = match &args[1..] {
+            [one] => one.clone(),
+            many => {
+                let quoted = |a: &String| if a.contains(' ') { Value::from(a.as_str()).to_string() } else { a.clone() };
+                many.iter().map(quoted).collect::<Vec<_>>().join(" ")
+            }
+        };
+        match run(&db, &sentence) {
             Ok(said) => println!("{said}"),
             Err(e) => {
                 drop(db);

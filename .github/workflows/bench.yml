@@ -18,4 +18,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: MONGO_URL=mongodb://127.0.0.1:27017 cargo run --release -p bench | tee bench.txt
+        shell: bash  # with pipefail, so a failed run is red
       - run: cat bench.txt >> "$GITHUB_STEP_SUMMARY"

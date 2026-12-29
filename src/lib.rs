@@ -303,6 +303,7 @@ fn beside(path: &Path, tail: &str) -> PathBuf {
 struct Writer {
     file: sys::Writer,
     unlisted: bool, // the folder may not have the log's name on disk yet
+    broken: bool,   // a write failed: adding after it would damage the middle of the file
 }
 
 const WAITING: u8 = 0;
@@ -331,6 +332,7 @@ pub struct DB {
     queue: Mutex<Queue>,
     news: Condvar,    // writers waiting to hear theirs is down
     arrived: Condvar, // the leader waiting for them to join
+    changing: Mutex<()>, // one `change` at a time, so none is lost
     _lock: sys::Lock,
 }
 
@@ -350,7 +352,7 @@ impl DB {
         // The lock has its own file because compact() replaces the log.
         let lock = sys::lock(&beside(&path, ".lock"))?.ok_or(Error::Busy)?;
         let log = sys::Log::open(&path)?;
-        let writer = Writer { file: log.writer()?, unlisted: true };
+        let writer = Writer { file: log.writer()?, unlisted: true, broken: false };
         let mut state = State {
             by: indexes.iter().map(|f| (f.to_string(), HashMap::new())).collect(),
             path,
@@ -376,6 +378,7 @@ impl DB {
             queue: Mutex::new(Queue { trip: Duration::from_millis(5), ..Queue::default() }),
             news: Condvar::new(),
             arrived: Condvar::new(),
+            changing: Mutex::new(()),
             _lock: lock,
         })
     }
@@ -462,7 +465,12 @@ impl DB {
             batch.iter().for_each(|e| joined.extend_from_slice(&e.line));
             &joined
         };
-        let done = writer.file.append(bytes).and_then(|()| {
+        let added = if writer.broken {
+            Err(std::io::Error::other("an earlier write failed"))
+        } else {
+            writer.file.append(bytes)
+        };
+        let done = added.and_then(|()| {
             if writer.unlisted {
                 // once: the log's name has to survive too
                 sys::sync_dir(&hold(&self.state).path)?;
@@ -470,6 +478,7 @@ impl DB {
             }
             Ok(())
         });
+        writer.broken |= done.is_err();
         #[cfg(not(target_arch = "wasm32"))]
         let trip = left.elapsed();
         #[cfg(target_arch = "wasm32")]
@@ -538,7 +547,28 @@ impl Drop for DB {
     }
 }
 
-/// JSON text to a value, or null if it is not JSON.
-pub fn parse(text: &str) -> Value {
-    serde_json::from_str(text).unwrap_or_default()
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nothing_is_added_after_a_failed_write() {
+        let path = std::env::temp_dir().join(format!("yoho-broken-{}", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let db = DB::open(&path).unwrap();
+        db.put("a", json!({})).unwrap();
+        let before = std::fs::read(&path).unwrap();
+        hold(&db.writer).file = std::fs::File::open(&path).unwrap().into(); // read only: writes fail
+        assert!(db.put("b", json!({})).is_err());
+        assert!(matches!(db.get("a"), Err(Error::Closed)));
+        // a writer that had already queued must not add after the broken line
+        hold(&db.writer).file = std::fs::File::options().append(true).open(&path).unwrap().into();
+        let entry = Arc::new(Entry { line: line(&[b"[\"c\",{}]".to_vec()]), fate: AtomicU8::new(WAITING) });
+        db.commit(&[entry.clone()]);
+        assert_eq!(entry.fate.load(Ordering::Acquire), FAILED);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        drop(db);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(beside(&path, ".lock"));
+    }
 }
