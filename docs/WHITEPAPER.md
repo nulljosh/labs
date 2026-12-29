@@ -1,4 +1,4 @@
-# Shale
+# Yoho
 
 ## Why
 
@@ -38,7 +38,7 @@ the keys fit. This is the idea behind Bitcask.
 ## Indexes
 
 Finding by a field used to read every document. Name the fields you search and
-Shale keeps a list, in memory, of which keys hold which value. `find` then reads
+Yoho keeps a list, in memory, of which keys hold which value. `find` then reads
 only those. The list is rebuilt from the log on open, so it can never disagree
 with what is on disk, and there is no second file to protect.
 

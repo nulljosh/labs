@@ -1,4 +1,4 @@
-"""Shale: a tiny document database on an append-only log. Run this file to check it."""
+"""Yoho: a tiny document database on an append-only log. Run this file to check it."""
 import json
 import os
 

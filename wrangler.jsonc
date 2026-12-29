@@ -1,10 +1,10 @@
 {
-  "name": "shale",
+  "name": "yoho",
   "compatibility_date": "2026-12-17",
   "observability": {
     "enabled": true
   },
-  "routes": [{ "pattern": "shale.jaybulb.com", "custom_domain": true }],
+  "routes": [{ "pattern": "yoho.jaybulb.com", "custom_domain": true }],
   "assets": {
     "directory": "web"
   }

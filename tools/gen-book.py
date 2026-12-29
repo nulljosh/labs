@@ -29,16 +29,16 @@ for n, page in enumerate(pages, 1):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Shale Book</title>
+<title>The Yoho Book</title>
 <meta name="description" content="How a database works, one idea a page.">
 <link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
 <style>main{{max-width:620px}}section{{min-height:82vh;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);font-size:21px;padding:32px 0}}section h2{{margin:0 0 8px}}svg{{width:100%;margin-top:20px;border-radius:14px;background:var(--card)}}small{{color:var(--soft);text-align:center;margin-top:12px}}</style>
 </head>
 <body>
-<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Shale</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="https://github.com/nulljosh/shale">GitHub</a></nav>
+<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
 <main class="wrap">
-<h1>The Shale Book</h1>
+<h1>The Yoho Book</h1>
 <p class="lead">How a database works, one idea a page.</p>
 {body}<p class="cta" style="padding:40px 0"><a class="btn solid" href="/#try">Try it</a><a class="btn" href="/docs/">Read the docs</a></p>
 </main>

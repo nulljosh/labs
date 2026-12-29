@@ -1,6 +1,6 @@
 *.log*
 __pycache__/
-web/shale.py
+web/yoho.py
 
 # wrangler files
 .wrangler

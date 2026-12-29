@@ -1,4 +1,4 @@
-// The demo runs the real shale.py in Pyodide, on an in-memory disk.
+// The demo runs the real yoho.py in Pyodide, on an in-memory disk.
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -6,12 +6,12 @@ addEventListener("load", async () => {
   let py;
   try {
     py = await loadPyodide();
-    const source = await fetch("/shale.py");
-    if (!source.ok) throw new Error("shale.py missing");
-    py.FS.writeFile("shale.py", await source.text());
+    const source = await fetch("/yoho.py");
+    if (!source.ok) throw new Error("yoho.py missing");
+    py.FS.writeFile("yoho.py", await source.text());
     py.runPython(`
 import json
-from shale import DB
+from yoho import DB
 db = DB("demo.log")
 
 def run(action, key, text):

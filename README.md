@@ -1,9 +1,11 @@
-<img src="web/og.png" alt="Shale, a database you can read">
+<img src="web/og.png" alt="Yoho, a database you can read">
 
 A small document database in one Python file. Every write is a new line at the end of a log, and nothing already written is changed.
 
+Named after Yoho National Park in BC, where the Burgess Shale has kept what landed in it for half a billion years.
+
 ```python
-from shale import DB
+from yoho import DB
 
 db = DB("apps.log")
 db.put("1", {"app": "nimble", "kind": "web"})
@@ -22,7 +24,7 @@ db.compact()
 
 ## Install
 
-Copy `shale.py` next to your code. It needs Python 3 on a Mac or Linux. `python3 shale.py` checks it.
+Copy `yoho.py` next to your code. It needs Python 3 on a Mac or Linux. `python3 yoho.py` checks it.
 
 ## Limits
 
