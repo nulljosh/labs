@@ -1,8 +1,19 @@
 # Shale
 
-A small document database, built to learn how databases work. All of it is `shale.py`, standard library only.
+A small document database. All of it is `shale.py`, standard library only.
+Read `docs/SOUL.md` before changing behaviour.
 
+## Commands
 - Check: `python3 shale.py`. It must print `ok`.
-- One roadmap step per change, explained in plain words in `WHITEPAPER.md`.
-- Never trade away crash safety for speed.
-- Site: `web/`, book text in `book/book.md`. Ship with `./deploy.sh`. A push alone deploys nothing.
+- Ship the site: `tools/deploy.sh`. A push alone deploys nothing.
+
+## Rules
+- Never trade crash safety for speed.
+- One `docs/ROADMAP.md` step per change, explained in plain words in `docs/WHITEPAPER.md`.
+- Every new promise gets a check in `_check()` that breaks it on purpose.
+- No speed claims without a benchmark in the repo.
+
+## Traps
+- On a Mac `fsync` is not enough; `_sync` uses `F_FULLFSYNC`.
+- `web/demo.js` runs `shale.py` in Pyodide, where `fcntl` is missing.
+- Book text is `book/book.md`; `web/book/index.html` is generated from it.

@@ -1,12 +1,6 @@
-<img src="icon.svg" width="80" height="80" alt="Shale icon">
+<img src="web/og.png" alt="Shale, a database you can read">
 
-![version](https://img.shields.io/badge/version-v0.3.0-blue) [![tests](https://github.com/nulljosh/shale/actions/workflows/test.yml/badge.svg)](https://github.com/nulljosh/shale/actions/workflows/test.yml) ![license](https://img.shields.io/badge/license-MIT-green)
-
-**Try it: [shale.jaybulb.com](https://shale.jaybulb.com)**, with the [book](https://shale.jaybulb.com/book/) and [docs](https://shale.jaybulb.com/docs/).
-
-A small document database, built to understand how they work. It behaves a bit like MongoDB and stores everything in a file that only gets added to.
-
-Named after shale, the rock that builds up in layers and gets compacted. BC's Burgess Shale still shows what landed in it half a billion years ago.
+A small document database in one Python file. Every write is a new line at the end of a log, and nothing already written is changed.
 
 ```python
 from shale import DB
@@ -19,14 +13,23 @@ db.put("1", None)  # delete
 db.compact()
 ```
 
-`python3 shale.py` checks it. Python only, nothing to install, Mac and Linux.
-
 ## Features
 
-Writes are on disk before `put` returns, and a half-written last line is dropped on the next open. `compact()` throws away old versions without ever risking the good copy. Only file positions live in memory, so the documents can be bigger than RAM.
+- **Durable.** A write is on disk before `put` returns.
+- **Crash safe.** A half-written last line is dropped on the next open, and compaction swaps in the new file all at once.
+- **Light.** Only keys and file positions live in memory, so documents can be bigger than RAM.
+- **Plain.** The data is JSON lines. The code is standard library only.
 
-## How it works
+## Install
 
-![How Shale works](architecture.svg)
+Copy `shale.py` next to your code. It needs Python 3 on a Mac or Linux. `python3 shale.py` checks it.
 
-More in the [whitepaper](WHITEPAPER.md). What is next is in the [roadmap](roadmap.md).
+## Limits
+
+One process at a time, `find` reads every document, and there are no transactions yet. It is for learning, so keep your real data somewhere else.
+
+## Docs
+
+[Soul](docs/SOUL.md) · [How it works](docs/WHITEPAPER.md) · [Roadmap](docs/ROADMAP.md)
+
+MIT licensed.
