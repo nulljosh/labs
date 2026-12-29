@@ -3,7 +3,8 @@ name: bench
 # Yoho against SQLite and MongoDB on one clean machine. The table is on the run's summary page.
 on:
   push:
-    branches: [speed]
+    branches: [main]
+    paths: [src/**, tools/bench.py, .github/workflows/bench.yml]
   workflow_dispatch:
 
 jobs:
