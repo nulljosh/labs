@@ -341,19 +341,22 @@ def check_saved_index(folder):
     assert raises(ValueError, lambda: DB(path)) and read(path) == bad
 
     # A disk that rots changes no time stamp. The damage is found before it is handed out,
-    # and before anything is written after it.
-    write(path, full)
-    os.remove(path + ".idx")
-    state(path)
-    stamp = os.stat(path).st_mtime_ns
-    write(path, bad)
-    os.utime(path, ns=(stamp, stamp))
-    db = DB(path)
-    assert db.saved and db.get("3") == {"n": 333}  # this record still checks out
-    for harm in (lambda: db.get("49"), lambda: db.put("new", {}), lambda: db.query("count"),
-                 db.compact, lambda: db.get("49")):
-        assert raises(ValueError, harm) and read(path) == bad
-    db.close()
+    # and before anything is written after it. In the last line too: it was once finished.
+    for key, old, new in (("49", b'"n": 49', b'"n": 94'), ("caf\u00e9", b'"n": -1', b'"n": -9')):
+        write(path, full)
+        os.remove(path + ".idx")
+        state(path)
+        stamp = os.stat(path).st_mtime_ns
+        spot = full.rindex(old)
+        bad = full[:spot] + new + full[spot + len(old):]
+        write(path, bad)
+        os.utime(path, ns=(stamp, stamp))
+        db = DB(path)
+        assert db.saved and db.get("3") == {"n": 333}  # this record still checks out
+        for harm in (lambda: db.get(key), lambda: db.put("new", {}), lambda: db.query("count"),
+                     db.compact, lambda: db.get(key)):
+            assert raises(ValueError, harm) and read(path) == bad, key
+        db.close()
     os.remove(path)
     os.remove(path + ".idx")
 

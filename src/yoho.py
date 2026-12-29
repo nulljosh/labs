@@ -372,7 +372,7 @@ class DB:
         self._unmap()  # an unfinished last line may be cut off
         self.index, self.end = {}, 0
         try:
-            self._replay()
+            self._replay(end)
         except BaseException:
             del self.index  # still unread, so the next call tries, and fails, again
             self.end = end
@@ -413,14 +413,15 @@ class DB:
             self.map = mmap.mmap(self.f.fileno(), 0, access=mmap.ACCESS_READ)
         return self.map
 
-    def _replay(self):
+    def _replay(self, sure=0):
+        # sure: this much of the log was whole when its index was saved
         with open(self.path, "rb") as log:
             for line in log:
                 if _whole(line):
                     self._apply(line)
                 # Only the last write can be unfinished. Anything else was confirmed
                 # once (or predates checksums), so stop instead of throwing data away.
-                elif log.read(1) or (line.startswith(b"[") and line.endswith(b"\n")):
+                elif self.end < sure or log.read(1) or (line.startswith(b"[") and line.endswith(b"\n")):
                     raise ValueError(f"{self.path} is damaged at byte {self.end}")
         self.f.truncate(self.end)
 
