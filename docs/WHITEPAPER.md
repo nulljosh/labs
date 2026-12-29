@@ -83,17 +83,21 @@ The `bench` workflow reruns it.
 
 | Per second | Yoho | SQLite | MongoDB |
 |---|---|---|---|
-| Load, 1,000 per commit | 366,039 | 326,008 | 237,337 |
-| Write, one per commit | 6,502 | 4,496 | 4,232 |
-| Write, 8 threads at once | 3,613 | 734 | 3,666 |
-| Read by key | 381,782 | 233,016 | 6,590 |
-| Scan for a match | 9,835,988 | 3,928,152 | 7,056,657 |
-| Open, ms | 11 | 0.3 | 3.3 |
+| Load, 1,000 per commit | 380,740 | 331,653 | 233,665 |
+| Write, one per commit | 6,626 | 4,585 | 4,266 |
+| Write, 8 threads at once | 3,470 | 730 | 3,797 |
+| Read by key | 373,785 | 239,263 | 6,649 |
+| Scan for a match | 9,823,791 | 3,913,521 | 6,795,891 |
+| Open, ms | 1.7 | 0.3 | 3.1 |
 
-Yoho leads on loading, single writes, reading by key and counting matches, and is level
-with MongoDB on 8 writers. It loses opening, because it reads and checks the whole log
-while SQLite reads almost nothing. On a Mac with a slow drive, writes are decided by the
-drive and come out much closer.
+Yoho leads on loading, single writes, reading by key and counting matches. Writes swing
+from run to run: MongoDB was a little ahead with 8 threads here and behind in others, and
+SQLite has loaded faster in one. SQLite opens first, because Yoho checks the whole log
+before trusting it.
+
+The open row is after a clean `close()`, which leaves a sorted copy of the index beside
+the log. It is used only if the log's checksum still matches. After a crash, or if the
+copy is missing, Yoho reads the whole log, which takes about eight times as long.
 
 The scan row counts the documents whose text field equals a value, five times over.
 Yoho looks for the bytes in compiled code, with no Python step per document, and keeps
