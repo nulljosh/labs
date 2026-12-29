@@ -6,24 +6,27 @@
 <meta name="robots" content="noindex">
 <title>{{.Title}} {{.Status}}</title>
 <style>
-:root{--bg:#fff;--ink:#0b0d10;--mid:#5b6573;--dim:#8a94a3;--line:#e3e7ec;--over:#d92d20}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--ink:#f2f4f7;--mid:#a3adba;--dim:#6b7684;--line:#222830;--over:#ff5c4d}}
+/*fonts*/
+:root{--bg:#fff;--ink:#0b0d10;--mid:#5b6573;--dim:#657182;--line:#e3e7ec;--over:#d92d20}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--ink:#f2f4f7;--mid:#a3adba;--dim:#8a95a4;--line:#222830;--over:#ff5c4d}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;padding:32px}
 main{margin:auto 0;max-width:640px;width:100%;align-self:center}
-svg{display:block;width:100%;height:48px;margin-bottom:32px}
-svg path{fill:none;stroke:var(--line);stroke-width:2}
-svg .live{stroke:{{if .Over}}var(--over){{else}}var(--ink){{end}}}
-h1{font-size:clamp(44px,11vw,88px);line-height:.95;letter-spacing:-.045em;font-weight:800;margin:0 0 24px}
+.line{display:block;width:100%;height:48px;margin-bottom:28px}
+.line path{fill:none;stroke:var(--line);stroke-width:2}
+.line .live{stroke:{{if .Over}}var(--over){{else}}var(--ink){{end}}}
+h1{font-size:clamp(44px,11vw,88px);line-height:.95;font-family:"Chud Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.012em;font-weight:800;margin:0 0 24px}
 p{font-size:19px;color:var(--mid);margin:0;max-width:34em}
 footer{max-width:640px;width:100%;align-self:center;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim);border-top:1px solid var(--line);padding-top:16px}
 footer b{color:var(--ink);font-weight:600}
+.face{display:block;width:190px;height:auto;margin:0;overflow:hidden}
 </style>
 </head>
 <body>
 <main>
-<svg viewBox="0 0 640 48" preserveAspectRatio="none" aria-hidden="true">
+{{if .Over}}<!--doom-->{{else}}<!--chud-->{{end}}
+<svg class="line" viewBox="0 0 640 48" preserveAspectRatio="none" aria-hidden="true">
 {{if .Over}}<path class="live" d="M0 24H640"/>{{else}}<path d="M0 24H640"/><path class="live" d="M0 24H250l10-16 12 32 10-24 8 8H640"/>{{end}}
 </svg>
 <h1>{{.Title}}</h1>

@@ -213,7 +213,7 @@ func human(n int64) string {
 var reportTmpl = template.Must(template.New("report.html").Funcs(template.FuncMap{
 	"size": human,
 	"cost": func(n int64, perGB float64) string { return fmt.Sprintf("$%.2f", gigabytes(n)*perGB) },
-}).ParseFS(webFS, "web/report.html"))
+}).Parse(webPage("report.html", allWeights...)))
 
 func cmdReport(args []string) error {
 	f := flag.NewFlagSet("report", flag.ExitOnError)
