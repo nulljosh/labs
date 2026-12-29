@@ -2,7 +2,7 @@
 (() => {
   const canvas = document.getElementById("rock"), ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const tones = ["#ffd21f", "#7fd0ff", "#0d6bbd", "#c4362f", "#14456f"];
+  const tones = ["#ffab85", "#8fc0ff", "#2a63c4", "#e8664a", "#12316f"];
   const H = 22;
   let layers = [], width = 0, frame = 0;
 
@@ -28,7 +28,7 @@
       ctx.lineTo(width + 40, l.y + H + 6);
       ctx.lineTo(0, l.y + H + 6);
       ctx.fill();
-      ctx.fillStyle = !fresh.has(i) ? getComputedStyle(canvas).color : "ab".includes(l.key) ? "#062a4a" : "#fff";
+      ctx.fillStyle = !fresh.has(i) ? getComputedStyle(canvas).color : "ab".includes(l.key) ? "#0e1a33" : "#fff";
       ctx.font = "12px ui-monospace, Menlo, monospace";
       ctx.fillText(l.key, 16 + (i * 53) % Math.max(width - 32, 1), l.y + 16);
     });

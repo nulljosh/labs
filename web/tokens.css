@@ -3,12 +3,13 @@
 @font-face{font-family:Burgess;font-weight:600;font-display:swap;src:url(/fonts/Burgess-Semibold.woff2) format("woff2")}
 @font-face{font-family:Burgess;font-weight:700;font-display:swap;src:url(/fonts/Burgess-Bold.woff2) format("woff2")}
 @font-face{font-family:Burgess;font-weight:800;font-display:swap;src:url(/fonts/Burgess-Heavy.woff2) format("woff2")}
-/* Blue and yellow, from clrs.cc. --field is the blue behind the hero, --press the yellow of buttons, --brand the
-   blue of words. --sqlite red and --mongo green stand for the others. --tint marks what is Yoho's. */
-:root{color-scheme:light dark;--bg:#fff;--ink:#062a4a;--soft:#45617c;--card:#eef6fd;--line:#cddfef;--tint:#dcedfc;
---field:#0d5c9f;--on-field:#fff;--soft-field:#d5eaff;--press:#ffd21f;--on-press:#062a4a;
---brand:#0a63b0;--sqlite:#c4362f;--mongo:#177a3c;--sun:#ffd21f;--stop:#c4362f;--code:#062a4a;--on-code:#e6f3ff;--accent:var(--brand)}
-@media(prefers-color-scheme:dark){:root{--bg:#06182b;--ink:#f1f8ff;--soft:#a8c3dc;--card:#0d2844;--line:#234466;--tint:#11355a;
---field:#0c4d86;--brand:#6cc2ff;--sqlite:#ff8a80;--mongo:#55d67a;--stop:#ff8a80;--code:#0d2844}}
+/* Blue and peach, after the Blackcomb and Talli pages. --field is the sky behind the hero, --peach the
+   second half of the headline, --press the buttons, --brand the
+   colour of Yoho's words. --sqlite coral and --mongo green stand for the others. --tint marks what is Yoho's. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#0e1a33;--soft:#56657f;--card:#f2f6fc;--line:#dbe5f4;--tint:#e3eefe;
+--field:#123a86;--on-field:#fff;--soft-field:#d4e4ff;--peach:#ffc4a1;--press:#1463e0;--on-press:#fff;
+--brand:#1463e0;--sqlite:#c4461f;--mongo:#17804a;--sun:#ffab85;--stop:#d9392c;--code:#123a86;--on-code:#eaf2ff;--accent:var(--brand)}
+@media(prefers-color-scheme:dark){:root{--bg:#081124;--ink:#f2f6ff;--soft:#a9bbdb;--card:#101d3a;--line:#223459;--tint:#152a55;
+--field:#0d2c6b;--press:#4c93ff;--on-press:#04102a;--brand:#7db4ff;--sqlite:#ff9d7a;--mongo:#55d695;--stop:#ff8f80;--code:#101d3a}}
 :root{--font:Burgess,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;
 --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:80px;--round-s:12px;--round-m:20px;--round-l:28px;--round-full:999px}
