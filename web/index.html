@@ -135,7 +135,18 @@ show title, stars</pre></div>
 <p class="note" style="text-align:center">All three give the same two poems.</p>
 
 <h2>Fast.</h2>
-<!-- race -->
+<p>Per second, more is better. Every engine waits for the drive on each save.</p>
+<table class="race">
+  <tr><th></th><th>Yoho</th><th>SQLite</th><th>MongoDB</th></tr>
+  <tr><td>Load, 1,000 at a time</td><td class="best">713,410</td><td>521,152</td><td>117,066</td></tr>
+  <tr><td>Save one at a time</td><td>2,487</td><td class="best">2,663</td><td>1,697</td></tr>
+  <tr><td>Save, 8 at once</td><td class="best">25,805</td><td>3,848</td><td>5,440</td></tr>
+  <tr><td>Read by name</td><td class="best">1,485,637</td><td>276,008</td><td>6,355</td></tr>
+  <tr><td>Count matches</td><td class="best">63,541,285</td><td>4,678,297</td><td>6,284,337</td></tr>
+  <tr><td>Open (ms, less is better)</td><td class="best">0.04</td><td>0.32</td><td>2.26</td></tr>
+</table>
+<p class="note">From <a href="https://github.com/nulljosh/yoho/actions/runs/52547310271">one GitHub machine</a>, 20,000 small documents, middle of five rounds. SQLite and MongoDB do far more than Yoho.</p>
+
 <h2>What it does.</h2>
 <div class="cards tiles">
   <div><h3>Talk to it.</h3><p><code>save pan with stars 5</code></p></div>

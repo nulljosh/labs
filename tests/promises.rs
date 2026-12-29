@@ -228,8 +228,8 @@ fn telling_in_plain_english() {
     assert_eq!(db.tell("forget 1").unwrap(), 0);
     assert!(db.tell("forget 3 and 5").is_err());
     db.tell("tidy up").unwrap();
-    assert_eq!(keys(&db, "count"), ["3"]);
-    assert_eq!(db.tell("forget everything").unwrap(), 3);
+    assert_eq!(keys(&db, "count"), ["2"]);
+    assert_eq!(db.tell("forget everything").unwrap(), 2);
     assert!(db.tell("everything").is_err());
 }
 

@@ -82,6 +82,7 @@ version = "0.0.0"
 dependencies = [
  "mongodb",
  "rusqlite",
+ "serde_json",
  "yoho",
 ]
 
