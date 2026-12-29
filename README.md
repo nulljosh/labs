@@ -32,7 +32,7 @@ Copy `src/yoho.py` next to your code. It needs Python 3.8 or newer on a Mac or L
 
 ## Limits
 
-One process at a time, though its threads can share. Keys must fit in memory, and opening reads the whole log. It is young, so keep a copy of anything you cannot lose.
+One process at a time, though its threads can share. Keys must fit in memory. It is young, so keep a copy of anything you cannot lose.
 
 ## Build
 

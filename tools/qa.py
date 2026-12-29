@@ -38,8 +38,9 @@ with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome", args=args)
     errors = []
 
-    def open_page(width, height, scheme="light"):
-        page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme)
+    def open_page(width, height, scheme="light", motion="reduce"):  # still, so checks need no timers
+        page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme,
+                                reduced_motion=motion)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: m.type == "error" and errors.append(m.text))
         page.on("response", lambda r: r.status >= 400 and errors.append(f"{r.status} {r.url}"))
@@ -91,6 +92,25 @@ with sync_playwright() as p:
     page.fill("#doc", "[1]")
     press("Put")
     check("a bad document explains itself", "a document looks like" in say() and lines() == 2, say())
+
+    page.locator("#log div").first.click()
+    check("a line explains itself", "Live." in say() or "old line" in say(), say())
+    page.locator("#index div").first.click()
+    check("an index row explains itself", "starting at byte" in say(), say())
+
+    moving = open_page(900, 900, motion="no-preference")
+    moving.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+    moving.wait_for_function("document.querySelector('#tour').textContent.includes('Stop')", timeout=180000)
+    moving.wait_for_function("document.querySelector('#say').textContent.includes('new line on top')", timeout=30000)
+    check("the tour plays by itself", moving.locator("#log div").count() == 4, moving.locator("#log div").count())
+    moving.wait_for_function("document.querySelector('#say').textContent.includes('broken line')", timeout=60000)
+    moving.wait_for_function("document.querySelector('#say').textContent.includes('Your turn')", timeout=30000)
+    check("the tour ends with only live lines", moving.locator("#log .dead, #log .torn").count() == 0,
+          moving.inner_text("#log"))
+    moving.click("#tour")
+    moving.click("#key")
+    check("a touch stops the tour", "Watch" in moving.inner_text("#tour"), moving.inner_text("#tour"))
+    moving.close()
 
     page.locator("#both").click()
     page.wait_for_function("/answer|bug|did not/.test(document.querySelector('#same').textContent)", timeout=180000)

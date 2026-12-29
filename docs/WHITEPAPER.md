@@ -16,8 +16,8 @@ written is changed.
 9a1c33d0	["josh", {"name": "Joshua"}]
 ```
 
-That makes writing fast and recovery simple. Opening the database reads the file
-from the top, and the last line for each key wins.
+That makes writing fast and recovery simple. Reading the file from the top, the
+last line for each key wins.
 
 ## Surviving a crash
 
@@ -70,6 +70,16 @@ that hold them. If the first step is a `where` with
 no `or` that tests `_key` or an indexed field, only those documents are read. That
 is the whole planner. The [language](QUERY.md) has its own page.
 
+## Opening
+
+`close()` leaves a hash table of the index beside the log. The next open reads
+neither: a key is looked up in the table where it lies, and its record is checked
+against its own checksum before it is returned. The first write or search checks
+the whole log and builds the index in memory. So nothing unchecked is ever handed
+out, and nothing is added to a damaged log. The table is used only if the log is
+the same file, the same length and unchanged since. Otherwise, as after a crash,
+the log is read from the top.
+
 ## Sharing
 
 A lock file keeps a second process out, because opening could cut off a line the
@@ -117,8 +127,8 @@ moves to Rust, which keeps memory mistakes out of a program that guards data.
 
 ## Limits
 
-Keys and indexes must fit in memory. Opening reads the whole log. Checksums are
-checked on open, not on every read. A query without an index reads every document.
+Keys and indexes must fit in memory. After a crash, opening reads the whole log.
+A query without an index reads every document.
 
 ## The road not taken
 
