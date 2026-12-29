@@ -302,16 +302,13 @@ class DB:
             self.close(save=False)
             raise
 
-    @property
-    def index(self):  # key -> (record start, record length)
-        if self._index is None:
-            self._index = self.saved.load()
-            self.saved = None
-        return self._index
-
-    @index.setter
-    def index(self, keys):
-        self._index = keys
+    def __getattr__(self, name):
+        # self.index is key -> (record start, record length). After an open from a saved
+        # index it does not exist until something needs it; then it is built, once.
+        if name != "index" or not self.__dict__.get("saved"):
+            raise AttributeError(name)
+        self.index, self.saved = self.saved.load(), None
+        return self.index
 
     def _recall(self):
         # Use the saved index if it is whole and describes exactly this log.
@@ -330,7 +327,8 @@ class DB:
             self._unmap()
             self.end = 0
             return False
-        self.saved, self.index = _Saved(data, count), None
+        self.saved = _Saved(data, count)
+        del self.index
         return True
 
     def _remember(self):
