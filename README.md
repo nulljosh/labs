@@ -20,15 +20,26 @@ go build -o chudflare .
 go test ./...
 ```
 
+## Host a site on your own server
+
+```sh
+deploy/up.sh root@203.0.113.5 example.com ./public you@example.com
+```
+
+Point the name at a Linux server first. The script copies the folder up, starts chudflare, and gets a free certificate from Let's Encrypt, whose terms you accept by running it. Run it again to update the site or add another one.
+
 ## Settings
 
 | Key | Meaning |
 |---|---|
-| `listen`, `tls_listen` | Where visitors connect. TLS needs `cert` and `key` on a site |
+| `listen`, `tls_listen` | Where visitors connect |
+| `auto_tls`, `acme_email` | Get and renew certificates for every site listed by its full name |
+| `cert`, `key` | Or bring your own, per site. Wildcards need this |
 | `admin`, `admin_token` | Dashboard address. Off localhost it needs a token |
 | `cache_mb` | Memory for saved copies |
 | `trust_proxy` | Set when another proxy is in front |
 | `host`, `origin` | A name, `*.name` or `*`, and the server behind it |
+| `folder` | Instead of `origin`: serve this folder. Hidden files are never sent |
 | `cache`, `default_ttl` | Save what the server allows; seconds for static files with no headers |
 | `keep_pages` | Put HTML aside for when the server is down |
 | `rate_limit` | Requests per minute per visitor |
