@@ -3,12 +3,12 @@
 @font-face{font-family:Burgess;font-weight:600;font-display:swap;src:url(/fonts/Burgess-Semibold.woff2) format("woff2")}
 @font-face{font-family:Burgess;font-weight:700;font-display:swap;src:url(/fonts/Burgess-Bold.woff2) format("woff2")}
 @font-face{font-family:Burgess;font-weight:800;font-display:swap;src:url(/fonts/Burgess-Heavy.woff2) format("woff2")}
-/* From clrs.cc, darkened or lightened where words need it. --brand is Yoho's orange, --navy the ground behind it,
-   --sqlite blue and --mongo green stand for the others, --sun and --stop are for small things. */
-:root{color-scheme:light dark;--bg:#fff;--ink:#0b1f35;--soft:#4b5f75;--card:#f1f5fa;--line:#d5dfea;
---navy:#001f3f;--on-navy:#fff;--soft-navy:#b9cde3;--orange:#ff851b;--on-orange:#001f3f;
---brand:#b04a00;--sqlite:#0062b8;--mongo:#187a28;--sun:#ffdc00;--stop:#d42a20;--accent:var(--brand)}
-@media(prefers-color-scheme:dark){:root{--bg:#000a14;--ink:#f3f7fb;--soft:#a9bbce;--card:#0c1c2d;--line:#24394f;
---navy:#00264d;--brand:#ff9d47;--sqlite:#5cb3ff;--mongo:#2ecc40;--stop:#ff6a61}}
+/* Blue and yellow, from clrs.cc. --field is the blue behind the hero, --press the yellow of buttons, --brand the
+   blue of words. --sqlite red and --mongo green stand for the others. --tint marks what is Yoho's. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#062a4a;--soft:#45617c;--card:#eef6fd;--line:#cddfef;--tint:#dcedfc;
+--field:#0d5c9f;--on-field:#fff;--soft-field:#d5eaff;--press:#ffd21f;--on-press:#062a4a;
+--brand:#0a63b0;--sqlite:#c4362f;--mongo:#177a3c;--sun:#ffd21f;--stop:#c4362f;--code:#062a4a;--on-code:#e6f3ff;--accent:var(--brand)}
+@media(prefers-color-scheme:dark){:root{--bg:#06182b;--ink:#f1f8ff;--soft:#a8c3dc;--card:#0d2844;--line:#234466;--tint:#11355a;
+--field:#0c4d86;--brand:#6cc2ff;--sqlite:#ff8a80;--mongo:#55d67a;--stop:#ff8a80;--code:#0d2844}}
 :root{--font:Burgess,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;
 --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:80px;--round-s:12px;--round-m:20px;--round-l:28px;--round-full:999px}

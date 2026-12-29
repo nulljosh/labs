@@ -2,7 +2,7 @@
 (() => {
   const canvas = document.getElementById("rock"), ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const tones = ["#ffdc00", "#ff851b", "#0074d9", "#d42a20", "#23486f"];
+  const tones = ["#ffd21f", "#7fd0ff", "#0d6bbd", "#c4362f", "#14456f"];
   const H = 22;
   let layers = [], width = 0, frame = 0;
 
@@ -20,16 +20,15 @@
       const home = height - (i + 1) * H;
       l.y = still ? home : l.y + (home - l.y) * .22;
       if (Math.abs(l.y - home) > .5) moving = true; else l.y = home;
-      ctx.globalAlpha = fresh.has(i) ? 1 : .28;
-      ctx.fillStyle = tones["abcde".indexOf(l.key)];
+      // an old layer goes flat grey: a faded colour looks muddy
+      ctx.fillStyle = fresh.has(i) ? tones["abcde".indexOf(l.key)] : getComputedStyle(canvas).getPropertyValue("--line");
       ctx.beginPath();
       ctx.moveTo(0, l.y + H);
       for (let x = 0; x <= width + 40; x += 40) ctx.lineTo(x, l.y + Math.sin(x / 130 + l.seed) * 4);
       ctx.lineTo(width + 40, l.y + H + 6);
       ctx.lineTo(0, l.y + H + 6);
       ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = !fresh.has(i) ? getComputedStyle(canvas).color : "ab".includes(l.key) ? "#1d1d1f" : "#fff";
+      ctx.fillStyle = !fresh.has(i) ? getComputedStyle(canvas).color : "ab".includes(l.key) ? "#062a4a" : "#fff";
       ctx.font = "12px ui-monospace, Menlo, monospace";
       ctx.fillText(l.key, 16 + (i * 53) % Math.max(width - 32, 1), l.y + 16);
     });

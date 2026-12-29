@@ -14,14 +14,15 @@ h2{font-weight:600;font-size:clamp(28px,6vw,44px);letter-spacing:-.012em;line-he
 .lead{font-size:clamp(18px,3.5vw,22px);color:var(--soft);text-align:center;max-width:34em;margin:0 auto 24px}
 .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn,button{font:inherit;font-size:15px;border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:0 24px;height:48px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.btn.solid,button.solid{background:var(--orange);color:var(--on-orange)}
+.btn.solid,button.solid{background:var(--press);color:var(--on-press)}
 button:disabled{opacity:.45;cursor:default}
 pre{background:var(--card);border-radius:20px;padding:16px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/20px var(--mono)}
 code{font-family:var(--mono);font-size:.92em}
 @media(max-width:499px){pre{font-size:12px}}
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.cards>div{--c:var(--brand);background:color-mix(in srgb,var(--c) 11%,var(--bg));border-top:6px solid var(--c);border-radius:28px;padding:8px 24px}
-.cards>div:nth-child(2){--c:var(--sqlite)}.cards>div:nth-child(3){--c:var(--brand)}.cards>div:nth-child(4){--c:var(--sun);background:var(--card)}
+.cards>div{background:var(--card);border-radius:28px;padding:8px 24px}
+.cards h3{color:var(--brand)}
+.cards>div:first-child{background:var(--tint)}
 footer{margin-top:90px}
 footer canvas{display:block;width:100%;height:260px;touch-action:manipulation;cursor:pointer}
 .dig{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}
@@ -30,3 +31,4 @@ footer canvas{display:block;width:100%;height:260px;touch-action:manipulation;cu
 .dir h3{font-size:14px;margin:0 0 6px;color:var(--brand)}
 .dir a{display:flex;align-items:center;min-height:44px;color:var(--soft);text-decoration:none;font-size:15px}
 .fine{color:var(--soft);font-size:13px;text-align:center;padding:30px 0}
+main>pre{background:var(--code);color:var(--on-code)}

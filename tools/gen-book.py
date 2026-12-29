@@ -5,7 +5,7 @@ import pathlib
 import re
 
 root = pathlib.Path(__file__).resolve().parent.parent
-tones = ["#ffdc00", "#ff851b", "#0074d9", "#d42a20", "#23486f"]
+tones = ["#ffd21f", "#7fd0ff", "#0d6bbd", "#c4362f", "#14456f"]
 
 
 def art(n):
@@ -36,7 +36,7 @@ for n, page in enumerate(pages, 1):
 <style>main{{max-width:620px}}section{{min-height:82vh;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);font-size:21px;padding:32px 0}}section h2{{margin:0 0 8px}}svg{{width:100%;margin-top:20px;border-radius:14px;background:var(--card)}}small{{color:var(--soft);text-align:center;margin-top:12px}}</style>
 </head>
 <body>
-<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
+<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="/brand/">Brand</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
 <main class="wrap">
 <h1>The Yoho Book</h1>
 <p class="lead">How a database works, one idea a page.</p>

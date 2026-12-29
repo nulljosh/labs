@@ -77,23 +77,23 @@ first one is still writing. Threads can share one database.
 
 ## Speed
 
-From `tools/bench.py` on a shared iMac: macOS 13, a Fusion Drive, 20,000 small
-documents, every engine told to wait for the drive on each commit. The drive's speed
-varied about tenfold between runs, so compare along a row, not with another run.
+From `tools/bench.py` on a GitHub Ubuntu runner: Python 3.13, SQLite 3.45, MongoDB 8,
+20,000 small documents, every engine told to wait for the drive on each commit.
+The `bench` workflow reruns it.
 
 | Per second | Yoho | SQLite | MongoDB |
 |---|---|---|---|
-| Load, 1,000 per commit | 34,899 | 48,644 | 36,337 |
-| Write, one per commit | 50 | 56 | 55 |
-| Write, 8 threads at once | 455 | 46 | 274 |
-| Read by key | 147,486 | 99,638 | 2,070 |
-| Scan for a match | 286,926 | 1,862,503 | 2,257,245 |
-| Open, ms | 25 | 0.6 | 6.8 |
+| Load, 1,000 per commit | 240,995 | 210,222 | 172,022 |
+| Write, one per commit | 3,283 | 2,576 | 1,929 |
+| Write, 8 threads at once | 3,120 | 711 | 2,532 |
+| Read by key | 244,024 | 129,119 | 3,247 |
+| Scan for a match | 1,479,161 | 2,633,034 | 4,248,094 |
+| Open, ms | 17 | 0.4 | 4.2 |
 
-One writer is held back by the drive, whatever the database. With eight, what
-counts is how well they share its waits, which is group commit. Reads by key
-stay inside one Python process, with no SQL to plan and no server to ask. Scans
-and opening are where Python costs the most.
+Yoho leads on writing and on reading by key. It loses full scans, because the others
+match documents in compiled code, and opening, because it reads and checks the whole
+log while SQLite reads almost nothing. On a Mac with a slow drive, writes are decided
+by the drive and come out much closer.
 
 ## Why Python, and when not
 

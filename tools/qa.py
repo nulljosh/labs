@@ -63,7 +63,7 @@ with sync_playwright() as p:
     frame()
     check("starts with three lines, one old", (lines(), dead()) == (3, 1), (lines(), dead()))
     page.locator("#ask button").click()
-    check("default query answers", say() == '[{"_key": "nimble", "kind": "mac"}]', say())
+    check("default query answers", say() == '[{"kind": "mac", "_key": "nimble"}]', say())
     frame()
     page.fill("#key", "bugle")
     page.fill("#doc", '{"kind": "web"}')

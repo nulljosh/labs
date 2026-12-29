@@ -234,8 +234,14 @@ def check_queries(folder):
                     'where a = "x" sort a']:
             assert raises(ValueError, lambda: db.query(bad)), bad
 
-        reads, raw = [], db._raw
-        db._raw = lambda key: reads.append(key) or raw(key)
+        reads, real = [], yoho.json.loads  # which documents get unpacked
+
+        def spy(data):
+            if isinstance(data, bytes):
+                reads.append(real(data)[0])
+            return real(data)
+
+        yoho.json.loads = spy
         db.query("limit 1")
         assert len(reads) == 1  # stops as soon as it has enough
         reads.clear()
@@ -244,7 +250,7 @@ def check_queries(folder):
         if indexes:
             reads.clear()
             assert db.find(by="lin") and reads == ["p3"]  # only the match was read
-        db._raw = raw
+        yoho.json.loads = real
 
         db.put("p3", {"title": "Fog", "by": "ada"})  # moves from one value to another
         db.put("p1", None)
@@ -269,6 +275,39 @@ def check_queries(folder):
     db.close()
 
 
+def check_counting(folder):
+    # Counting from the bytes must agree with unpacking every document.
+    path = os.path.join(folder, "count")
+    docs = {
+        "flat": {"kind": "ios"},
+        "other": {"kind": "web"},
+        "nested": {"kind": "web", "old": {"kind": "ios"}},
+        "inside": {"old": {"kind": "ios"}},
+        "listed": {"kind": ["ios"]},
+        "quoted": {"note": '"kind": "ios"'},
+        "brace{": {"kind": "ios"},
+        "twice": {True: "x", "true": "y"},
+        "lookalike": {'x"kind': "ios"},  # its escaped name ends in the very bytes we look for
+        "accent": {"kind": "ios", "name": "caf\u00e9"},
+    }
+    for indexes in ((), ("kind",)):
+        db = DB(path, indexes=indexes)
+        ask = lambda field, text: db.query(f"where {field} = $t | count", t=text)
+        assert ask("kind", "ios") == 0 or indexes  # an empty log, then the same one again
+        db.put_all(docs)
+        for field, text in (("kind", "ios"), ("kind", "web"), ("true", "x"), ("true", "y"), ("kind", "no")):
+            slow = sum(db.get(key).get(field) == text for key in db.index)
+            assert ask(field, text) == slow == len(db.find(**{field: text})), (field, text)
+        db.put("flat", {"kind": "web"})  # the log grows past what was mapped, and old lines stop counting
+        db.put("late", {"kind": "ios"})
+        assert ask("kind", "ios") == 3 and db.get("late") == {"kind": "ios"}
+        db.compact()
+        assert ask("kind", "ios") == 3 and db.get("flat") == {"kind": "web"}
+        db.close()
+        assert raises(ValueError, lambda: db.get("late"))  # closed means closed
+        os.remove(path)
+
+
 def check_docs(folder):
     # Links point somewhere, and the example in the README runs.
     for base, dirs, files in os.walk(ROOT):
@@ -291,7 +330,7 @@ def check_docs(folder):
 if __name__ == "__main__":
     for check in (check_log, check_writes, check_compaction, check_stale_and_interrupted,
                   check_threads, check_group_commit,
-                  check_queries, check_docs):
+                  check_queries, check_counting, check_docs):
         with tempfile.TemporaryDirectory() as folder:
             check(folder)
     print("ok")

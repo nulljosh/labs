@@ -152,7 +152,7 @@ def run(engine, folder):
     out["Read by key"] = rate(READS, lambda: [e.get(k) for k in wanted])
     total = BULK + ONE_BY_ONE * 3
     assert e.count_ios() == total // 4, (engine.__name__, e.count_ios(), total)
-    out["Scan for a match"] = rate(total, e.count_ios)
+    out["Scan for a match"] = rate(total * 5, lambda: [e.count_ios() for _ in range(5)])  # one is too short to time
     out["Open, ms"] = e.reopen() * 1000
     return out
 
