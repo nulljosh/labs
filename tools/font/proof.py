@@ -3,7 +3,7 @@ import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "fonts")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "site", "fonts")
 F = lambda w, z: ImageFont.truetype(os.path.join(D, f"ChudSans-{w}.ttf"), z, layout_engine=ImageFont.Layout.BASIC if not os.environ.get("RAQM") else None)
 im = Image.new("RGB", (2000, 1760), "white")
 d = ImageDraw.Draw(im)

@@ -3,7 +3,7 @@ import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "fonts")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "site", "fonts")
 bad = []
 for w in ("Regular", "Semibold", "Bold", "Heavy"):
     f = ImageFont.truetype(os.path.join(D, f"ChudSans-{w}.ttf"), 200)
