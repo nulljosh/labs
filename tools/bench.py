@@ -2,7 +2,7 @@
 """Yoho against SQLite and MongoDB, each told to wait for the drive on every commit.
 
 MongoDB joins in when pymongo is installed and MONGO_URL points at a server.
-Every number is the middle one of three rounds.
+Every number is the middle one of five rounds.
 """
 import json
 import os
@@ -11,13 +11,14 @@ import sqlite3
 import statistics
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 from yoho import DB  # noqa: E402
 
-ONE_BY_ONE, BULK, BATCH, READS, WRITERS, ROUNDS = 40, 20_000, 1000, 20_000, 8, 3
+ONE_BY_ONE, BULK, BATCH, READS, WRITERS, ROUNDS = 400, 20_000, 1000, 20_000, 8, 5
 
 
 def doc(n):
@@ -43,6 +44,7 @@ class Yoho:
 
     def reopen(self):
         self.db.close()
+        self.db = None  # freeing the old one is not part of opening
         start = time.perf_counter()
         self.db = DB(self.path)
         self.db.get("1")
@@ -52,6 +54,7 @@ class Yoho:
 class SQLite:
     def __init__(self, folder):
         self.path = os.path.join(folder, "lite.db")
+        self.turn = threading.Lock()
         self.con = self.connect()
         self.con.execute("CREATE TABLE d (key TEXT PRIMARY KEY, doc TEXT)")
 
@@ -62,8 +65,11 @@ class SQLite:
             con.execute("PRAGMA " + pragma)
         return con
 
-    def put(self, key, value, con=None):
-        (con or self.con).execute("INSERT OR REPLACE INTO d VALUES (?, ?)", (key, json.dumps(value)))
+    def put(self, key, value):
+        # SQLite takes one writer at a time, so threads share a connection and queue here.
+        # That is about twice as quick as a connection each, which spends its time retrying.
+        with self.turn:
+            self.con.execute("INSERT OR REPLACE INTO d VALUES (?, ?)", (key, json.dumps(value)))
 
     def put_many(self, docs):
         self.con.execute("BEGIN")
@@ -80,6 +86,7 @@ class SQLite:
 
     def reopen(self):
         self.con.close()
+        self.con = None
         start = time.perf_counter()
         self.con = self.connect()
         self.get("1")
@@ -112,6 +119,7 @@ class Mongo:
 
     def reopen(self):  # only the connection: the server itself stays up
         self.client.close()
+        self.client = self.d = None
         start = time.perf_counter()
         self.client = self.open()
         self.pick()
@@ -137,10 +145,8 @@ def run(engine, folder):
             e.put_many({str(n): doc(n) for n in range(at, at + BATCH)})
 
     def crowd(writer):
-        # SQLite wants a connection for each thread
-        extra = {"con": e.connect()} if engine is SQLite else {}
         for n in range(ONE_BY_ONE // WRITERS * 2):
-            e.put(f"crowd{writer}-{n}", doc(writer * 10 + n), **extra)
+            e.put(f"crowd{writer}-{n}", doc(writer * 100 + n))
 
     def together():
         with ThreadPoolExecutor(WRITERS) as pool:

@@ -76,7 +76,21 @@ def check_log(folder):
 
 def check_writes(folder):
     path = os.path.join(folder, "writes")
+    listed, real = [], yoho._sync_dir
+    yoho._sync_dir = lambda p: listed.append(p) or real(p)
+    db = DB(os.path.join(folder, "new"))
+    assert not listed
+    db.put("a", {})  # a new file's name is on disk before its first write returns
+    db.put("b", {})
+    assert len(listed) == 1
+    db.close()
+    yoho._sync_dir = real
+    loop = {}
+    loop["self"] = loop
     db = DB(path)
+    assert raises((ValueError, RecursionError), lambda: db.put("loop", loop))
+    for doc in ({"t": "caf\u00e9 \"q\" \\ \t\n\U0001f600"}, {True: 1, None: [1.5, -0.0, 10**30], 3: {}}, {}):
+        assert yoho._encode(doc) == yoho.json.dumps(doc)  # searching looks for these very bytes
     for key, doc in [(1, {}), ("x", []), ("x", {"n": float("nan")}), ("x", {"n": {1}})]:
         assert raises((TypeError, ValueError), lambda: db.put(key, doc))
     assert raises(TypeError, lambda: db.put_all({"ok": {}, "bad": 5}))
@@ -301,11 +315,50 @@ def check_saved_index(folder):
         db = DB(path)
         assert not db.saved and db.get("3") == {"n": 333}
         db.close()
-    with open(path, "r+b") as f:  # same length, one byte changed: the open must still stop
-        f.seek(20)
-        f.write(b"#")
-    assert raises(ValueError, lambda: DB(path))
+    db = DB(path)
+    db.compact()  # straight after opening from the saved index
+    assert db.get("3") == {"n": 333} and len(db.index) == 50
+    db.close()
+
+    # A rotten saved index never changes an answer: break each of its bytes in turn.
+    want = {key: {"n": n} for key, n in [("0", 0), ("3", 333), ("49", 49), ("caf\u00e9", -1), ("7", None)]}
+    want["7"] = want["zzz"] = None
+    good = read(path + ".idx")
+    for at in (*range(48), *range(48, len(good), 5)):  # all of the header, then a sample
+        write(path + ".idx", good[:at] + bytes([good[at] ^ 0x55]) + good[at + 1:])
+        db = DB(path)
+        assert {key: db.get(key) for key in want} == want, at
+        db.close()
+
+    # A log changed behind our back is read again from the top, so the open stops.
+    write(path + ".idx", good)
+    state(path)  # an index made for the log as it is now
+    full, stamp = read(path), os.stat(path).st_mtime_ns
+    spot = full.index(b'"n": 49')
+    bad = full[:spot] + b'"n": 94' + full[spot + 7:]  # same length, two bytes changed
+    write(path, bad)
+    os.utime(path, ns=(stamp + 10**9, stamp + 10**9))
+    assert raises(ValueError, lambda: DB(path)) and read(path) == bad
+
+    # A disk that rots changes no time stamp. The damage is found before it is handed out,
+    # and before anything is written after it. In the last line too: it was once finished.
+    for key, old, new in (("49", b'"n": 49', b'"n": 94'), ("caf\u00e9", b'"n": -1', b'"n": -9')):
+        write(path, full)
+        os.remove(path + ".idx")
+        state(path)
+        stamp = os.stat(path).st_mtime_ns
+        spot = full.rindex(old)
+        bad = full[:spot] + new + full[spot + len(old):]
+        write(path, bad)
+        os.utime(path, ns=(stamp, stamp))
+        db = DB(path)
+        assert db.saved and db.get("3") == {"n": 333}  # this record still checks out
+        for harm in (lambda: db.get(key), lambda: db.put("new", {}), lambda: db.query("count"),
+                     db.compact, lambda: db.get(key)):
+            assert raises(ValueError, harm) and read(path) == bad, key
+        db.close()
     os.remove(path)
+    os.remove(path + ".idx")
 
 
 def check_counting(folder):

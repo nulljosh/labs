@@ -13,6 +13,7 @@ import re
 import shutil
 import struct
 import threading
+import time
 import zlib
 from json.decoder import scanstring
 
@@ -41,7 +42,12 @@ def _sync_dir(path):
         os.close(fd)
 
 
-_encode = json.JSONEncoder(allow_nan=False).encode  # built once, not per document
+_json = json.JSONEncoder(allow_nan=False)
+_encode = _json.encode
+_c_maker = json.encoder.c_make_encoder
+if _c_maker:  # the same bytes, from one C encoder instead of a new one for each document
+    _c = _c_maker(None, _json.default, json.encoder.encode_basestring_ascii, None, ": ", ", ", False, False, False)
+    _encode = lambda value: "".join(_c(value, 0))
 
 
 def _line(records):
@@ -234,35 +240,62 @@ def _select(docs, paths):
 
 # --- The saved index ---------------------------------------------------------
 
-# close() leaves the index beside the log, sorted by key, so the next open can look a key up
-# without building anything. It is only believed if it matches the log byte for byte, and
-# is thrown away otherwise: the log stays the only truth.
-_HEAD = struct.Struct("<4sQII")  # mark, log length, log checksum, number of keys
-_ROW = struct.Struct("<QIII")  # record start, record length, key start, key length
+# close() leaves the index beside the log as a hash table, so the next open reads neither:
+# a key is looked up in the table where it lies, and its record is checked as it is read.
+# The log stays the only truth: if anything disagrees, it is read again from the top.
+_HEAD = struct.Struct("<4sQIQQII")  # mark, log length, checksum, time, file number, slots, keys
+_SUM = struct.Struct("<I")  # a checksum, or a slot: where an entry is, 0 for none
+_ENTRY = struct.Struct("<QIII")  # record start, record length, record checksum, key length
+_TABLE = _HEAD.size + _SUM.size  # the header has its own checksum, then come the slots
 
 
 class _Saved:
-    def __init__(self, data, count):
-        self.data, self.count = data, count
-        self.names = _HEAD.size + count * _ROW.size
+    def __init__(self, data):
+        mark, self.end, self.check, when, number, self.slots, self.keys = _HEAD.unpack_from(data)
+        if mark != b"yoh2" or _SUM.unpack_from(data, _HEAD.size)[0] != zlib.crc32(data[:_HEAD.size]):
+            raise ValueError("not a saved index")
+        self.data, self.stamp = data, (self.end, when, number)
 
-    def row(self, n):
-        at, size, start, length = _ROW.unpack_from(self.data, _HEAD.size + n * _ROW.size)
-        start += self.names
-        return self.data[start:start + length], (at, size)
+    def find(self, key):  # (record start, length, checksum), or None
+        name = key.encode("utf-8", "surrogatepass")
+        slot = zlib.crc32(name) & self.slots - 1
+        for _ in range(self.slots):  # a rotten table must not go round for ever
+            at, = _SUM.unpack_from(self.data, _TABLE + _SUM.size * slot)
+            if not at:
+                break
+            start, size, check, length = _ENTRY.unpack_from(self.data, at)
+            at += _ENTRY.size
+            if self.data[at:at + length] == name:
+                return start, size, check
+            slot = slot + 1 & self.slots - 1
 
-    def get(self, key):  # binary search
-        want, low, high = key.encode("utf-8", "surrogatepass"), 0, self.count
-        while low < high:
-            middle = (low + high) // 2
-            name, spot = self.row(middle)
-            if name == want:
-                return spot
-            low, high = (middle + 1, high) if name < want else (low, middle)
+    def sound(self):  # the whole table is as close() wrote it
+        return _SUM.unpack_from(self.data, len(self.data) - 4)[0] == zlib.crc32(self.data[:-4])
 
     def load(self):  # as a dict, in the order the records sit in the log
-        rows = sorted((self.row(n) for n in range(self.count)), key=operator.itemgetter(1))
-        return {name.decode("utf-8", "surrogatepass"): spot for name, spot in rows}
+        index, at = {}, _TABLE + _SUM.size * self.slots
+        for _ in range(self.keys):
+            start, size, _, length = _ENTRY.unpack_from(self.data, at)
+            at += _ENTRY.size + length
+            index[self.data[at - length:at].decode("utf-8", "surrogatepass")] = (start, size)
+        return index
+
+    @staticmethod
+    def pack(index, log, stat):
+        spots = sorted(index.items(), key=operator.itemgetter(1))
+        slots = 1 << (2 * len(spots)).bit_length()  # a power of two, under half full
+        table, entries, at = [0] * slots, [], _TABLE + _SUM.size * slots
+        for key, (start, size) in spots:
+            name = key.encode("utf-8", "surrogatepass")
+            slot = zlib.crc32(name) & slots - 1
+            while table[slot]:
+                slot = slot + 1 & slots - 1
+            table[slot] = at
+            entries.append(_ENTRY.pack(start, size, zlib.crc32(log[start:start + size]), len(name)) + name)
+            at += len(entries[-1])
+        head = _HEAD.pack(b"yoh2", len(log), zlib.crc32(log), stat.st_mtime_ns, stat.st_ino, slots, len(spots))
+        data = b"".join([head, _SUM.pack(zlib.crc32(head)), struct.pack(f"<{slots}I", *table), *entries])
+        return data + _SUM.pack(zlib.crc32(data))
 
 
 # --- The database ------------------------------------------------------------
@@ -282,8 +315,13 @@ class DB:
         self.by, self.terms = {field: {} for field in indexes}, {}
         self.guard = threading.RLock()  # the index: held briefly, never while the drive works
         self.turn = threading.RLock()  # one thread at a time talks to the drive
-        # group commit: writes waiting, whether someone is leading, how many shared last time
-        self.news, self.queue, self.leading, self.crowd = threading.Condition(), [], False, 0
+        # group commit: writes waiting, whether someone is leading, how many are writing
+        # just now, and how long the last trip to the drive took
+        lock = threading.Lock()
+        self.news = threading.Condition(lock)  # writers waiting to hear theirs is down
+        self.arrived = threading.Condition(lock)  # the leader waiting for them to join
+        self.queue, self.leading, self.crowd, self.trip = [], False, 0, 0.005
+        self.unlisted = True  # the folder may not have the log's name on disk yet
         # A second process could cut off a line we are still writing, so lock it out.
         # The lock has its own file because compact() replaces the log.
         self.lock = open(self.path + ".lock", "ab")
@@ -295,7 +333,6 @@ class DB:
                 raise RuntimeError(f"{self.path} is already open")
         self.f = open(self.path, "a+b", buffering=0)
         try:
-            _sync_dir(self.path)
             if indexes or not self._recall():
                 self._replay()
         except BaseException:
@@ -304,48 +341,53 @@ class DB:
 
     def __getattr__(self, name):
         # self.index is key -> (record start, record length). After an open from a saved
-        # index it does not exist until something needs it; then it is built, once.
+        # index it does not exist until the first write or search. Then the table and the
+        # whole log are checked, and it is built.
         if name != "index" or not self.__dict__.get("saved"):
             raise AttributeError(name)
-        self.index, self.saved = self.saved.load(), None
+        if self.saved.sound() and zlib.crc32(self._view()) == self.saved.check:
+            self.index, self.saved = self.saved.load(), None
+        else:
+            self._reread()
         return self.index
 
     def _recall(self):
-        # Use the saved index if it is whole and describes exactly this log.
+        # Believe a saved index only if it was made for this very log: the same file,
+        # length and time of last change. Nothing else is read here.
         try:
             with open(self.path + ".idx", "rb") as f:
-                data = f.read()
-            mark, end, check, count = _HEAD.unpack_from(data)
-        except (OSError, struct.error):
+                saved = _Saved(mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ))
+        except (OSError, ValueError, struct.error):  # none, empty, cut short or not ours
             return False
-        if mark != b"yoho" or data[-4:] != struct.pack("<I", zlib.crc32(data[:-4])):
+        stat = os.fstat(self.f.fileno())
+        if saved.stamp != (stat.st_size, stat.st_mtime_ns, stat.st_ino):
             return False
-        if not end or end != os.fstat(self.f.fileno()).st_size:
-            return False
-        self.end = end
-        if zlib.crc32(self._view()) != check:  # any changed byte: read the log properly
-            self._unmap()
-            self.end = 0
-            return False
-        self.saved = _Saved(data, count)
+        self.saved, self.end = saved, saved.end
         del self.index
         return True
+
+    def _reread(self):
+        # Something disagrees with the saved index: read the log itself, checking every line.
+        end = self.end
+        self._unmap()  # an unfinished last line may be cut off
+        self.index, self.end = {}, 0
+        try:
+            self._replay(end)
+        except BaseException:
+            del self.index  # still unread, so the next call tries, and fails, again
+            self.end = end
+            raise
+        self.saved = None
 
     def _remember(self):
         # Losing this file only makes the next open slower, so it is not synced.
         if self.saved or not self.end:
             return
-        rows, names, start = [], [], 0
-        for name, spot in sorted((k.encode("utf-8", "surrogatepass"), v) for k, v in self.index.items()):
-            rows.append(_ROW.pack(*spot, start, len(name)))
-            names.append(name)
-            start += len(name)
-        data = _HEAD.pack(b"yoho", self.end, zlib.crc32(self._view()[:self.end]), len(rows))
-        data += b"".join(rows) + b"".join(names)
         try:
+            data = _Saved.pack(self.index, self._view()[:self.end], os.fstat(self.f.fileno()))
             with open(self.path + ".idx.tmp", "wb") as f:
                 shutil.copymode(self.path, self.path + ".idx.tmp")
-                f.write(data + struct.pack("<I", zlib.crc32(data)))
+                f.write(data)
             os.replace(self.path + ".idx.tmp", self.path + ".idx")
         except (OSError, struct.error):  # no room, or a log too big for the table
             pass
@@ -371,14 +413,15 @@ class DB:
             self.map = mmap.mmap(self.f.fileno(), 0, access=mmap.ACCESS_READ)
         return self.map
 
-    def _replay(self):
+    def _replay(self, sure=0):
+        # sure: this much of the log was whole when its index was saved
         with open(self.path, "rb") as log:
             for line in log:
                 if _whole(line):
                     self._apply(line)
                 # Only the last write can be unfinished. Anything else was confirmed
                 # once (or predates checksums), so stop instead of throwing data away.
-                elif log.read(1) or (line.startswith(b"[") and line.endswith(b"\n")):
+                elif self.end < sure or log.read(1) or (line.startswith(b"[") and line.endswith(b"\n")):
                     raise ValueError(f"{self.path} is damaged at byte {self.end}")
         self.f.truncate(self.end)
 
@@ -424,11 +467,13 @@ class DB:
                 raise TypeError("key must be a str, doc a dict or None")
         if not docs:
             return
+        with self.guard:
+            self.index  # nothing is added to a log that has not been checked
         line = _line([_encode([k, d]).encode() for k, d in docs.items()])
         entry = [line, None, docs]  # the second is True once saved, or what went wrong
         with self.news:
             self.queue.append(entry)
-            self.news.notify_all()
+            self.arrived.notify()
             self.news.wait_for(lambda: entry[1] is not None or not self.leading)
             lead = entry[1] is None  # nobody wrote it for us while we waited
             self.leading = self.leading or lead
@@ -439,25 +484,31 @@ class DB:
 
     def _lead(self):
         # Group commit: one writer waits for the drive on behalf of all who queued.
+        batch = []
         try:
             with self.news:
-                # Others were writing a moment ago, so give them a moment to join.
-                self.news.wait_for(lambda: len(self.queue) >= self.crowd, timeout=0.005)
+                # Others were writing a moment ago: wait for them, but no longer than
+                # a couple of the trips to the drive they would otherwise make alone.
+                self.arrived.wait_for(lambda: len(self.queue) >= self.crowd, timeout=2 * self.trip)
                 batch, self.queue = self.queue, []
-                self.crowd = len(batch)
             with self.turn:
                 self._commit(batch)
         finally:
             with self.news:
+                self.crowd = len(batch) + len(self.queue)  # everyone writing just now
                 self.leading = False
                 self.news.notify_all()
 
     def _commit(self, batch):
         try:
-            rest = memoryview(b"".join(line for line, _, _ in batch))
+            rest, left = memoryview(b"".join(line for line, _, _ in batch)), time.perf_counter()
             while rest:  # the system may take it in pieces
                 rest = rest[self.f.write(rest):]
             _sync(self.f.fileno())
+            if self.unlisted:  # once: the log's name has to survive too
+                _sync_dir(self.path)
+                self.unlisted = False
+            self.trip = min(time.perf_counter() - left, 0.005)
             with self.guard:  # only now, safely on disk, can anyone read it
                 for entry in batch:
                     self._apply(entry[0], entry[2])
@@ -469,8 +520,22 @@ class DB:
             raise
 
     def get(self, key):
+        if not isinstance(key, str):
+            return None
         with self.guard:
-            spot = (self.saved or self.index).get(key) if isinstance(key, str) else None
+            if self.saved:
+                try:
+                    if found := self.saved.find(key):
+                        start, size, check = found
+                        record = self._view()[start:start + size]
+                        if zlib.crc32(record) == check:
+                            return json.loads(record)[1]
+                    elif self.saved.sound():  # "no such key" takes the whole table's word
+                        return None
+                except struct.error:
+                    pass
+                self._reread()
+            spot = self.index.get(key)
             if spot is None:
                 return None
             at, size = spot
