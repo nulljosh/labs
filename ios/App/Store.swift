@@ -31,9 +31,13 @@ enum Store {
 
     static func load() -> Sheet? {
         guard let url = fileURL,
-              let data = try? Data(contentsOf: url),
-              let stored = try? JSONDecoder().decode(StoredSheet.self, from: data)
+              let data = try? Data(contentsOf: url)
         else { return nil }
+        guard let stored = try? JSONDecoder().decode(StoredSheet.self, from: data) else {
+            // Keep a copy of a file we cannot read, so the next save cannot destroy it.
+            try? FileManager.default.copyItem(at: url, to: url.appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970))"))
+            return nil
+        }
         var s = Sheet(nextId: stored.nextId, nodes: [])
         s.nodes = stored.nodes.map {
             compiled(Node(id: $0.id, x: $0.x, y: $0.y, text: $0.text, label: $0.label, graph: $0.graph))
