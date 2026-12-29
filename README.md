@@ -2,7 +2,7 @@
 
 The tweets you saved, as a map you can search. A small Mac app and a single web page.
 
-![Searching and opening a tweet](docs/tweets.gif)
+![Searching and opening a tweet](docs/tweets.png)
 
 The picture uses made-up sample tweets.
 

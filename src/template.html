@@ -52,9 +52,14 @@ function close(){const c=$('#card'),had=c.contains(document.activeElement);sel=-
 function fit(){if(!T.length||!W||!H)return draw();let a=Infinity,b=-a,c=a,d=-a;for(const t of T){a=Math.min(a,t.x);b=Math.max(b,t.x);c=Math.min(c,t.y);d=Math.max(d,t.y)}a-=60;b+=60;c-=60;d+=40;const z=Math.min(2,W/(b-a),H/(d-c));minZ=Math.min(.2,z);V={z,x:W/2-(a+b)/2*z,y:H/2-(c+d)/2*z};draw()}
 function render(){const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink'),dim=cs.getPropertyValue('--dim'),bg=cs.getPropertyValue('--bg'),dpr=devicePixelRatio||1;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.translate(V.x,V.y);g.scale(V.z,V.z);
  const near=sel<0?null:new Set([sel,...T[sel].l]),x0=-V.x/V.z-20,y0=-V.y/V.z-20,x1=(W-V.x)/V.z+20,y1=(H-V.y)/V.z+20,inside=t=>t.x>x0&&t.x<x1&&t.y>y0&&t.y<y1;
- const lines=(list,colour,alpha,width)=>{g.globalAlpha=alpha;g.strokeStyle=colour;g.lineWidth=width/V.z;g.beginPath();for(const[a,b]of list){g.moveTo(T[a].x,T[a].y);g.lineTo(T[b].x,T[b].y)}g.stroke()};
- lines(D.links.filter(([a,b])=>a!==sel&&b!==sel&&show.has(a)&&show.has(b)),dim,.16,1);lines(D.links.filter(([a,b])=>a===sel||b===sel),ink,.9,1.6);
- for(let i=0;i<T.length;i++){const t=T[i];if(!inside(t))continue;g.globalAlpha=show.has(i)||near&&near.has(i)?1:.1;g.fillStyle=D.topics[t.k[0]].c;g.beginPath();g.arc(t.x,t.y,t.r,0,7);g.fill();if(i===sel||i===hov){g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=2.5/V.z;g.stroke()}}
+ // Small batches: one giant path takes Core Graphics half a second at a few thousand tweets.
+ const lines=(list,colour,alpha,width)=>{g.globalAlpha=alpha;g.strokeStyle=colour;g.lineWidth=width/V.z;for(let k=0;k<list.length;k+=100){g.beginPath();for(const[a,b]of list.slice(k,k+100)){g.moveTo(T[a].x,T[a].y);g.lineTo(T[b].x,T[b].y)}g.stroke()}};
+ const base=D.links.filter(([a,b])=>a!==sel&&b!==sel&&show.has(a)&&show.has(b)&&(inside(T[a])||inside(T[b])));
+ if(base.length<=1500)lines(base,dim,.16,1);   // too many to read anyway: zoom in and they appear
+ lines(D.links.filter(([a,b])=>a===sel||b===sel),ink,.9,1.6);
+ const dots=new Map();for(let i=0;i<T.length;i++){const t=T[i];if(!inside(t))continue;const k=t.k[0]*2+(show.has(i)||near&&near.has(i)?1:0);dots.has(k)?dots.get(k).push(t):dots.set(k,[t])}
+ for(const[k,list]of dots){g.globalAlpha=k%2?1:.1;g.fillStyle=D.topics[k>>1].c;for(let j=0;j<list.length;j+=100){g.beginPath();for(const t of list.slice(j,j+100)){if(t.r*V.z<2.5)g.rect(t.x-t.r,t.y-t.r,2*t.r,2*t.r);else{g.moveTo(t.x+t.r,t.y);g.arc(t.x,t.y,t.r,0,7)}}g.fill()}}
+ g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=2.5/V.z;for(const i of new Set([sel,hov]))if(T[i]){g.beginPath();g.arc(T[i].x,T[i].y,T[i].r,0,7);g.stroke()}
  g.textAlign='center';D.topics.forEach((t,i)=>{if(!t.count)return;g.globalAlpha=topic<0||topic===i?1:.25;g.font=`600 ${15/V.z}px -apple-system,sans-serif`;g.lineWidth=4/V.z;g.strokeStyle=bg;g.fillStyle=ink;g.strokeText(t.n,t.x,t.y);g.fillText(t.n,t.x,t.y)});
  if(V.z>1.7){g.font=`${11/V.z}px -apple-system,sans-serif`;g.fillStyle=ink;g.globalAlpha=.8;for(const i of order){const t=T[i];inside(t)&&g.fillText('@'+t.h,t.x,t.y+t.r+12/V.z)}}g.globalAlpha=1}
 function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}

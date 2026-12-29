@@ -21,7 +21,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()   // no cookies, no cache on disk
 #if QA
-        if let p = env["TWEETS_PAGE"], !p.isEmpty { mine = URL(fileURLWithPath: p) }
+        let p = env["TWEETS_PAGE"] ?? ""
+        mine = URL(fileURLWithPath: p.isEmpty ? "/nonexistent" : p)   // a test never reads your own tweets
         config.userContentController.addUserScript(WKUserScript(source: "window.__errors=[];window.__blocked=0;addEventListener('error',e=>__errors.push(String(e.message)));addEventListener('unhandledrejection',e=>__errors.push(String(e.reason)));addEventListener('securitypolicyviolation',()=>__blocked++)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         if env["TWEETS_LIGHT"] != nil { NSApp.appearance = NSAppearance(named: .aqua) }
 #endif
