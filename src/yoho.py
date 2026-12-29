@@ -185,6 +185,16 @@ def _parse(query, args):
             raise ValueError(f"expected |, got {tokens[-1][1]!r}")
 
 
+def _plain_count(stages):
+    # The field and text of `where field = "text" | count`, when that is the whole query.
+    if [word for word, _ in stages] == ["where", "count"]:
+        groups = stages[0][1]
+        if len(groups) == 1 and len(groups[0]) == 1:
+            field, op, value = groups[0][0]
+            if op == "=" and isinstance(value, str) and field != "_key" and "." not in field:
+                return field, value
+
+
 def _test(doc, path, op, want):
     try:
         return _OPS[op](_dig(doc, path), want)
@@ -382,8 +392,8 @@ class DB:
         """Run a query, top to bottom. Values come in by name: $who -> who="Ada"."""
         stages = _parse(text, args)
         with self.guard:
-            if self._plain_count(stages):
-                return self._count(*stages[0][1][0][0][::2])
+            if plain := _plain_count(stages):
+                return self._count(*plain)
             docs = self._start(*stages[0])
             for word, arg in stages:
                 if word == "where":
@@ -426,20 +436,12 @@ class DB:
     def _read(self, keys, needles=()):
         return map(json.loads, self._hits(keys, needles))
 
-    def _plain_count(self, stages):
-        # where field = "text" | count
-        if [word for word, _ in stages] != ["where", "count"] or len(stages[0][1]) != 1:
-            return False
-        tests = stages[0][1][0]
-        field, op, value = tests[0]
-        return len(tests) == 1 and op == "=" and isinstance(value, str) and field != "_key" and "." not in field
-
     def _count(self, field, text):
-        # In a flat document that names the field once, finding the bytes is the answer.
-        # Anything nested or odd is unpacked and checked properly.
+        # In a flat document with no escapes that names the field once, finding the bytes is
+        # the answer. Anything nested or odd is unpacked and checked properly.
         label = _label(field)
         hits = self._hits(self._candidates([(field, text)]), _needles([(field, text)]))
-        return sum(1 if raw.count(b"{") == 1 and raw.count(label) == 1
+        return sum(1 if b"\\" not in raw and raw.count(b"{") == 1 and raw.count(label) == 1
                    else json.loads(raw)[1].get(field) == text for raw in hits)
 
     def _docs(self, keys, needles=()):

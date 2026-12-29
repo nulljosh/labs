@@ -287,6 +287,8 @@ def check_counting(folder):
         "quoted": {"note": '"kind": "ios"'},
         "brace{": {"kind": "ios"},
         "twice": {True: "x", "true": "y"},
+        "lookalike": {'x"kind': "ios"},  # its escaped name ends in the very bytes we look for
+        "accent": {"kind": "ios", "name": "caf\u00e9"},
     }
     for indexes in ((), ("kind",)):
         db = DB(path, indexes=indexes)
@@ -298,9 +300,9 @@ def check_counting(folder):
             assert ask(field, text) == slow == len(db.find(**{field: text})), (field, text)
         db.put("flat", {"kind": "web"})  # the log grows past what was mapped, and old lines stop counting
         db.put("late", {"kind": "ios"})
-        assert ask("kind", "ios") == 2 and db.get("late") == {"kind": "ios"}
+        assert ask("kind", "ios") == 3 and db.get("late") == {"kind": "ios"}
         db.compact()
-        assert ask("kind", "ios") == 2 and db.get("flat") == {"kind": "web"}
+        assert ask("kind", "ios") == 3 and db.get("flat") == {"kind": "web"}
         db.close()
         assert raises(ValueError, lambda: db.get("late"))  # closed means closed
         os.remove(path)
