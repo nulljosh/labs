@@ -32,7 +32,7 @@ export function readStatus(days) {
     last_closure: "2026-02-28",
     note: open
       ? "Traffic is flowing. Iran shut the strait on 2026-02-28, the first real closure in modern history."
-      : `Effectively closed. About ${Math.round(avg)} ships a day against ${BASELINE} normal. Shut since 2026-02-28, with a partial reopening in late June.`,
+      : `Effectively closed. Trackers see about ${Math.round(avg)} ships a day against ${BASELINE} normal. Shut since 2026-02-28, with a partial reopening in late June.`,
     source: "IMF PortWatch",
     history: days.map((d) => [d.date, d.n_total]).reverse(), // oldest first, for the ships chart
   };

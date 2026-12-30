@@ -12,5 +12,6 @@ Strait of Hormuz status, oil price, and a long/short momentum read, `hormuz.jayb
 - Yahoo Finance has no CORS headers, so the browser can't hit it directly, worker.js proxies it server-side.
 - Status was hardcoded open until 2026-09-20. The strait closed 2026-02-28 and the site said otherwise for months. Never hardcode it again.
 - The story rows in `web/index.html` are written by hand. Check the news and update the last row on a refresh.
+- PortWatch only sees ships with trackers on, and many tankers now run without. Copy says what trackers see, never how many get through. The yes/no stays computed.
 - PortWatch dates are plain days: parse with `day()`, or they show a day early.
 - PortWatch lags about a week. Closed = 7-day avg under 30% of 85/day (`CLOSED_RATIO` in worker.js).

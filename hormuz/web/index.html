@@ -147,7 +147,7 @@ footer { max-width: 980px; margin: 0 auto; padding: 120px 20px 32px; }
     <canvas id="ships-chart" role="img" aria-label="Daily ship transits since January"></canvas>
     <p class="read" id="ships-read">7-day average. Hover or drag the line.</p>
   </div>
-  <div class="facts"><p><b id="f-pct">...</b><span>Of normal traffic</span></p><p><b id="f-days">...</b><span id="f-days-label">Days closed</span></p><p><b>85</b><span>Normal per day</span></p></div>
+  <div class="facts"><p><b id="f-pct">...</b><span>Of normal traffic seen</span></p><p><b id="f-days">...</b><span id="f-days-label">Days closed</span></p><p><b>85</b><span>Normal per day</span></p></div>
 </section>
 
 <section class="sec" id="oil">
@@ -186,11 +186,11 @@ footer { max-width: 980px; margin: 0 auto; padding: 120px 20px 32px; }
   <h2>Questions</h2>
   <div class="faq">
     <details><summary>How do you decide it's closed?</summary><p>The site averages the last seven days of ship counts. Under 30 percent of the normal 85 a day reads as closed.</p></details>
-    <details><summary>Where do the ship counts come from?</summary><p>IMF PortWatch, which tracks ships by satellite signal. Ships that switch their transponders off can be missed, so the real number is likely higher. Oil is a different measure: in December, Goldman Sachs and Kpler still put roughly half to two thirds of the normal volume through the strait.</p></details>
+    <details><summary>Where do the ship counts come from?</summary><p>IMF PortWatch, which tracks ships by satellite signal. Ships that switch their transponders off are missed, and many tankers now do, so the real number is higher. Oil is a different measure: in December, Goldman Sachs and Kpler still put roughly half to two thirds of the normal volume through the strait.</p></details>
     <details><summary>How fresh is it?</summary><p>Ship counts are checked every hour but run about a week behind. Oil is delayed and refreshes every 15 minutes.</p></details>
     <details><summary>Is the long or short read advice?</summary><p>No. It only says which way the price moved over the chart you're looking at.</p></details>
   </div>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you decide it's closed?", "acceptedAnswer": {"@type": "Answer", "text": "The site averages the last seven days of ship counts. Under 30 percent of the normal 85 a day reads as closed."}}, {"@type": "Question", "name": "Where do the ship counts come from?", "acceptedAnswer": {"@type": "Answer", "text": "IMF PortWatch, which tracks ships by satellite signal. Ships that switch their transponders off can be missed, so the real number is likely higher. Oil is a different measure: in December, Goldman Sachs and Kpler still put roughly half to two thirds of the normal volume through the strait."}}, {"@type": "Question", "name": "How fresh is it?", "acceptedAnswer": {"@type": "Answer", "text": "Ship counts are checked every hour but run about a week behind. Oil is delayed and refreshes every 15 minutes."}}, {"@type": "Question", "name": "Is the long or short read advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only says which way the price moved over the chart you're looking at."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you decide it's closed?", "acceptedAnswer": {"@type": "Answer", "text": "The site averages the last seven days of ship counts. Under 30 percent of the normal 85 a day reads as closed."}}, {"@type": "Question", "name": "Where do the ship counts come from?", "acceptedAnswer": {"@type": "Answer", "text": "IMF PortWatch, which tracks ships by satellite signal. Ships that switch their transponders off are missed, and many tankers now do, so the real number is higher. Oil is a different measure: in December, Goldman Sachs and Kpler still put roughly half to two thirds of the normal volume through the strait."}}, {"@type": "Question", "name": "How fresh is it?", "acceptedAnswer": {"@type": "Answer", "text": "Ship counts are checked every hour but run about a week behind. Oil is delayed and refreshes every 15 minutes."}}, {"@type": "Question", "name": "Is the long or short read advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only says which way the price moved over the chart you're looking at."}}]}</script>
 </section>
 </main>
 
@@ -258,11 +258,11 @@ async function loadStatus() {
     $("#answer").innerHTML = isOpen ? "No. <em>It's open.</em>" : `Yes. <em>Day ${shut}.</em>`;
     $("#lede").textContent = isOpen
       ? `Ships are moving again, about ${st.transits_per_day} a day. It shut on February 28, 2026.`
-      : `About ${st.transits_per_day} ships a day get through. Before February 28 it was ${st.baseline_per_day}.`;
+      : `Trackers see about ${st.transits_per_day} ships a day, down from ${st.baseline_per_day}. Ships with trackers off are not counted.`;
     $("#chip").textContent = `${st.transits_per_day} ships a day, ${asOf}`;
     const lit = Math.min(st.baseline_per_day, Math.round(st.transits_per_day));
     document.querySelectorAll("#fleet i").forEach((el, i) => el.classList.toggle("on", i < lit));
-    $("#fleet-cap").textContent = `${lit} of ${st.baseline_per_day} daily ships`;
+    $("#fleet-cap").textContent = `${lit} of ${st.baseline_per_day} daily ships seen`;
     $("#f-pct").textContent = Math.round((st.transits_per_day / st.baseline_per_day) * 100) + "%";
     $("#f-days").textContent = shut;
     $("#f-days-label").textContent = isOpen ? "Days since it shut" : "Days closed";
