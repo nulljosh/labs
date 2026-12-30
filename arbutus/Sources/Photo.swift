@@ -107,7 +107,7 @@ struct PhotoBackdrop: ViewModifier {
 struct PhotoGap: View {
     var body: some View {
         Color.clear
-            .containerRelativeFrame(.vertical) { height, _ in height * 0.52 }
+            .containerRelativeFrame(.vertical) { height, _ in height * 0.3 }
             .listRowBackground(Color.clear)
             .accessibilityHidden(true)
     }
@@ -116,7 +116,7 @@ struct PhotoGap: View {
 extension View {
     /// Frosted rows over a photo, the usual rows without one.
     @ViewBuilder func glassRows(_ on: Bool) -> some View {
-        if on { listRowBackground(Rectangle().fill(.thinMaterial)).environment(\.onPhoto, true) } else { self }
+        if on { listRowBackground(Rectangle().fill(.thinMaterial)).environment(\.onPhoto, true).tint(Color("OnGlass")) } else { self }
     }
 }
 

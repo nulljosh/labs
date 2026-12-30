@@ -1,4 +1,4 @@
-# Frond roadmap
+# Arbutus roadmap
 
 ## Similar apps
 From `/similar` on 2026-12-30: PictureThis, PlantIn, Plantum, Planta, Plant Parent, Blossom, PlantSnap.
@@ -24,11 +24,14 @@ From `/similar` on 2026-12-30: PictureThis, PlantIn, Plantum, Planta, Plant Pare
 Reviews complain most about: price, watering taps not sticking, and IDs that stop at species.
 
 ## Known limits of Apple's model
-- Names: 10 of 13 test photos right first try, 11 with the other guesses (2026-12-30). Adding a Vision hint or a "compare features" prompt did not help. Misses: pothos (says Philodendron), our yucca (Dracaena, or Bamboo close up).
+- Names: 10 of 13 test photos right first try, 11 with the other guesses (2026-12-30). Adding a Vision hint or a "compare features" prompt did not help. Misses: pothos (says Philodendron), our yucca (Dracaena, or Bamboo close up). The app now asks which it is.
+- iPhones draw 16-bit images, which made the model invent plants. Fixed 2026-12-30.
 - Still writes care for made-up names.
 - Photo diagnosis: retry with real sick-leaf photos when the model updates.
 
 ## Before the App Store
 - Run on a real iPhone (camera, light meter calibration against a real meter).
-- Name check for "Frond".
+- Name check for "Arbutus".
 - Demo photos of our own plants.
+- Put the landing page (`web/`) live at arbutus.jaybulb.com.
+- iOS 27 simulator tap tests pass (`ArbutusUI`). A real iPhone is still unseen.

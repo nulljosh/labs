@@ -3,7 +3,7 @@ import UIKit
 import FoundationModels
 import SwiftData
 import Testing
-@testable import Frond
+@testable import Arbutus
 
 private let cal = Schedule.calendar
 private let monday = cal.date(from: DateComponents(year: 2026, month: 6, day: 1, hour: 8))!
@@ -105,4 +105,18 @@ private let monday = cal.date(from: DateComponents(year: 2026, month: 6, day: 1,
     #expect(Confusion.choices("Dracaena", ["Yucca", "Aloe"]).map(\.name) == ["Yucca", "Dracaena"])
     #expect(Confusion.choices("Dracaena", ["Aloe"]).isEmpty)
     #expect(Confusion.choices("Monstera", ["Yucca", "Dracaena"]).isEmpty)
+}
+
+@Test func libraryShipsWithPhotosAndWarnsAboutPoison() {
+    #expect(Example.all.count >= 50)
+    #expect(Example.all.allSatisfy { $0.photo != nil })
+    for name in ["Foxglove", "Oleander", "Sago palm", "Peace lily"] {
+        #expect(Poison.warning(for: Example.all.first { $0.name == name }?.scientific ?? "") != nil, "\(name)")
+    }
+}
+
+@Test func scansOfLibraryPlantsUseTheWrittenCare() {
+    #expect(Example.known("snake plant")?.scientific == "Dracaena trifasciata")
+    #expect(Example.known("Aloe", "Aloe vera")?.name == "Aloe vera")
+    #expect(Example.known("Dracaena", "Dracaena") == nil)
 }

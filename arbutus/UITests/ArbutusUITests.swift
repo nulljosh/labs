@@ -1,7 +1,7 @@
 import XCTest
 
 /// Real taps and the real model, in a throwaway store. Simulator only: on a Mac, UI tests ask for your password.
-final class FrondUITests: XCTestCase {
+final class ArbutusUITests: XCTestCase {
     @MainActor private func launch() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -16,7 +16,7 @@ final class FrondUITests: XCTestCase {
         app.launchArguments = ["-demo", "welcome"]
         app.launch()
         app.buttons["Continue"].tap()
-        XCTAssert(app.staticTexts["No plants yet"].waitForExistence(timeout: 5))
+        XCTAssert(app.staticTexts["Plant library"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Continue"].exists)
     }
 
@@ -37,7 +37,7 @@ final class FrondUITests: XCTestCase {
         save.tap()
 
         // The row reads as one element for VoiceOver, so match its start.
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Monstera'")).firstMatch
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Monstera' AND NOT label CONTAINS 'deliciosa'")).firstMatch
         XCTAssert(row.waitForExistence(timeout: 5))
         row.tap()
         app.buttons["Watered"].tap()
@@ -45,7 +45,7 @@ final class FrondUITests: XCTestCase {
         for _ in 0..<12 where !(delete.exists && delete.isHittable) { app.swipeUp() }
         delete.tap()
         app.buttons["Delete"].firstMatch.tap()
-        XCTAssert(app.staticTexts["No plants yet"].waitForExistence(timeout: 5))
+        XCTAssert(row.waitForNonExistence(timeout: 5))
     }
 
     @MainActor func testChooseAPhotoOpensTheScan() {

@@ -11,7 +11,13 @@ struct PlantView: View {
     @State private var deleting = false
     @State private var doomed = false
 
-    private var photo: UIImage? { plant.photo.flatMap(UIImage.init(data:)) }
+    // Held so typing in a field doesn't reload the picture behind it.
+    @State private var photo: UIImage?
+
+    init(plant: SavedPlant) {
+        self.plant = plant
+        _photo = State(initialValue: plant.photo.flatMap(UIImage.init(data:)))
+    }
 
     var body: some View {
         List {

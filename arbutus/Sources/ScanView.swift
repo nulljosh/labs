@@ -19,6 +19,7 @@ struct ScanView: View {
     @State private var problem: String?
     @State private var renaming = false
     @State private var typed = ""
+    @State private var settled = false
     @State private var photos: [UIImage]
 
     init(scan: Scan) {
@@ -27,6 +28,7 @@ struct ScanView: View {
     }
 
     private var corrected: Bool { name != nil && name != found?.commonName }
+    private var known: Example? { name.flatMap { Example.known($0, corrected ? nil : found?.scientificName) } }
     private var scientific: String {
         let name = (corrected ? nil : found?.scientificName) ?? care?.scientificName ?? ""
         return name.lowercased() == "unknown" ? "" : name
@@ -84,10 +86,10 @@ struct ScanView: View {
             if let seen = found?.visibleFeatures { Text(seen).font(.subheadline).foregroundStyle(.secondary) }
             if photos.count > 1 { Text("From \(photos.count) photos").font(.subheadline).foregroundStyle(.secondary) }
         }
-        if let name, !corrected, case let choices = Confusion.choices(name, found?.lookalikes ?? []), !choices.isEmpty {
+        if let name, !corrected, !settled, case let choices = Confusion.choices(name, found?.lookalikes ?? []), !choices.isEmpty {
             Section {
                 ForEach(choices, id: \.name) { choice in
-                    Button { self.name = choice.name } label: {
+                    Button { self.name = choice.name; settled = true } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(choice.name).font(.headline)
                             Text(choice.tell).font(.subheadline).foregroundStyle(Color(.label))
@@ -98,12 +100,15 @@ struct ScanView: View {
         }
         if name != nil {
             Section {
-                ForEach((found?.lookalikes ?? []).filter { other in other.localizedCaseInsensitiveCompare(name ?? "") != .orderedSame && (corrected || !Confusion.choices(name ?? "", found?.lookalikes ?? []).contains { $0.name == other }) }, id: \.self) { other in
+                ForEach((found?.lookalikes ?? []).filter { other in other.localizedCaseInsensitiveCompare(name ?? "") != .orderedSame && (corrected || settled || !Confusion.choices(name ?? "", found?.lookalikes ?? []).contains { $0.name == other }) }, id: \.self) { other in
                     Button(other) { name = other }
+                }
+                if let known, !photos.isEmpty {
+                    NavigationLink { ExampleView(example: known) } label: { Label("Compare with our photo", systemImage: "photo.on.rectangle") }
                 }
                 Button("Type the name", systemImage: "pencil") { typed = name ?? ""; renaming = true }
                 if !photos.isEmpty, photos.count < 3 {
-                    PhotoMenu { photos.append($0); found = nil; name = nil; problem = nil } label: {
+                    PhotoMenu { photos.append($0); found = nil; name = nil; problem = nil; settled = false } label: {
                         Label("Add another photo", systemImage: "camera")
                     }
                 }
@@ -138,6 +143,12 @@ struct ScanView: View {
         care = nil
         finished = nil
         guard let name else { return }
+        if let known {
+            problem = nil
+            care = try? Care.PartiallyGenerated(known.careContent)
+            finished = try? Care(known.careContent)
+            return
+        }
         problem = Botanist.unavailable
         guard problem == nil else { return }
         do {
@@ -156,7 +167,9 @@ struct ScanView: View {
 
     private func save() {
         guard let finished, let name else { return }
-        context.insert(SavedPlant(name: name, care: finished, scientificName: scientific, photo: scan.photo?.jpegData(compressionQuality: 0.8)))
+        let photo = scan.photo?.jpegData(compressionQuality: 0.8)
+        context.insert(known.map { SavedPlant(example: $0, photo: photo) }
+                       ?? SavedPlant(name: name, care: finished, scientificName: scientific, photo: photo))
         dismiss()
     }
 }
@@ -165,16 +178,17 @@ struct PoisonSection: View {
     let names: [String]
     var others: [String] = []
     var ready = true
+    var guessed = true  // false for library plants: their names aren't a guess
 
     var body: some View {
         if let warning = names.lazy.compactMap({ Poison.warning(for: $0) }).first {
-            Section { Self.alarm(warning, "exclamationmark.triangle.fill") } footer: { Caption(Self.fine) }
+            Section { Self.alarm(warning, "exclamationmark.triangle.fill") } footer: { if guessed { Caption(Self.fine) } }
         } else if let other = others.first(where: { Poison.warning(for: $0) != nil }) {
             Section { Self.alarm("One of the other possibilities, \(other), is poisonous.", "exclamationmark.triangle") }
-                footer: { Caption(Self.fine) }
+                footer: { if guessed { Caption(Self.fine) } }
         } else if ready {
             Section { Label("Not on our list of common poisonous plants. That doesn't mean it's safe.", systemImage: "questionmark.circle") }
-                footer: { Caption(Self.fine) }
+                footer: { if guessed { Caption(Self.fine) } }
         }
     }
 

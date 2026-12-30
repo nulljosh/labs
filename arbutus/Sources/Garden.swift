@@ -1,3 +1,4 @@
+import FoundationModels
 import Foundation
 import SwiftData
 import UserNotifications
@@ -19,6 +20,13 @@ final class SavedPlant {
     var lastWatered: Date
     var due: Date
     @Relationship(deleteRule: .cascade, inverse: \Entry.plant) var entries: [Entry] = []
+
+    convenience init(example: Example, photo: Data?) {
+        let care = try! Care(example.careContent)
+        self.init(name: example.name, care: care, scientificName: example.scientific, photo: photo)
+        waterEvery = example.waterEvery
+        due = Schedule.day(example.waterEvery, after: lastWatered)
+    }
 
     init(name: String, care: Care, scientificName: String, photo: Data?) {
         self.name = name

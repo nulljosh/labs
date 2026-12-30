@@ -1,4 +1,4 @@
-name: Frond
+name: Arbutus
 options:
   bundleIdPrefix: com.nulljosh
 settings:
@@ -8,7 +8,7 @@ settings:
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  Frond:
+  Arbutus:
     type: application
     platform: iOS
     # Photos in prompts to Apple's on-device model need iOS 27.
@@ -29,29 +29,29 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.lifestyle
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        INFOPLIST_KEY_NSCameraUsageDescription: "Frond uses the camera to identify plants and measure light. Photos stay on your device."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Arbutus uses the camera to identify plants and measure light. Photos stay on your device."
     configs:
       Release:
         ENABLE_APP_SANDBOX: YES
-  FrondTests:
+  ArbutusTests:
     type: bundle.unit-test
     platform: iOS
     deploymentTarget: "27.0"
     sources: [Tests]
     settings: {base: {GENERATE_INFOPLIST_FILE: YES}}
-    dependencies: [{target: Frond}]
-  FrondUITests:
+    dependencies: [{target: Arbutus}]
+  ArbutusUITests:
     type: bundle.ui-testing
     platform: iOS
     deploymentTarget: "27.0"
     sources: [UITests]
-    settings: {base: {GENERATE_INFOPLIST_FILE: YES, TEST_TARGET_NAME: Frond}}
-    dependencies: [{target: Frond}]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES, TEST_TARGET_NAME: Arbutus}}
+    dependencies: [{target: Arbutus}]
 schemes:
-  FrondUI:
-    build: {targets: {Frond: all, FrondUITests: [test]}}
-    test: {targets: [FrondUITests]}
-  Frond:
-    build: {targets: {Frond: all, FrondTests: [test]}}
+  ArbutusUI:
+    build: {targets: {Arbutus: all, ArbutusUITests: [test]}}
+    test: {targets: [ArbutusUITests]}
+  Arbutus:
+    build: {targets: {Arbutus: all, ArbutusTests: [test]}}
     run: {config: Debug}
-    test: {targets: [FrondTests]}
+    test: {targets: [ArbutusTests]}

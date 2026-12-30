@@ -1,8 +1,8 @@
-"""Draws the Frond icon: subject layer, flat icon, and the Icon Composer bundle. Run: python3 make.py"""
+"""Draws the Arbutus icon: subject layer, flat icon, and the Icon Composer bundle. Run: python3 make.py"""
 import json, math, pathlib, subprocess
 
-def frond(x, y, angle, length, bend, c1, c2, i):
-    """A fern frond: a curved stem with paired leaflets that shrink toward the tip."""
+def arbutus(x, y, angle, length, bend, c1, c2, i):
+    """A fern arbutus: a curved stem with paired leaflets that shrink toward the tip."""
     a = math.radians(angle)
     p0, p2 = (x, y), (x + length * math.sin(a) + bend * 0.9, y - length * math.cos(a) + abs(bend) * 0.55)
     p1 = (x + length * 0.62 * math.sin(a) - bend * 0.25, y - length * 0.82 * math.cos(a) - abs(bend) * 0.25)
@@ -22,11 +22,11 @@ def frond(x, y, angle, length, bend, c1, c2, i):
 
 dark, mid, light, lime = "#0B6B33", "#139447", "#2FBF5B", "#8FE36B"
 subject = "".join([
-    frond(470, 640, -68, 500, -90, mid, dark, 0),
-    frond(555, 640, 68, 500, 90, mid, dark, 1),
-    frond(480, 640, -33, 600, -70, light, mid, 2),
-    frond(545, 640, 34, 600, 70, light, mid, 3),
-    frond(512, 650, 2, 590, 40, lime, light, 4),
+    arbutus(470, 640, -68, 500, -90, mid, dark, 0),
+    arbutus(555, 640, 68, 500, 90, mid, dark, 1),
+    arbutus(480, 640, -33, 600, -70, light, mid, 2),
+    arbutus(545, 640, 34, 600, 70, light, mid, 3),
+    arbutus(512, 650, 2, 590, 40, lime, light, 4),
 ]) + '''
 <ellipse cx="512" cy="1005" rx="330" ry="44" fill="#06351B" opacity=".22"/>
 <path d="M262,668 L762,668 L704,972 Q696,1012 652,1012 L372,1012 Q328,1012 320,972 Z" fill="url(#pot)"/>

@@ -79,7 +79,7 @@ enum Botanist {
         case .available: nil
         case .unavailable(.appleIntelligenceNotEnabled): "Turn on Apple Intelligence in Settings to name plants."
         case .unavailable(.modelNotReady): "Apple Intelligence is still downloading. Try again in a while."
-        case .unavailable: "This device doesn't have Apple Intelligence, which Frond needs to name plants."
+        case .unavailable: "This device doesn't have Apple Intelligence, which Arbutus needs to name plants."
         }
     }
 

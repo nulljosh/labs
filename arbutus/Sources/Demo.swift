@@ -30,6 +30,7 @@ struct Demo: View {
             ("Peace lily", "Spathiphyllum", "Office", 5, 1, "Spathiphyllum.jpg"),
         ]
         for (name, scientific, room, every, ago, file) in plants {
+            if name == "Yucca", photo(file) == nil { continue }
             let care = try! Care(GeneratedContent(json: """
                 {"scientificName":"\(scientific)","light":"Bright, indirect light suits it best.","water":"Water when the top inch of soil is dry.",\
                 "soil":"A loose potting mix that drains well.","commonProblem":"Yellow leaves usually mean too much water.",\
