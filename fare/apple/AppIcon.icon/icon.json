@@ -1,0 +1,12 @@
+{
+  "fill": { "linear-gradient": ["extended-srgb:0.000,0.455,0.851,1.0", "extended-srgb:0.000,0.122,0.247,1.0"] },
+  "groups": [
+    {
+      "layers": [{ "glass": false, "image-name": "glyph.png", "name": "Card" }],
+      "shadow": { "kind": "neutral", "opacity": 0.3 },
+      "specular": true,
+      "translucency": { "enabled": false, "value": 0 }
+    }
+  ],
+  "supported-platforms": { "squares": "shared" }
+}

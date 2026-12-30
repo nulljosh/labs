@@ -1,0 +1,80 @@
+name: fare-ci
+on:
+  push:
+    branches: [main]
+    paths: ['fare/**', '.github/workflows/fare-ci.yml']
+  pull_request:
+    paths: ['fare/**', '.github/workflows/fare-ci.yml']
+permissions:
+  contents: read
+# Nothing here touches compasscard.ca: every app is shown a local page.
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node test.mjs && python3 test_fare.py
+        working-directory: fare
+  linux:
+    runs-on: ubuntu-24.04
+    env:
+      # CI only: the runner forbids the user namespaces WebKit's sandbox needs.
+      WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y python3-gi gir1.2-gtk-4.0 gir1.2-webkit-6.0 xvfb imagemagick ffmpeg
+      - run: xvfb-run -a /usr/bin/python3 fare/linux/fare_gtk.py --self-test
+      - name: Screenshot and video
+        run: |
+          mkdir shots
+          xvfb-run -a -s "-screen 0 520x860x24" bash -c '
+            /usr/bin/python3 fare/linux/fare_gtk.py --fixture & sleep 15
+            import -window root shots/linux.png
+            ffmpeg -loglevel error -f x11grab -video_size 520x860 -i "$DISPLAY" -t 4 -pix_fmt yuv420p shots/linux.mp4
+            kill %1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fare-linux
+          path: shots
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.5.0"
+      - run: gradle -p fare/android assembleDebug
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_7
+          script: bash fare/android/shots.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fare-android
+          path: |
+            shots
+            fare/android/app/build/outputs/apk/debug/app-debug.apk
+  apple:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: fare/apple
+      - run: xcodebuild -project fare/apple/Fare.xcodeproj -scheme Fare -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build -quiet
+      - run: bash fare/apple/shots.sh dd/Build/Products/Debug-iphonesimulator/Fare.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fare-apple
+          path: shots

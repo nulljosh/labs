@@ -1,0 +1,29 @@
+name: Fare
+options:
+  bundleIdPrefix: com.nulljosh
+settings:
+  base:
+    DEVELOPMENT_TEAM: QMM486NPYC
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Fare:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    deploymentTarget: {iOS: "26.0", macOS: "26.0"}
+    sources: [Sources, Assets.xcassets, AppIcon.icon, ../shared/balance.js, ../shared/card.js, ../shared/features.json]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nulljosh.fare
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # The Mac app asks Safari for the page, which the sandbox does not allow.
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Fare.entitlements
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "Fare reads your Compass balance through the Safari session you are already signed in to."
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.travel
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO

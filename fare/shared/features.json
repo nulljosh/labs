@@ -1,0 +1,15 @@
+[
+  {"group": "Card", "title": "Add value", "icon": "plus.circle", "path": "/ManageCards", "tap": "[id$=btnAddValue]"},
+  {"group": "Card", "title": "Load a new pass", "icon": "ticket", "path": "/ManageCards", "tap": "[id$=btnBuyPass2]"},
+  {"group": "Card", "title": "AutoLoad", "icon": "arrow.triangle.2.circlepath", "path": "/ManageCards", "tap": "[id$=btnSetAutoload]"},
+  {"group": "Card", "title": "View card usage", "icon": "clock", "path": "/ManageCards", "tap": "[id$=lnkCardHistory]"},
+  {"group": "Card", "title": "Bike Parkade", "icon": "bicycle", "path": "/ManageCards", "show": "[id*=compMyPrograms]"},
+  {"group": "Card", "title": "Report lost or damaged", "icon": "exclamationmark.triangle", "path": "/ManageCards", "show": "[id$=lnkReportCard]"},
+  {"group": "Account", "title": "Payment methods", "icon": "creditcard", "path": "/ManagePayment"},
+  {"group": "Account", "title": "Account and notifications", "icon": "person", "path": "/Account"},
+  {"group": "Account", "title": "Order a card", "icon": "shippingbox", "path": "/OrderCard"},
+  {"group": "Account", "title": "Register a card", "icon": "checkmark.seal", "path": "/RegisterCompassCard"},
+  {"group": "Help", "title": "Find a retailer", "icon": "mappin.and.ellipse", "path": "/FindRetailer"},
+  {"group": "Help", "title": "Questions and answers", "icon": "questionmark.circle", "path": "/Help"},
+  {"group": "Help", "title": "Contact Compass", "icon": "phone", "path": "/ContactUs"}
+]
