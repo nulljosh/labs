@@ -1,5 +1,6 @@
 #if os(iOS)
 import RoomPlan
+import simd
 import SwiftUI
 
 /// Walk round the room with a LiDAR iPhone; hands back the planner's room as JSON, measured rather than guessed.
