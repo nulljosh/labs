@@ -293,6 +293,11 @@ $('scan').onchange = async e => {
   const files = [...e.target.files];
   e.target.value = '';
   if (!files.length) return;
+  // pictures only go to the AI after a yes
+  if (!read('homeqi.aiok')) {
+    if (!confirm('Send these pictures to Cloudflare AI to be read? Millstream does not keep them.')) return;
+    localStorage.setItem('homeqi.aiok', 'true');
+  }
   $('status').textContent = 'Reading your room...';
   try {
     let shots = [];
