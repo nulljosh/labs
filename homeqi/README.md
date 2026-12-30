@@ -29,7 +29,9 @@ The book is Form School. Its chapters are already checklists. The **Assess** tab
 
 Yes, no, or unsure. Every worrying answer shows the book's reasoning and links into the chapter it came from. Land and neighbourhood come first and are marked as siting decisions. The book is blunt about it: nothing you do indoors fixes them.
 
-Answers stay in `localStorage`. No account. No backend. No build step.
+Answers stay in `localStorage`. No account. No build step.
+
+`room.html` lays out a room, scores its feng shui, and can start from a photo (`functions/scan.js`, Workers AI). The photo is sent only when you pick one.
 
 ## Files
 

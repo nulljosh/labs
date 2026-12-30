@@ -1,6 +1,6 @@
 # Homeqi Privacy Policy
 
-*Last updated December 23, 2026*
+*Last updated December 29, 2026*
 
 Homeqi is a home check with 24 questions. It has no account.
 
@@ -11,6 +11,7 @@ Homeqi is a home check with 24 questions. It has no account.
 ## What leaves it
 
 - **Nothing you answer.**
+- **Room photos, only if you choose to scan.** They go to Cloudflare Workers AI to read the layout. From a video, only twelve still frames are sent. Homeqi does not keep them.
 - **One piece of page code** comes from jsDelivr, which sees a normal web request, including your IP address.
 - **The website** is hosted by Cloudflare, which sees your IP address like any web host. It counts visits with Cloudflare Web Analytics: no cookies, no following you to other sites.
 

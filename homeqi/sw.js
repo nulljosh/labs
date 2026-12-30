@@ -1,6 +1,6 @@
 // ponytail: network-first for pages, cache-first for the hashed assets they name.
 // Bump CACHE to evict everything a previous version stored.
-const CACHE = "homeqi-v4";
+const CACHE = "homeqi-v5";
 const FILES = ["/", "/index.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", e => {
@@ -41,7 +41,13 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Everything else is content-hashed, so a cache hit is always the right file.
+  // Scripts keep their names between builds, so ask the network first for those too.
+  if (new URL(e.request.url).pathname.endsWith(".js")) {
+    e.respondWith(fetch(e.request).then(res => save(e.request, res)).catch(() => caches.match(e.request)));
+    return;
+  }
+
+  // Everything else rarely changes, so a cache hit is fine.
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => hit ||
       fetch(e.request).then(res => save(e.request, res)))

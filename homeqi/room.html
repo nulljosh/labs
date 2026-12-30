@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeqi. Lay out your room</title>
+<meta name="description" content="Drag your furniture around, see the room drawn, and get feng shui notes as you go.">
+<link rel="icon" href="icon.svg">
+<meta name="color-scheme" content="light dark">
+<style>
+:root { --accent:#b52a14; --bg:#fff; --bg2:#f5f5f7; --text:#1d1d1f; --text3:#6b6f76; --border:#e5e5ea; }
+@media (prefers-color-scheme: dark) { :root { --accent:#ff8a70; --bg:#000; --bg2:#1c1c1e; --text:#f5f5f7; --text3:#a1a1a6; --border:#2c2c2e; } }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; background:var(--bg); color:var(--text); max-width:1280px; margin:0 auto; padding:16px; }
+a { color:var(--accent); }
+h1 { font-size:1.75rem; margin-top:12px; }
+.sub { color:var(--text3); }
+.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+button, input, select { font:inherit; height:44px; padding:0 14px; border:1px solid var(--border); border-radius:12px; background:var(--bg2); color:var(--text); }
+input { width:5rem; }
+button:disabled { opacity:.4; }
+.views { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); align-items:start; }
+svg { display:block; width:100%; max-height:70vh; background:var(--bg2); border-radius:20px; user-select:none; -webkit-user-select:none; }
+#plan { touch-action:none; cursor:grab; }
+.scan { cursor:pointer; background:var(--accent); color:var(--bg); border-radius:12px; padding:10px 18px; font-weight:600; }
+#view3d { aspect-ratio:4/3; border-radius:20px; overflow:hidden; }
+#view3d canvas { display:block; touch-action:none; }
+[hidden] { display:none !important; }
+@media (min-width:860px) { .views { grid-template-columns:3fr 2fr; } }
+.hide { position:absolute; opacity:0; width:1px; height:1px; }
+.scan:focus-within { outline:3px solid var(--text); outline-offset:2px; }
+ul { list-style:none; margin:16px 0; }
+li { border-left:4px solid var(--accent); padding:2px 12px; margin-bottom:12px; }
+li.good { border-color:#3c8c4f; }
+li span { display:block; color:var(--text3); }
+</style>
+</head>
+<body>
+<a href="./">Homeqi</a>
+<h1>Lay out your room</h1>
+<p class="sub">Drag things where they really are. The picture and the notes update as you go. Saved on this device for <b id="place"></b>.</p>
+<div class="bar">
+  <label class="scan">Scan your room<input id="scan" type="file" accept="image/*,video/*" multiple class="hide"></label>
+  <span id="status" role="status">Photos, or a slow video around the room. They go to Cloudflare AI to be read, and Homeqi does not keep them.</span>
+</div>
+<h2 id="score"></h2>
+<div class="bar">
+  <label>Width <input id="w" type="number" min="6" max="40" step="0.5"></label>
+  <label>Length <input id="d" type="number" min="6" max="40" step="0.5"></label>
+  <span>feet</span>
+  <select id="add" aria-label="Add to the room"></select>
+  <select id="pick" aria-label="Selected thing"></select>
+  <button id="turn">Turn</button>
+  <button id="remove">Remove</button>
+  <button id="walk" hidden>Walk inside</button>
+  <button id="shot">Save picture</button>
+</div>
+<div class="views">
+  <div>
+    <div id="view3d" hidden></div>
+    <p id="hint" class="sub" hidden>Drag to turn the room. Scroll or pinch to zoom.</p>
+    <svg id="iso" role="img" aria-label="Drawing of the room"></svg>
+  </div>
+  <svg id="plan" tabindex="0" role="application" aria-label="Floor plan. Pick a thing from the list, then use arrow keys to move it, R to turn it, Delete to remove it."></svg>
+</div>
+<ul id="notes" aria-live="polite"></ul>
+<p class="sub">These are common feng shui placement rules. They are not from the book behind <a href="./#check">the 24 question check</a>.</p>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="room-logic.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+const props = read('homeqi.properties');
+const pid = props?.current ?? 'p1';
+$('place').textContent = props?.list?.[pid]?.name ?? 'My place';
+
+const SAMPLE = { w:11, d:12, items:[{t:'door',x:9,y:12},{t:'window',x:0,y:7},{t:'bed',x:3,y:3.5,r:0},{t:'desk',x:8.5,y:2.5,r:2}] };
+const saved = read('homeqi.rooms')?.[pid];
+let view = null, walking = false;
+let room = clean(saved ?? SAMPLE), sel = -1, drag = null;
+
+function save() {
+  try { localStorage.setItem('homeqi.rooms', JSON.stringify({ ...read('homeqi.rooms'), [pid]:room })); } catch {}
+}
+
+// a link can carry a room after the #, which never reaches the server
+if (location.hash.length > 1) {
+  try {
+    const linked = clean(JSON.parse(decodeURIComponent(location.hash.slice(1))));
+    if (!saved || confirm('Replace your saved room with the one in this link?')) { room = linked; save(); }
+  } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+const nameOf = t => (TYPES[t] ?? WALLS[t]).name;
+const rect = (x1, y1, x2, y2, fill, extra = '') => `<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" fill="${fill}" ${extra}/>`;
+const points = pts => pts.map(([x,y,z]) => `${((x-y)*.866).toFixed(2)},${((x+y)/2-z).toFixed(2)}`).join(' ');
+const face = (pts, fill, shade = 0, opacity = 1) => `<polygon points="${points(pts)}" fill="${fill}" fill-opacity="${opacity}"/>` + (shade ? `<polygon points="${points(pts)}" fill="#000" fill-opacity="${shade}"/>` : '');
+
+function drawPlan() {
+  const { w:W, d:D, items } = room;
+  let s = rect(0, 0, W, D, '#fbf8f2', 'stroke="#55504a" stroke-width=".25"');
+  for (let x = 1; x < W; x++) s += rect(x, 0, x + .03, D, '#0001');
+  for (let y = 1; y < D; y++) s += rect(0, y, W, y + .03, '#0001');
+  // wall things last so they stay easy to grab
+  [...items.keys()].sort((a, b) => !!WALLS[items[a].t] - !!WALLS[items[b].t]).forEach(i => {
+    const it = items[i], [x1,y1,x2,y2] = bounds(it);
+    s += `<g data-i="${i}">`;
+    for (const p of boxes(it).sort((a, b) => a[5] - b[5])) s += rect(p[0], p[1], p[2], p[3], p[6]);
+    if (WALLS[it.t]) s += rect(x1-.5, y1-.5, x2+.5, y2+.5, 'transparent');
+    s += `<title>${nameOf(it.t)}</title>`;
+    // small things only show their name when picked, so names don't pile up
+    if (i === sel || x2 - x1 > 2.4 || y2 - y1 > 2.4) s += `<text x="${x1 < .5 && WALLS[it.t] && it.r === 3 ? .3 : x2 > W && it.r === 1 ? W-.3 : (x1+x2)/2}" y="${(y1+y2)/2}" font-size=".5" text-anchor="${WALLS[it.t] && it.r === 3 ? 'start' : WALLS[it.t] && it.r === 1 ? 'end' : 'middle'}" dominant-baseline="central" fill="#1d1d1f" stroke="#fff" stroke-width=".14" paint-order="stroke">${nameOf(it.t)}</text>`;
+    if (i === sel) s += rect(x1-.1, y1-.1, x2+.1, y2+.1, 'none', 'stroke="#b52a14" stroke-width=".14" stroke-dasharray=".35 .2"');
+    s += '</g>';
+  });
+  $('plan').setAttribute('viewBox', `-.7 -.7 ${W+1.4} ${D+1.4}`);
+  $('plan').innerHTML = s;
+}
+
+function drawRoom() {
+  const { w:W, d:D, items } = room, H = 8;
+  let s = face([[0,0,0],[0,D,0],[0,D,H],[0,0,H]], '#ddd6cb') + face([[0,0,0],[W,0,0],[W,0,H],[0,0,H]], '#ece7de') + face([[0,0,0],[W,0,0],[W,D,0],[0,D,0]], '#d9bd94');
+  let front = '';
+  for (const it of items.filter(i => WALLS[i.t])) {
+    const [x1,y1,x2,y2] = bounds(it), { z1, z2, color } = WALLS[it.t];
+    const x = it.r === 1 ? W : 0, y = it.r === 2 ? D : 0;
+    const quad = it.r % 2 ? [[x,y1,z1],[x,y2,z1],[x,y2,z2],[x,y1,z2]] : [[x1,y,z1],[x2,y,z1],[x2,y,z2],[x1,y,z2]];
+    // the two near walls are cut away, so what hangs on them is see-through
+    if (it.r === 1 || it.r === 2) front += face(quad, color, 0, .35); else s += face(quad, color);
+  }
+  for (const [x1,y1,x2,y2,z1,z2,c] of order(items.filter(i => TYPES[i.t]).flatMap(boxes))) {
+    s += face([[x1,y2,z1],[x2,y2,z1],[x2,y2,z2],[x1,y2,z2]], c, .18)
+       + face([[x2,y1,z1],[x2,y2,z1],[x2,y2,z2],[x2,y1,z2]], c, .32)
+       + face([[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2]], c);
+  }
+  $('iso').setAttribute('viewBox', `${-D*.866-.5} ${-H-.5} ${(W+D)*.866+1} ${(W+D)/2+H+1}`);
+  $('iso').innerHTML = s + front;
+}
+
+function draw() {
+  const { w, d, items } = room;
+  drawPlan();
+  if (view) view.update(room); else drawRoom();
+  const found = notes(w, d, items), n = score(items, found);
+  $('score').textContent = n === null ? 'Add a bed or desk and a door for a score' : `Feng shui score: ${n} out of 100`;
+  $('notes').innerHTML = found.map(n => `<li class="${n.bad ? 'bad' : 'good'}"><b>${n.text}</b><span>${n.why}</span></li>`).join('');
+  $('pick').innerHTML = '<option value="-1">Select&hellip;</option>' + items.map((it, i) => `<option value="${i}">${nameOf(it.t)}</option>`).join('');
+  $('pick').value = sel;
+  $('turn').disabled = $('remove').disabled = sel < 0;
+}
+
+function commit() { save(); draw(); }
+
+function turn() {
+  const it = room.items[sel], { w, d } = room;
+  if (!it) return;
+  const r = (it.r + 1) % 4;
+  if (WALLS[it.t]) [it.x, it.y] = [[w/2,0],[w,d/2],[w/2,d],[0,d/2]][r];
+  else it.r = r;
+  place(it, w, d);
+  commit();
+}
+
+function remove() {
+  if (!room.items[sel]) return;
+  room.items.splice(sel, 1);
+  sel = -1;
+  commit();
+}
+
+function move(x, y) {
+  const it = room.items[sel];
+  it.x = Math.round(x * 4) / 4;
+  it.y = Math.round(y * 4) / 4;
+  place(it, room.w, room.d);
+}
+
+const at = e => new DOMPoint(e.clientX, e.clientY).matrixTransform($('plan').getScreenCTM().inverse());
+$('plan').onpointerdown = e => {
+  const g = e.target.closest('[data-i]');
+  sel = g ? +g.dataset.i : -1;
+  if (g) {
+    const p = at(e);
+    drag = { dx:room.items[sel].x - p.x, dy:room.items[sel].y - p.y };
+    $('plan').setPointerCapture(e.pointerId);
+  }
+  draw();
+};
+$('plan').onpointermove = e => {
+  if (!drag) return;
+  const p = at(e);
+  move(p.x + drag.dx, p.y + drag.dy);
+  draw();
+};
+$('plan').onpointerup = $('plan').onpointercancel = () => { if (drag) { drag = null; commit(); } };
+$('plan').onkeydown = e => {
+  const step = { ArrowLeft:[-.25,0], ArrowRight:[.25,0], ArrowUp:[0,-.25], ArrowDown:[0,.25] }[e.key];
+  const it = room.items[sel];
+  if (!it) return;
+  if (step) { move(it.x + step[0], it.y + step[1]); commit(); }
+  else if (e.key === 'r' || e.key === 'R') turn();
+  else if (e.key === 'Delete' || e.key === 'Backspace') remove();
+  else return;
+  e.preventDefault();
+};
+
+$('add').innerHTML = '<option value="">Add&hellip;</option>' + Object.entries({ ...TYPES, ...WALLS }).map(([t, v]) => `<option value="${t}">${v.name}</option>`).join('');
+$('add').onchange = e => {
+  const t = e.target.value;
+  e.target.value = '';
+  if (!t) return;
+  room.items.push(place({ t, x:room.w/2, y:WALLS[t] ? 0 : room.d/2, r:0 }, room.w, room.d));
+  sel = room.items.length - 1;
+  commit();
+};
+$('pick').onchange = e => { sel = +e.target.value; draw(); $('plan').focus(); };
+$('turn').onclick = turn;
+$('remove').onclick = remove;
+
+$('w').value = room.w;
+$('d').value = room.d;
+$('w').onchange = $('d').onchange = () => {
+  const w = clamp(+$('w').value || room.w, 6, 40), d = clamp(+$('d').value || room.d, 6, 40);
+  // things on the far walls move with their wall
+  for (const it of room.items) if (WALLS[it.t]) { if (it.r === 1) it.x = w; if (it.r === 2) it.y = d; }
+  room.w = $('w').value = w;
+  room.d = $('d').value = d;
+  room.items.forEach(it => place(it, w, d));
+  commit();
+};
+
+function shrink(src, w, h) {
+  const k = Math.min(1, 768 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = w * k;
+  c.height = h * k;
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+
+const once = (el, good) => new Promise((ok, no) => {
+  const t = setTimeout(() => no(new Error('slow')), 15000);
+  el.addEventListener(good, () => { clearTimeout(t); ok(); }, { once:true });
+  el.addEventListener('error', () => { clearTimeout(t); no(new Error('unreadable')); }, { once:true });
+});
+
+const STILLS = 12;
+// stills spread across the clip; the video itself never leaves the device
+async function stills(file) {
+  const v = document.createElement('video'), out = [];
+  v.muted = v.playsInline = true;
+  v.preload = 'auto';
+  v.src = URL.createObjectURL(file);
+  try {
+    await once(v, 'loadeddata');
+    for (let i = 0; i < STILLS; i++) {
+      const seeked = once(v, 'seeked');
+      v.currentTime = v.duration * (i + .5) / STILLS;
+      await seeked;
+      out.push(shrink(v, v.videoWidth, v.videoHeight));
+    }
+  } finally { URL.revokeObjectURL(v.src); }
+  return out;
+}
+
+async function send(path, shots) {
+  const res = await fetch(path, { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify(shots) });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+// people turn the phone, and the reader is far better with the floor at the bottom
+async function upright(shots) {
+  let edges = [];
+  try { edges = await send('/scan?up=1', shots); } catch {}
+  return Promise.all(shots.map(async (url, i) => {
+    const q = { left:3, right:1, top:2 }[edges[i]];
+    if (!q) return url;
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    [c.width, c.height] = q % 2 ? [img.height, img.width] : [img.width, img.height];
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate(q * Math.PI / 2);
+    g.drawImage(img, -img.width / 2, -img.height / 2);
+    return c.toDataURL('image/jpeg', .8);
+  }));
+}
+
+$('scan').onchange = async e => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (!files.length) return;
+  $('status').textContent = 'Reading your room...';
+  try {
+    let shots = [];
+    for (const f of files) {
+      if (f.type.startsWith('video/')) shots.push(...await stills(f));
+      else { const img = await createImageBitmap(f); shots.push(shrink(img, img.width, img.height)); }
+    }
+    if (shots.length > STILLS) shots = Array.from({ length:STILLS }, (_, i) => shots[Math.floor(i * shots.length / STILLS)]);
+    const found = clean(await send('/scan', await upright(shots)));
+    spread(found.items, found.w, found.d);
+    if (!found.items.length) throw new Error('empty');
+    if (read('homeqi.rooms')?.[pid] && !confirm('Replace your saved room with this scan?')) { $('status').textContent = 'Kept your saved room.'; return; }
+    room = found;
+    sel = -1;
+    $('w').value = room.w;
+    $('d').value = room.d;
+    commit();
+    $('status').textContent = 'That is a first guess. Drag anything that is off.';
+  } catch (e) {
+    $('status').textContent = e.message === '429' ? 'That is a lot of scans. Try again in an hour.' : 'Could not read that. Try a brighter photo or a slower video that shows every wall.';
+  }
+};
+
+$('shot').onclick = () => {
+  if (view) { const a = document.createElement('a'); a.href = view.picture(); a.download = 'room.png'; a.click(); return; }
+  const svg = $('iso').cloneNode(true);
+  const [,, vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
+  svg.setAttribute('width', 1600);
+  svg.setAttribute('height', Math.round(1600 * vh / vw));
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0);
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = 'room.png';
+    a.click();
+  };
+  img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+};
+
+draw();
+
+$('walk').onclick = () => { walking = !walking; $('walk').textContent = walking ? 'See it from above' : 'Walk inside'; $('hint').textContent = walking ? 'Drag to look. Tap the floor or use WASD to walk.' : 'Drag to turn the room. Scroll or pinch to zoom.'; view.walk(walking); };
+// the flat drawing stays if 3D can't load
+import('./room3d.js').then(m => {
+  $('view3d').hidden = false;
+  m.start($('view3d'), v => { view = v; view.update(room); });
+  $('iso').style.display = 'none';
+  $('walk').hidden = $('hint').hidden = false;
+}).catch(e => { $('view3d').hidden = true; console.warn('3D view unavailable', e); });
+</script>
+</body>
+</html>
