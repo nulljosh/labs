@@ -21,7 +21,13 @@ final class Web: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate 
         #endif
         // `-link <url>` opens a shared house once; only our own site is accepted
         let link = UserDefaults.standard.string(forKey: "link").flatMap(URL.init(string:))
-        view.load(URLRequest(url: link.flatMap { $0.host() == site.host() ? $0 : nil } ?? site.appending(path: "house")))
+        let first = link.flatMap { $0.host() == site.host() ? $0 : nil } ?? site.appending(path: "house")
+        // a script fetched mid-deploy can be cached as the wrong thing and break the 3D for good,
+        // so start clean; saved rooms are in local storage and stay
+        Task {
+            await WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache], modifiedSince: .distantPast)
+            view.load(URLRequest(url: first))
+        }
     }
 
     func home() { view.load(URLRequest(url: site.appending(path: "house"))) }
@@ -51,7 +57,7 @@ final class Web: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate 
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
         guard (error as NSError).code != NSURLErrorCancelled else { return }
-        webView.loadHTMLString("<meta name=viewport content='width=device-width'><body style='font:17px -apple-system;text-align:center;padding-top:30vh;color:gray'>Could not reach Homeqi. Check your connection.<p><a href='\(site)house'>Try again</a>", baseURL: nil)
+        webView.loadHTMLString("<meta name=viewport content='width=device-width'><body style='font:17px -apple-system;text-align:center;padding-top:30vh;color:gray'>Could not reach Millstream. Check your connection.<p><a href='\(site)house'>Try again</a>", baseURL: nil)
     }
 
     // alert, confirm and prompt do nothing in a web view unless the app draws them

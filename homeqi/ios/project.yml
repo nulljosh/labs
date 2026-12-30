@@ -15,13 +15,14 @@ targets:
       path: Homeqi/Info.plist
       properties:
         UILaunchScreen: {}
-        NSCameraUsageDescription: Homeqi uses the camera to measure your room, or to take photos of it that you choose to have read.
+        NSCameraUsageDescription: Millstream uses the camera to measure your room, or to take photos of it that you choose to have read.
         NSMicrophoneUsageDescription: Only asked if you record a video of your room. The sound is never used.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.homeqi
+        PRODUCT_NAME: Millstream
         MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        CURRENT_PROJECT_VERSION: "2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC

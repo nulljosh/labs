@@ -1,4 +1,4 @@
-# Homeqi brand kit and design system
+# Millstream brand kit and design system
 
 bagua
 
@@ -22,7 +22,7 @@ One bold flat white glyph on an accent gradient tile. No text, no outline, no em
 The accent is for actions, links and the icon. Never brown, beige, purple or teal.
 
 ## Type
-The system font: `-apple-system, BlinkMacSystemFont, "SF Pro Text", Lato, "Helvetica Neue", Helvetica, Arial, sans-serif`. Scale 34/41 bold, 22/28, 17/24, 15/20, 13/18.
+Fraunces for headings, Figtree for everything else, both in `../fonts` and set up in `type.css`. Kerning on, proportional figures. Scale 34/41 bold, 22/28, 17/24, 15/20, 13/18.
 
 ## Space and shape
 - Space on the 8 point grid: 4, 8, 12, 16, 24, 32, 48. Side margin 20. Reading column 680.

@@ -1,0 +1,7 @@
+/* The brand type. Both fonts are open (SIL OFL, see fonts/) and kerned by their designers. */
+@font-face{font-family:Fraunces;src:url(../fonts/fraunces.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--font-body:Figtree,-apple-system,sans-serif;--font-display:Fraunces,Georgia,serif}
+.lp{--lp-font:var(--font-body)}
+body,.lp,.lp .btn{font-family:var(--font-body);font-kerning:normal;font-variant-numeric:proportional-nums;text-rendering:optimizeLegibility}
+h1,h2,h3,.lp h1,.lp h2,.lp h3{font-family:var(--font-display);letter-spacing:-.015em;font-optical-sizing:auto}
