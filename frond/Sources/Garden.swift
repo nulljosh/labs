@@ -13,6 +13,7 @@ final class SavedPlant {
     var commonProblem: String
     var ideas: [String]
     var room = ""
+    var potWidth = 0
     var notes = ""
     var waterEvery: Int
     var lastWatered: Date
@@ -49,6 +50,27 @@ final class SavedPlant {
     func stillDamp(on date: Date = .now) {
         waterEvery = min(waterEvery + 1, 60)
         due = Schedule.day(2, after: date)
+    }
+}
+
+/// Jobs that start counting once you've logged one in the journal.
+enum Chore: String, CaseIterable {
+    case feed = "Fed", repot = "Repotted"
+    var every: Int { self == .feed ? 30 : 365 }
+    var title: String { self == .feed ? "Feed" : "Check the pot" }
+}
+
+extension SavedPlant {
+    func next(_ chore: Chore) -> Date? {
+        entries.filter { $0.note == chore.rawValue }.map(\.date).max().map { Schedule.day(chore.every, after: $0) }
+    }
+
+    /// About a quarter of the soil, for a pot as tall as it is wide: roughly width cubed over eight.
+    var waterPerDrink: Measurement<UnitVolume>? {
+        guard potWidth > 0 else { return nil }
+        let ml = pow(Double(potWidth), 3) / 8
+        return ml < 1000 ? Measurement(value: (ml / 10).rounded() * 10, unit: .milliliters)
+                         : Measurement(value: (ml / 100).rounded() / 10, unit: .liters)
     }
 }
 
@@ -95,18 +117,26 @@ enum Schedule {
 #if DEBUG
         guard UserDefaults.standard.string(forKey: "demo") == nil else { return }  // made-up plants must not notify
 #endif
-        let planned = reminders(plants.map { ($0.name, $0.due) }, from: .now)
+        let now = Date.now
+        var planned = reminders(plants.map { ($0.name, $0.due) }, from: now).map { (at: $0.at, title: "Time to water", body: $0.body) }
+        for plant in plants {
+            for chore in Chore.allCases {
+                guard let day = plant.next(chore), let at = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day), at > now
+                else { continue }
+                planned.append((at, chore.title, plant.name))
+            }
+        }
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         guard !planned.isEmpty, (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
-        for r in planned {
+        for r in planned.sorted(by: { $0.at < $1.at }).prefix(60) {  // iOS keeps only 64
             let content = UNMutableNotificationContent()
-            content.title = "Time to water"
+            content.title = r.title
             content.body = r.body
             content.sound = .default
             let when = calendar.dateComponents([.year, .month, .day, .hour], from: r.at)
             try? await center.add(UNNotificationRequest(
-                identifier: r.at.ISO8601Format(), content: content,
+                identifier: "\(r.title) \(r.body) \(r.at.ISO8601Format())", content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
         }
     }

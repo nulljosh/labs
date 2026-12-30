@@ -9,6 +9,7 @@ struct PlantView: View {
     @State private var doctor = false
     @State private var asking = false
     @State private var deleting = false
+    @State private var doomed = false
 
     var body: some View {
         List {
@@ -23,6 +24,12 @@ struct PlantView: View {
                     Button("Soil is still damp", systemImage: "clock.arrow.circlepath") { withAnimation { plant.stillDamp() } }
                 }
                 Stepper("Every ^[\(plant.waterEvery) day](inflect: true)", value: $plant.waterEvery, in: 1...60)
+                if let amount = plant.waterPerDrink {
+                    LabeledContent("Each time") { Text("About \(amount.formatted(.measurement(width: .abbreviated, usage: .asProvided)))") }
+                }
+                ForEach(Chore.allCases, id: \.self) { chore in
+                    if let day = plant.next(chore) { LabeledContent(chore.title) { Text(dueText(day)) } }
+                }
             }
             Section {
                 Button("Plant doctor", systemImage: "stethoscope") { doctor = true }
@@ -33,7 +40,7 @@ struct PlantView: View {
             Section("Journal") {
                 PhotoMenu { add("", $0) } label: { Label("Add a photo", systemImage: "camera") }
                 Menu("Log care", systemImage: "checklist") {
-                    ForEach(["Fed", "Repotted", "Pruned"], id: \.self) { what in
+                    ForEach(Chore.allCases.map(\.rawValue) + ["Pruned"], id: \.self) { what in
                         Button(what) { plant.entries.append(Entry(note: what, photo: nil)) }
                     }
                 }
@@ -46,12 +53,18 @@ struct PlantView: View {
             Section("Yours") {
                 TextField("Name", text: $plant.name)
                 TextField("Room", text: $plant.room)
+                Picker("Pot width", selection: $plant.potWidth) {
+                    Text("Not set").tag(0)
+                    ForEach([8, 10, 12, 15, 18, 20, 25, 30, 40, 50], id: \.self) { Text("\($0) cm").tag($0) }
+                }
                 TextField("Notes", text: $plant.notes, axis: .vertical)
             }
             Button("Delete plant", role: .destructive) { deleting = true }
         }
         .navigationTitle(plant.name)
         .navigationBarTitleDisplayMode(.inline)
+        // Delete once the screen is gone, so nothing draws a deleted plant.
+        .onDisappear { if doomed { context.delete(plant) } }
         .onChange(of: plant.waterEvery) { old, new in
             // The stepper moves the next date; the buttons have already set theirs.
             if plant.due == Schedule.day(old, after: plant.lastWatered) { plant.due = Schedule.day(new, after: plant.lastWatered) }
@@ -59,7 +72,7 @@ struct PlantView: View {
         .sheet(isPresented: $doctor) { DoctorView(name: plant.name) { plant.entries.append(Entry(note: $0, photo: nil)) } }
         .sheet(isPresented: $asking) { AskView(plant: plant) }
         .confirmationDialog("Delete \(plant.name) and its journal?", isPresented: $deleting, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { dismiss(); context.delete(plant) }
+            Button("Delete", role: .destructive) { doomed = true; dismiss() }
         }
     }
 

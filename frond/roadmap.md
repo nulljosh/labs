@@ -14,11 +14,11 @@ From `/similar` on 2026-12-30: PictureThis, PlantIn, Plantum, Planta, Plant Pare
 | Light meter | PlantIn, Plantum, Planta, Plant Parent | M | done |
 | Poisonous plant warning | PictureThis | S | done, fixed list |
 | Ask a question | PlantIn, Blossom | M | done |
-| Fertilize and repot reminders | Planta, Plantum, Plant Parent, Blossom | M | open |
+| Fertilize and repot reminders | Planta, Plantum, Plant Parent, Blossom | M | done, starts once you log one |
 | Care log (watered, fed, repotted) | Planta | S | done |
-| Several photos for one ID | Blossom | S | open |
-| Water amount by pot size | PlantIn, Plantum, Blossom | S | open |
-| Widget for what's thirsty | - | M | open |
+| Several photos for one ID | Blossom | S | done, up to three |
+| Water amount by pot size | PlantIn, Plantum, Blossom | S | done |
+| Widget for what's thirsty | - | M | open, needs an app group |
 | Weather alerts, community, shared care, shop | several | - | skipped: needs a server |
 
 Reviews complain most about: price, watering taps not sticking, and IDs that stop at species.

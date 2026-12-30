@@ -7,7 +7,9 @@ Point your phone at a plant. Frond tells you what it probably is and how to keep
 ## Features
 - Name a plant from a photo, with other guesses one tap away
 - Care guide and ideas for what to do with it
-- Watering reminders that learn how fast your soil dries
+- Watering reminders that learn how fast your soil dries, plus feed and repot reminders
+- How much water, from the pot width
+- Add up to three photos for a better name
 - Plant doctor: tap the symptom you see
 - Ask questions, keep a photo journal
 - Light meter

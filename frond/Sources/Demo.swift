@@ -40,7 +40,13 @@ struct Demo: View {
             plant.lastWatered = Schedule.day(-ago, after: .now)
             plant.due = Schedule.day(every, after: plant.lastWatered)
             context.insert(plant)
-            if name == "Yucca" { plant.entries.append(Entry(note: "New leaf coming in.", photo: plant.photo)) }
+            if name == "Yucca" {
+                plant.potWidth = 20
+                plant.entries.append(Entry(note: "New leaf coming in.", photo: plant.photo))
+                let fed = Entry(note: Chore.feed.rawValue, photo: nil)
+                fed.date = Schedule.day(-10, after: .now)
+                plant.entries.append(fed)
+            }
         }
     }
 

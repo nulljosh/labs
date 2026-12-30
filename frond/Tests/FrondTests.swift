@@ -1,4 +1,6 @@
 import Foundation
+import FoundationModels
+import SwiftData
 import Testing
 @testable import Frond
 
@@ -66,4 +68,26 @@ private let monday = cal.date(from: DateComponents(year: 2026, month: 6, day: 1,
               "How do I care for my bird of paradise?", "When do the baby leaves open?"] {
         #expect(Botanist.safetyAnswer(q, plant: "Monstera") == nil, "\(q)")
     }
+}
+
+@MainActor @Test func aPlantSurvivesSavingWateringAndDeleting() throws {
+    let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).store")
+    let container = try ModelContainer(for: SavedPlant.self, configurations: ModelConfiguration(url: url))
+    let context = container.mainContext
+    let care = try Care(GeneratedContent(json: #"{"scientificName":"Yucca","light":"a","water":"b","soil":"c","commonProblem":"d","ideas":[]}"#))
+    let plant = SavedPlant(name: "Yucca", care: care, scientificName: "Yucca elephantipes", photo: Data([1]))
+    context.insert(plant)
+    plant.watered()
+    plant.watered()
+    plant.potWidth = 15
+    plant.entries.append(Entry(note: Chore.feed.rawValue, photo: nil))
+    try context.save()
+    #expect(plant.waterEvery == 14)
+    #expect(plant.entries.count == 2)  // one "Watered" a day, one "Fed"
+    #expect(plant.next(.feed) == Schedule.day(30, after: .now))
+    #expect(plant.next(.repot) == nil)
+    #expect(plant.waterPerDrink?.value == 420)
+    context.delete(plant)
+    try context.save()
+    #expect(try context.fetchCount(FetchDescriptor<Entry>()) == 0)
 }

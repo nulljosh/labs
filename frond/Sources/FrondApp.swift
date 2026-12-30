@@ -68,7 +68,7 @@ struct GardenView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
-        .task(id: plants.map { "\($0.name)\($0.due)" }) { await Schedule.sync(plants) }
+        .task(id: plants.map { "\($0.name)\($0.due)\($0.entries.count)" }) { await Schedule.sync(plants) }
     }
 
     private var addMenu: some View {

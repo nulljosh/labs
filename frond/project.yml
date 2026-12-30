@@ -39,7 +39,17 @@ targets:
     sources: [Tests]
     settings: {base: {GENERATE_INFOPLIST_FILE: YES}}
     dependencies: [{target: Frond}]
+  FrondUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "27.0"
+    sources: [UITests]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES, TEST_TARGET_NAME: Frond}}
+    dependencies: [{target: Frond}]
 schemes:
+  FrondUI:
+    build: {targets: {Frond: all, FrondUITests: [test]}}
+    test: {targets: [FrondUITests]}
   Frond:
     build: {targets: {Frond: all, FrondTests: [test]}}
     run: {config: Debug}

@@ -33,13 +33,13 @@ typealias Reply<T: Generable> = LanguageModelSession.ResponseStream<T>
 enum Botanist {
     static let steady = GenerationOptions(samplingMode: .greedy)
 
-    static func identify(_ image: CGImage) -> Reply<Identification> {
+    static func identify(_ images: [CGImage]) -> Reply<Identification> {
         LanguageModelSession {
             "You are a botanist who identifies plants from photos."
         }
         .streamResponse(generating: Identification.self, options: steady) {
-            "Identify the main plant in this photo."
-            Attachment(image)
+            images.count > 1 ? "Identify the main plant. These photos all show the same plant." : "Identify the main plant in this photo."
+            images.map { Attachment($0) }
         }
     }
 

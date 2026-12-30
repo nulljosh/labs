@@ -19,6 +19,12 @@ struct ScanView: View {
     @State private var problem: String?
     @State private var renaming = false
     @State private var typed = ""
+    @State private var photos: [UIImage]
+
+    init(scan: Scan) {
+        self.scan = scan
+        _photos = State(initialValue: scan.photo.map { [$0] } ?? [])
+    }
 
     private var corrected: Bool { name != nil && name != found?.commonName }
     private var scientific: String {
@@ -58,7 +64,7 @@ struct ScanView: View {
                 Button("Cancel", role: .cancel) {}
             }
         }
-        .task { await identify() }
+        .task(id: photos.count) { await identify() }
         .task(id: name) { await writeCare() }
     }
 
@@ -81,6 +87,11 @@ struct ScanView: View {
                     Button(other) { name = other }
                 }
                 Button("Type the name", systemImage: "pencil") { typed = name ?? ""; renaming = true }
+                if !photos.isEmpty, photos.count < 3 {
+                    PhotoMenu { photos.append($0); found = nil; name = nil; problem = nil } label: {
+                        Label("Add another photo", systemImage: "camera")
+                    }
+                }
             }
         }
     }
@@ -99,9 +110,10 @@ struct ScanView: View {
     private func identify() async {
         if let typed = scan.name { name = typed; return }
         if let blocked = Botanist.unavailable { problem = blocked; return }
-        guard let image = scan.photo?.cgImage, found == nil else { return }
+        let images = photos.compactMap(\.cgImage)
+        guard !images.isEmpty, found == nil else { return }
         do {
-            for try await part in Botanist.identify(image) { withAnimation { found = part.content } }
+            for try await part in Botanist.identify(images) { withAnimation { found = part.content } }
             if name == nil, found?.photoShowsPlant != false { name = found?.commonName }
         } catch is CancellationError {
         } catch { problem = Botanist.explain(error) }
@@ -120,7 +132,9 @@ struct ScanView: View {
                 try Task.checkCancellation()
                 withAnimation { care = part.content }
             }
-            finished = try await stream.collect().content
+            let whole = try await stream.collect().content
+            try Task.checkCancellation()
+            finished = whole
         } catch is CancellationError {
         } catch { if !Task.isCancelled { problem = Botanist.explain(error) } }
     }
