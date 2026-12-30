@@ -8,16 +8,44 @@
 
 /* Begin PBXBuildFile section */
 		183827FFD8D5B9BF714B3FEA /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62192728D5072A8DC2AA56C2 /* Models.swift */; };
+		1B5FAD34BB0EA7758ACE072F /* AssessmentData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59DBA7DDB35BA1D358A30B6 /* AssessmentData.swift */; };
 		342F7FF946A6870309C9B387 /* ChapterListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B710B0883F590683C7FA833 /* ChapterListView.swift */; };
 		5342D9EC139AD88310C2895B /* AssessmentData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59DBA7DDB35BA1D358A30B6 /* AssessmentData.swift */; };
 		7182E7DDC1A0FA60D2D3D77B /* AssessmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C9EBB4AE691225C8135B577 /* AssessmentView.swift */; };
+		816E1BCD0053BCF7A080D9F6 /* MillstreamWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE14C0FCD2F15B0EBF0E21A /* MillstreamWatchApp.swift */; };
 		8FE0620106BCA031F3EE7402 /* content.md in Resources */ = {isa = PBXBuildFile; fileRef = 91BE3E36227474CF1EE4C905 /* content.md */; };
 		93D956A33CE6A075A45AD9CA /* RoomScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B89EA466E28FEA6D6842BBA /* RoomScan.swift */; };
 		A022AC77D43741FADC12AB79 /* HomeqiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750CC09032959ACB824239D2 /* HomeqiApp.swift */; };
+		AC88A356FDFB6848DBD10322 /* MillstreamWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B0FA67B4FA8D4FF75086391C /* MillstreamWatch.app */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C1ADA4523EB1216D03632273 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E56651160842AA1AB2FEB7CB /* Assets.xcassets */; };
 		DAA0D251405DB5A31D69DDA9 /* PropertyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 672D2292D0A03E7AA6F47A64 /* PropertyStore.swift */; };
 		DEDC1ED15300222DFD3BB9D2 /* HouseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99101D2128DC115CAF0490C1 /* HouseView.swift */; };
 		EE17398B7A431254556D31DE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A00AE972FDA27D0E1002AEB4 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		15E47ECA8BBF29430AF4091D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 04599AEEA392BDC945719D6C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6678FAD63FE3F6FFFFC62E9F;
+			remoteInfo = MillstreamWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4C2074AD0A29A061BBF2352A /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				AC88A356FDFB6848DBD10322 /* MillstreamWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		3B710B0883F590683C7FA833 /* ChapterListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterListView.swift; sourceTree = "<group>"; };
@@ -25,13 +53,16 @@
 		672D2292D0A03E7AA6F47A64 /* PropertyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PropertyStore.swift; sourceTree = "<group>"; };
 		750CC09032959ACB824239D2 /* HomeqiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeqiApp.swift; sourceTree = "<group>"; };
 		7C9EBB4AE691225C8135B577 /* AssessmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssessmentView.swift; sourceTree = "<group>"; };
+		7EE14C0FCD2F15B0EBF0E21A /* MillstreamWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MillstreamWatchApp.swift; sourceTree = "<group>"; };
 		91BE3E36227474CF1EE4C905 /* content.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = content.md; sourceTree = "<group>"; };
 		99101D2128DC115CAF0490C1 /* HouseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseView.swift; sourceTree = "<group>"; };
 		9B89EA466E28FEA6D6842BBA /* RoomScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScan.swift; sourceTree = "<group>"; };
 		A00AE972FDA27D0E1002AEB4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A59DBA7DDB35BA1D358A30B6 /* AssessmentData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssessmentData.swift; sourceTree = "<group>"; };
+		B0FA67B4FA8D4FF75086391C /* MillstreamWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MillstreamWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0B3F93C430B449AA068AF23 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DA7F0E557A57B438893D3176 /* Homeqi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Homeqi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E56651160842AA1AB2FEB7CB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -39,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				DA7F0E557A57B438893D3176 /* Homeqi.app */,
+				B0FA67B4FA8D4FF75086391C /* MillstreamWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -47,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				70C75404134ACC343F039E10 /* Homeqi */,
+				E8777AC7935A56DAC01C3BB3 /* watchos */,
 				084180F4C6F231CD3F6EAF0D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -85,19 +118,48 @@
 			path = Homeqi;
 			sourceTree = "<group>";
 		};
+		E8777AC7935A56DAC01C3BB3 /* watchos */ = {
+			isa = PBXGroup;
+			children = (
+				E56651160842AA1AB2FEB7CB /* Assets.xcassets */,
+				7EE14C0FCD2F15B0EBF0E21A /* MillstreamWatchApp.swift */,
+			);
+			path = watchos;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		6678FAD63FE3F6FFFFC62E9F /* MillstreamWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2C455F19EEC9E46DFEE83C2C /* Build configuration list for PBXNativeTarget "MillstreamWatch" */;
+			buildPhases = (
+				D8D10F6BC89D3EDC999B696E /* Sources */,
+				DD96E449C9DFD4FBFD09FD77 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MillstreamWatch;
+			packageProductDependencies = (
+			);
+			productName = MillstreamWatch;
+			productReference = B0FA67B4FA8D4FF75086391C /* MillstreamWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 		7D677A7A175311941050256C /* Homeqi */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8FE59A7BFACE03129AF6F145 /* Build configuration list for PBXNativeTarget "Homeqi" */;
 			buildPhases = (
 				4956E757AC42875592D69315 /* Sources */,
 				E369566623C3AD4D9426F29F /* Resources */,
+				4C2074AD0A29A061BBF2352A /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				603BB6ED5DBD4437B6625EEC /* PBXTargetDependency */,
 			);
 			name = Homeqi;
 			packageProductDependencies = (
@@ -113,8 +175,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					6678FAD63FE3F6FFFFC62E9F = {
+						DevelopmentTeam = QMM486NPYC;
+						ProvisioningStyle = Automatic;
+					};
 					7D677A7A175311941050256C = {
 						DevelopmentTeam = QMM486NPYC;
 						ProvisioningStyle = Automatic;
@@ -135,12 +201,21 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				6678FAD63FE3F6FFFFC62E9F /* MillstreamWatch */,
 				7D677A7A175311941050256C /* Homeqi */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		DD96E449C9DFD4FBFD09FD77 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C1ADA4523EB1216D03632273 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E369566623C3AD4D9426F29F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -168,7 +243,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D8D10F6BC89D3EDC999B696E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B5FAD34BB0EA7758ACE072F /* AssessmentData.swift in Sources */,
+				816E1BCD0053BCF7A080D9F6 /* MillstreamWatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		603BB6ED5DBD4437B6625EEC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				ios,
+			);
+			target = 6678FAD63FE3F6FFFFC62E9F /* MillstreamWatch */;
+			targetProxy = 15E47ECA8BBF29430AF4091D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		27D5A83D185EEA8353F0EF28 /* Debug */ = {
@@ -228,7 +323,6 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -285,7 +379,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -317,6 +410,52 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		77801AE1FE68A0862E2FC371 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = QMM486NPYC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Millstream;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.heyitsmejosh.homeqi;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.homeqi.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		ED092EE249997C805674CAF9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = QMM486NPYC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Millstream;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.heyitsmejosh.homeqi;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.homeqi.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -356,6 +495,15 @@
 			buildConfigurations = (
 				27D5A83D185EEA8353F0EF28 /* Debug */,
 				5A8EE14709E8CC258A6B34D6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2C455F19EEC9E46DFEE83C2C /* Build configuration list for PBXNativeTarget "MillstreamWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ED092EE249997C805674CAF9 /* Debug */,
+				77801AE1FE68A0862E2FC371 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
