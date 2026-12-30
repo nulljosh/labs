@@ -24,11 +24,11 @@ assessment, so there is real state an agent could read and write
 (`get_assessment` / `answer_question`). Worth a second look, not urgent.
 - [ ] native (kmp) port — sibling apps have one, this doesn't (project-sync 2026-09-05)
 
-## Ingested 2026-11-13
-- [ ] Needs to be an app, not a list or a questionnaire.
-
-## Ingested 2026-11-16
-- [ ] (Note "HomeQi") Super stale: delete, archive, or fix it. Landing page is stale, the app needs building, the name sucks.
-
-## Ingested 2026-12-19
-- [ ] (Note "Homeqi") Title only. Question: what was wanted? See the 2026-11-16 item (delete, archive or fix).
+## Millstream, not done (2026-12-29)
+- [ ] App Store submission: needs Joshua's 2FA sign-in, no app record yet, and the one-a-week limit
+- [ ] iPhone LiDAR scan (`ios/RoomScan.swift`) is built but untested on a phone
+- [ ] iOS screenshots and QA pass
+- [ ] millstream.jaybulb.com domain: Joshua adds it in Cloudflare
+- [ ] A room is placed wrong in the house model (Joshua's own layout, never committed)
+- [ ] No way to drag rooms yet
+- [ ] Check `sw.js` never caches an HTML fallback for a script: a script fetched mid-deploy broke the 3D in the WebKit app until its cache was cleared
