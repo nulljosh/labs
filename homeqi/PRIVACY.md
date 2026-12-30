@@ -26,3 +26,5 @@ Homeqi isn't aimed at children under 13 and doesn't knowingly collect anything f
 ## Contact
 
 Questions, or something you want deleted: info@jaybulb.com
+
+The iPhone app's LiDAR scan is measured on the phone. The layout is handed to the page after the # in the address, which is never sent to a server.

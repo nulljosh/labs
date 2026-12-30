@@ -15,6 +15,8 @@ targets:
       path: Homeqi/Info.plist
       properties:
         UILaunchScreen: {}
+        NSCameraUsageDescription: Homeqi uses the camera to measure your room, or to take photos of it that you choose to have read.
+        NSMicrophoneUsageDescription: Only asked if you record a video of your room. The sound is never used.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.homeqi

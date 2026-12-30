@@ -8,8 +8,11 @@ export const mat = (c, o = {}) => mats[c + JSON.stringify(o)] ??= new T.MeshStan
 export const add = (g, geo, m, x, y, z) => { const o = new T.Mesh(geo, typeof m === 'string' ? mat(m) : m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
 // y is the bottom of the box
 export const box = (g, w, h, d, c, x, y, z, r = .03) => add(g, new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w/2.01, h/2.01, d/2.01)), c, x, y + h/2, z);
-const tube = (g, r, h, c, x, y, z, top = r) => add(g, new T.CylinderGeometry(top, r, h, 28), c, x, y + h/2, z);
-const ball = (g, r, c, x, y, z) => add(g, new T.SphereGeometry(r, 24, 18), c, x, y, z);
+export const tube = (g, r, h, c, x, y, z, top = r) => add(g, new T.CylinderGeometry(top, r, h, 28), c, x, y + h/2, z);
+export const ball = (g, r, c, x, y, z) => add(g, new T.SphereGeometry(r, 24, 18), c, x, y, z);
+
+// a cushion or drawer front: the same colour, a little lighter
+const soft = c => '#' + new T.Color(c).offsetHSL(0, 0, .05).getHexString();
 
 export function paint(w, h, draw) {
   const c = document.createElement('canvas');
@@ -68,11 +71,11 @@ function officeChair(g, x, z) {
   box(g, 1.7, .4, 1.6, DARK, x, 1.35, z, .15); box(g, 1.6, 2.1, .35, DARK, x, 1.75, z - .75, .16).rotation.x = -.1; box(g, 1.25, .6, .35, DARK, x, 3.75, z - .92, .15);
   for (const s of [-1, 1]) { box(g, .2, .14, 1.2, '#6b4128', x + s * .95, 2.3, z, .06); box(g, .12, .8, .14, '#6b4128', x + s * .95, 1.5, z + .35); }
 }
-function trim(g, w, z1, z2) {
+export function trim(g, w, z1, z2) {
   for (const s of [-1, 1]) box(g, .38, z2 - z1, .22, TRIM, s * (w/2 + .19), z1, .08);
   box(g, w + 1, .5, .26, TRIM, 0, z2, .1); box(g, w + 1.2, .12, .36, TRIM, 0, z2 + .5, .14);
 }
-function pane(g, w, z1, z2) {
+export function pane(g, w, z1, z2) {
   trim(g, w, z1, z2); box(g, w + .9, .16, .4, TRIM, 0, z1 - .16, .14);
   add(g, new T.PlaneGeometry(w, z2 - z1), new T.MeshStandardMaterial({ color:'#a9cbe0', roughness:.15, emissive:'#5f8197', emissiveIntensity:.5 }), 0, (z1 + z2)/2, .03).castShadow = false;
   box(g, .08, z2 - z1, .08, TRIM, 0, z1, .06); box(g, w, .08, .08, TRIM, 0, (z1 + z2)/2, .06);
@@ -99,11 +102,11 @@ function ajar(g) {
 export const HOLES = { closet:[3, 0, 6.7], bath:[3, 0, 6.7], niche:[4.5, 2.9, 6.3] };
 
 export const MAKE = {
-  bed(g) {
+  bed(g, c = '#27304d') {
     box(g, 5, .9, 6.6, DARK, 0, .35, .1); for (const x of [-2.4, 2.4]) for (const z of [-3.3, 3.3]) box(g, .24, z < 0 ? 3.9 : 2, .24, DARK, x, 0, z);
     box(g, 5, .3, .2, DARK, 0, 3.4, -3.35); box(g, 5, .25, .18, DARK, 0, 2.1, -3.35); for (let i = -7; i <= 7; i++) box(g, .13, 1.3, .1, DARK, i * .31, 2.2, -3.35); box(g, 5, .8, .2, DARK, 0, .9, 3.35);
     box(g, 4.7, .85, 6.3, '#ece8df', 0, 1.1, 0, .2);
-    cloth(g, 4.72, 4.6, .55, '#7f9ccc', 0, 2.03, .72, .04); cloth(g, 4.8, 4.2, .75, '#27304d', .1, 2.12, .95).rotation.y = .035;
+    cloth(g, 4.72, 4.6, .55, '#7f9ccc', 0, 2.03, .72, .04); cloth(g, 4.8, 4.2, .75, c, .1, 2.12, .95).rotation.y = .035;
     for (const x of [-1.15, 1.15]) box(g, 1.95, .5, 1.25, '#f1ead8', x, 2, -2.45, .24).rotation.x = -.35;
   },
   desk(g) {
@@ -120,21 +123,21 @@ export const MAKE = {
     box(g, 1.1, .9, .8, DARK, .3, 0, 1, .3);
   },
   office(g) { officeChair(g, 0, 0); },
-  chair(g) {
-    const c = '#a08a62'; box(g, 3, .9, 2.8, c, 0, .25, .05, .2); box(g, 2, .5, 2.1, '#ad976e', 0, 1.1, .3, .2); box(g, 2.9, 2.3, .75, c, 0, .9, -1.1, .3).rotation.x = -.12;
+  chair(g, c = '#a08a62') {
+    box(g, 3, .9, 2.8, c, 0, .25, .05, .2); box(g, 2, .5, 2.1, soft(c), 0, 1.1, .3, .2); box(g, 2.9, 2.3, .75, c, 0, .9, -1.1, .3).rotation.x = -.12;
     for (const s of [-1, 1]) box(g, .6, 1.3, 2.7, c, s * 1.2, .8, .1, .25); box(g, 1.1, .12, 1.4, '#e9dcd6', .8, 2.05, .35, .06).rotation.z = -.12;
   },
-  couch(g) {
-    const c = '#7f957b'; box(g, 6, .9, 3, c, 0, .25, 0, .2); box(g, 6, 2.2, .7, c, 0, .9, -1.15, .3);
-    for (const s of [-1, 1]) { box(g, .6, 1.3, 3, c, s * 2.7, .8, 0, .25); box(g, 2.3, .5, 2.1, '#8fa58b', s * 1.17, 1.1, .3, .2); }
+  couch(g, c = '#7f957b') {
+    box(g, 6, .9, 3, c, 0, .25, 0, .2); box(g, 6, 2.2, .7, c, 0, .9, -1.15, .3);
+    for (const s of [-1, 1]) { box(g, .6, 1.3, 3, c, s * 2.7, .8, 0, .25); box(g, 2.3, .5, 2.1, soft(c), s * 1.17, 1.1, .3, .2); }
   },
-  dresser(g) { box(g, 3.5, 3, 1.5, '#8f6540', 0, 0, 0); for (let i = 0; i < 3; i++) { box(g, 3.2, .8, .06, '#a5774e', 0, .15 + i * .93, .76); for (const x of [-.8, .8]) ball(g, .07, '#d8c9a8', x, .55 + i * .93, .84); } },
+  dresser(g, c = '#8f6540') { box(g, 3.5, 3, 1.5, c, 0, 0, 0); for (let i = 0; i < 3; i++) { box(g, 3.2, .8, .06, soft(c), 0, .15 + i * .93, .76); for (const x of [-.8, .8]) ball(g, .07, '#d8c9a8', x, .55 + i * .93, .84); } },
   shelf(g) { for (const x of [-1.45, 1.45]) box(g, .1, 6, 1, '#a07c5e', x, 0, 0); box(g, 3, 6, .06, '#8a6a4f', 0, 0, -.47); for (let i = 0; i < 5; i++) { box(g, 2.9, .1, 1, '#a07c5e', 0, i * 1.47, 0); if (i < 4) for (let b = 0; b < 9; b++) box(g, .2, .8 + b * 7 % 4 * .1, .7, ['#b23a2e','#2e4f86','#e0a92c','#2f6b4f','#e7e2d4'][(b + i) % 5], -1.2 + b * .23, .1 + i * 1.47, 0, .01); } },
   stand(g) { box(g, 1.5, .12, 1.5, '#4a261b', 0, 1.95, 0); for (const x of [-.68, .68]) box(g, .1, 2, 1.4, '#5a3022', x, 0, 0); box(g, 1.3, .6, 1.35, '#5a3022', 0, 1.35, 0); box(g, 1.3, .1, 1.35, '#5a3022', 0, .2, 0); ball(g, .06, '#c9a25a', 0, 1.65, .72); books(g, 0, .3, 0, 3); },
   tv(g) { box(g, 4, 1.5, 1.4, '#eceae5', 0, 0, 0); box(g, 3.7, 2.1, .1, DARK, 0, 1.7, -.3); box(g, 1, .2, .6, DARK, 0, 1.5, -.3); const s = add(g, new T.PlaneGeometry(3.55, 1.95), screen(), 0, 2.75, -.24); s.castShadow = false; },
   plant(g) { tube(g, .32, .8, '#e9e4da', 0, 0, 0, .42); tube(g, .06, 1.6, '#7a5a3a', 0, .8, 0); for (let i = 0; i < 16; i++) { const l = add(g, new T.ConeGeometry(.09, 1.2, 6), '#4f8a48', Math.sin(i * 2.4) * .4, 2.2 + i % 4 * .14, Math.cos(i * 2.4) * .4); l.rotation.set(Math.cos(i * 2.4) * .9, 0, -Math.sin(i * 2.4) * .9); } },
   lamp(g) { tube(g, .45, .1, DARK, 0, 0, 0); tube(g, .05, 5.6, '#a8abb1', 0, .1, 0); add(g, new T.CylinderGeometry(.75, .25, .4, 32, 1, true), new T.MeshStandardMaterial({ color:'#fff3d6', emissive:'#ffdf9e', emissiveIntensity:1.3, side:T.DoubleSide }), 0, 5.8, 0); const p = new T.PointLight('#ffd9a0', 14, 0, 2); p.position.y = 6.3; g.add(p); },
-  box(g) { box(g, 2, 2, 2, '#b0a89c', 0, 0, 0); },
+  box(g, c = '#b0a89c') { box(g, 2, 2, 2, c, 0, 0, 0); },
   door(g) { doorway(g, 3, '#e8dcc2'); },
   closet(g) {
     recess(g, 3.6, 0, 7.4, 3.2, '#8d97ab', '#626268'); trim(g, 3, 0, 6.7); ajar(g);

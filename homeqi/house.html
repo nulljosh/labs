@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeqi. Your whole house</title>
+<meta name="description" content="Put your rooms together, walk through the house in 3D, and see what to move for better feng shui.">
+<link rel="icon" href="icon.svg">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a href="./" class="back">Homeqi</a>
+<h1>Your whole house</h1>
+<p class="sub" id="lead">This is a sample. Scan your own rooms to replace it. Saved on this device.</p>
+<h2 id="score" aria-live="polite"></h2>
+<div class="bar" id="controls">
+  <span role="group" aria-label="Floor"><button data-floor="all" aria-pressed="true">Both floors</button> <button data-floor="0" aria-pressed="false">Main</button> <button data-floor="1" aria-pressed="false">Upstairs</button></span>
+  <button id="walk">Walk inside</button>
+  <button id="tour">Take the tour</button>
+  <button id="shot">Save picture</button>
+</div>
+<div id="view3d"></div>
+<p id="hint" class="sub">Drag to turn the house. Scroll or pinch to zoom.</p>
+<div class="bar pad" id="pad" hidden>
+  <button data-turn="0.4" aria-label="Turn left">&#8634;</button><button data-go="1" aria-label="Walk forward">&#8593;</button><button data-go="-1" aria-label="Walk back">&#8595;</button><button data-turn="-0.4" aria-label="Turn right">&#8635;</button>
+</div>
+<h3>Rooms</h3>
+<div id="rooms" class="rooms"></div>
+<div class="bar">
+  <select id="side" aria-label="Where the new room goes"><option value="1">Right of</option><option value="3">Left of</option><option value="0">Behind</option><option value="2">In front of</option><option value="up">Above</option></select>
+  <select id="next" aria-label="Which room it joins"></select>
+  <button id="add">Add a room</button>
+  <button id="reset">Start over</button>
+</div>
+<h3>The house as a whole</h3>
+<ul id="notes" aria-live="polite"></ul>
+<p class="sub">These are common feng shui placement rules. They are not from the book behind <a href="./#check">the 24 question check</a>.</p>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="room-logic.js"></script>
+<script src="house-logic.js"></script>
+<script src="house-sample.js"></script>
+<script src="house.js"></script>
+</body>
+</html>

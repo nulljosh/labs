@@ -6,7 +6,8 @@ const ASK = `These are stills of ONE room, in order as the camera turns to the r
 Work out the four walls. "far" is the wall the bed's headboard is on (or the main wall if there is no bed). Standing with your back to the near wall and facing far, "right" is on your right hand, "left" on your left, "near" is behind you.
 List each real thing ONCE, under the wall it stands against or hangs on. Things seen next to each other in a still are next to each other on the wall. As the camera turns right, walls pass in the order far, right, near, left.
 Reply with JSON only, no other words:
-{"w":width in feet,"d":length in feet,"items":[{"t":type,"wall":"far|right|near|left","along":0.0 to 1.0}]}
+{"w":width in feet,"d":length in feet,"wall":"#rrggbb paint colour","floor":"carpet|cream|wood|tile","items":[{"t":type,"wall":"far|right|near|left","along":0.0 to 1.0,"c":"#rrggbb"}]}
+c is the main colour of that thing (bedding for a bed, fabric for a sofa), judged as it would look in daylight. floor: carpet is grey or dark carpet, cream is light carpet.
 along is how far along that wall, 0 at its left end and 1 at its right end as you face it.
 Types: bed, desk, ldesk (corner or L-shaped desk), couch, chair (armchair), office (desk chair on wheels), dresser, shelf, stand (nightstand), tv, plant, lamp, door (the way into the room, usually closed), closet (closet doorway), bath (bathroom doorway), window, smallwin (small high window), niche (large framed opening or deep ledge), picture (upright), still (wide picture), guitar, mirror. Also fan (tower fan).
 A desk already comes with its chair, so list office only if that chair stands somewhere else. Two doorways side by side are two items.
@@ -20,9 +21,9 @@ export function layout(s) {
     if (r < 0) return [];
     const [x, y] = [[a * w, 0], [w, a * d], [(1 - a) * w, d], [0, (1 - a) * d]][r];
     // you sit at a desk facing the wall it is against, so its back is the other way
-    return [{ t: i.t, x, y, r: i.t === "desk" || i.t === "ldesk" ? (r + 2) % 4 : r }];
+    return [{ t: i.t, x, y, r: i.t === "desk" || i.t === "ldesk" ? (r + 2) % 4 : r, ...i.c && { c: i.c } }];
   });
-  return { w, d, items };
+  return { w, d, items, ...s.wall && { wall: s.wall }, ...s.floor && { floor: s.floor } };
 }
 
 const UPRIGHT = `Each picture may have been taken with the phone turned. For every picture, in order, say which edge of the picture the real floor is nearest to: "bottom" if it is already upright, or "left", "right", "top".

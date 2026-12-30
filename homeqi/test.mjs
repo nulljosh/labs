@@ -76,3 +76,51 @@ test("room: a scan's overlapping furniture gets slid apart", () => {
   assert.doesNotMatch(room.notes(w, d, items).map(n => n.text).join(), /blocks the doorway/);
   for (let i = 0; i < 3; i++) for (let j = 0; j < i; j++) assert.ok(b[i][2] - b[j][0] < .3 || b[j][2] - b[i][0] < .3);
 });
+
+// whole house, from house-logic.js
+const home = {};
+vm.runInNewContext(roomJs + readFileSync(new URL("./house-logic.js", import.meta.url), "utf8") + "\nObject.assign(this,{cleanHouse,passages,stand,climb,stairsOf,houseNotes,improve,notes});", home);
+const pair = home.cleanHouse({ rooms: [
+  { name: "Entry", x: 0, y: 0, w: 10, d: 14, items: [{ t: "door", x: 5, y: 14 }, { t: "arch", x: 5, y: 0 }, { t: "stairs", x: 5, y: 6, r: 0 }] },
+  { name: "Kitchen", x: 0, y: -12, w: 10, d: 12, items: [{ t: "stove", x: 3, y: 1 }, { t: "sink", x: 6, y: 1 }] },
+] });
+
+test("house: an opening joins two rooms, and only the opening lets you through", () => {
+  const ways = home.passages(pair);
+  assert.equal(ways.find(p => p.it.t === "arch").j, 1);
+  assert.equal(ways.find(p => p.it.t === "door").j, -1);
+  assert.ok(home.stand(pair, 0, 5, 0));
+  assert.ok(!home.stand(pair, 0, 1, 0));
+  assert.ok(!home.stand(pair, 0, 5, 14));
+});
+
+test("house: stairs climb toward their back, and house problems are found", () => {
+  const [s] = home.stairsOf(pair);
+  assert.ok(home.climb(s, 5, 11.5) < .1 && home.climb(s, 5, .5) > .9);
+  const said = home.houseNotes(pair).map(n => n.text).join("|");
+  assert.match(said, /stairs face the front door/);
+  assert.match(said, /stove touches the sink/);
+});
+
+test("house: fix finds a better layout without piling things up", () => {
+  const r = room.clean({ w: 12, d: 13, items: [{ t: "door", x: 6, y: 13 }, { t: "bed", x: 6, y: 3.5 }, { t: "desk", x: 9.5, y: 11, r: 0 }] });
+  const bad = x => home.notes(x.w, x.d, x.items).filter(n => n.bad).length;
+  const { room: better, moved } = home.improve(r);
+  assert.ok(bad(better) < bad(r), bad(r) + " to " + bad(better));
+  assert.ok(moved.length);
+});
+
+test("house: junk is dropped and colours are checked", () => {
+  const h = home.cleanHouse({ rooms: [{ name: "x".repeat(99), x: 1e9, f: 9, wall: "red;}", items: [{ t: "bed", c: "#112233" }, { t: "couch", c: "url(x)" }] }] });
+  assert.equal(h.rooms[0].name.length, 30);
+  assert.equal(h.rooms[0].wall, undefined);
+  assert.equal(h.rooms[0].items[0].c, "#112233");
+  assert.equal(h.rooms[0].items[1].c, undefined);
+});
+
+test("house: a route goes through the opening and round the furniture", () => {
+  vm.runInNewContext("this.route = route", home);
+  const path = home.route(pair, [0, 1]);
+  assert.equal(path.at(-1).room, 1);
+  assert.ok(path.every((p, i) => !i || Math.hypot(p.x - path[i - 1].x, p.y - path[i - 1].y) < .8));
+});

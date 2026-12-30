@@ -7,36 +7,10 @@
 <meta name="description" content="Drag your furniture around, see the room drawn, and get feng shui notes as you go.">
 <link rel="icon" href="icon.svg">
 <meta name="color-scheme" content="light dark">
-<style>
-:root { --accent:#b52a14; --bg:#fff; --bg2:#f5f5f7; --text:#1d1d1f; --text3:#6b6f76; --border:#e5e5ea; }
-@media (prefers-color-scheme: dark) { :root { --accent:#ff8a70; --bg:#000; --bg2:#1c1c1e; --text:#f5f5f7; --text3:#a1a1a6; --border:#2c2c2e; } }
-* { box-sizing:border-box; margin:0; padding:0; }
-body { font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; background:var(--bg); color:var(--text); max-width:1280px; margin:0 auto; padding:16px; }
-a { color:var(--accent); }
-h1 { font-size:1.75rem; margin-top:12px; }
-.sub { color:var(--text3); }
-.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
-button, input, select { font:inherit; height:44px; padding:0 14px; border:1px solid var(--border); border-radius:12px; background:var(--bg2); color:var(--text); }
-input { width:5rem; }
-button:disabled { opacity:.4; }
-.views { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); align-items:start; }
-svg { display:block; width:100%; max-height:70vh; background:var(--bg2); border-radius:20px; user-select:none; -webkit-user-select:none; }
-#plan { touch-action:none; cursor:grab; }
-.scan { cursor:pointer; background:var(--accent); color:var(--bg); border-radius:12px; padding:10px 18px; font-weight:600; }
-#view3d { aspect-ratio:4/3; border-radius:20px; overflow:hidden; }
-#view3d canvas { display:block; touch-action:none; }
-[hidden] { display:none !important; }
-@media (min-width:860px) { .views { grid-template-columns:3fr 2fr; } }
-.hide { position:absolute; opacity:0; width:1px; height:1px; }
-.scan:focus-within { outline:3px solid var(--text); outline-offset:2px; }
-ul { list-style:none; margin:16px 0; }
-li { border-left:4px solid var(--accent); padding:2px 12px; margin-bottom:12px; }
-li.good { border-color:#3c8c4f; }
-li span { display:block; color:var(--text3); }
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<a href="./">Homeqi</a>
+<a href="./">Homeqi</a> &middot; <a href="house.html">Your house</a>
 <h1>Lay out your room</h1>
 <p class="sub">Drag things where they really are. The picture and the notes update as you go. Saved on this device for <b id="place"></b>.</p>
 <div class="bar">
@@ -53,6 +27,7 @@ li span { display:block; color:var(--text3); }
   <button id="turn">Turn</button>
   <button id="remove">Remove</button>
   <button id="walk" hidden>Walk inside</button>
+  <button id="fix">Fix my room</button>
   <button id="shot">Save picture</button>
 </div>
 <div class="views">
@@ -67,6 +42,8 @@ li span { display:block; color:var(--text3); }
 <p class="sub">These are common feng shui placement rules. They are not from the book behind <a href="./#check">the 24 question check</a>.</p>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script src="room-logic.js"></script>
+<script src="house-logic.js"></script>
+<script src="house-sample.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
@@ -74,13 +51,24 @@ const props = read('homeqi.properties');
 const pid = props?.current ?? 'p1';
 $('place').textContent = props?.list?.[pid]?.name ?? 'My place';
 
+// ?room=2 edits one room of the house instead of the single saved room
+const nth = +(new URLSearchParams(location.search).get('room') ?? NaN);
+const whole = Number.isInteger(nth) ? cleanHouse(read('homeqi.house')?.[pid] ?? SAMPLE_HOUSE) : null;
+const part = whole?.rooms[nth];
+
 const SAMPLE = { w:11, d:12, items:[{t:'door',x:9,y:12},{t:'window',x:0,y:7},{t:'bed',x:3,y:3.5,r:0},{t:'desk',x:8.5,y:2.5,r:2}] };
-const saved = read('homeqi.rooms')?.[pid];
+const stored = () => part ?? read('homeqi.rooms')?.[pid];
+const saved = stored();
 let view = null, walking = false;
 let room = clean(saved ?? SAMPLE), sel = -1, drag = null;
 
 function save() {
-  try { localStorage.setItem('homeqi.rooms', JSON.stringify({ ...read('homeqi.rooms'), [pid]:room })); } catch {}
+  try {
+    if (part) {
+      whole.rooms[nth] = { ...part, wall:undefined, floor:undefined, ...room };
+      localStorage.setItem('homeqi.house', JSON.stringify({ ...read('homeqi.house'), [pid]:whole }));
+    } else localStorage.setItem('homeqi.rooms', JSON.stringify({ ...read('homeqi.rooms'), [pid]:room }));
+  } catch {}
 }
 
 // a link can carry a room after the #, which never reaches the server
@@ -216,6 +204,18 @@ $('add').onchange = e => {
 };
 $('pick').onchange = e => { sel = +e.target.value; draw(); $('plan').focus(); };
 $('turn').onclick = turn;
+let before = null;
+$('fix').onclick = () => {
+  if (before) { room = before; before = null; $('fix').textContent = 'Fix my room'; $('status').textContent = 'Put back.'; }
+  else {
+    const better = improve(room);
+    if (!better.moved.length) { $('status').textContent = 'Moving one thing at a time does not help here.'; return; }
+    before = room; room = better.room; $('fix').textContent = 'Undo the fix';
+    $('status').textContent = `Moved: ${better.moved.join(', ').toLowerCase()}.`;
+  }
+  sel = -1;
+  commit();
+};
 $('remove').onclick = remove;
 
 $('w').value = room.w;
@@ -303,7 +303,7 @@ $('scan').onchange = async e => {
     const found = clean(await send('/scan', await upright(shots)));
     spread(found.items, found.w, found.d);
     if (!found.items.length) throw new Error('empty');
-    if (read('homeqi.rooms')?.[pid] && !confirm('Replace your saved room with this scan?')) { $('status').textContent = 'Kept your saved room.'; return; }
+    if (stored() && !confirm('Replace your saved room with this scan?')) { $('status').textContent = 'Kept your saved room.'; return; }
     room = found;
     sel = -1;
     $('w').value = room.w;
@@ -338,7 +338,10 @@ $('shot').onclick = () => {
   img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
 };
 
+if (part) $('place').textContent = part.name;
 draw();
+// a room handed over while this page is already open
+addEventListener('hashchange', () => location.reload());
 
 $('walk').onclick = () => { walking = !walking; $('walk').textContent = walking ? 'See it from above' : 'Walk inside'; $('hint').textContent = walking ? 'Drag to look. Tap the floor or use WASD to walk.' : 'Drag to turn the room. Scroll or pinch to zoom.'; view.walk(walking); };
 // the flat drawing stays if 3D can't load
