@@ -36,3 +36,11 @@ h3 { margin-top:20px; }
 .embed body > :not(#view3d) { display:none !important; }
 .embed #view3d { position:fixed; inset:0; aspect-ratio:auto; border-radius:0; max-height:none; }
 
+/* one capsule shape, and on phones the controls line up in columns */
+.bar button, .bar select, .bar input, .scan { border-radius:999px; }
+h2 { margin:16px 0 4px; }
+@media (max-width:560px) {
+  .bar:has(button) { display:grid; grid-template-columns:1fr 1fr; }
+  .bar > [role=group] { grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .bar select, .bar button { width:100%; min-width:0; padding:0 8px; }
+}

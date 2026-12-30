@@ -13,12 +13,14 @@ final class Web: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate 
         super.init()
         view.navigationDelegate = self
         view.uiDelegate = self
+        // the app already has tabs and a home button, so the page's own title and back links go
+        var trim = "for (const n of [...document.body.childNodes]) if (n.nodeName === 'A' || n.nodeName === 'H1' || n.nodeType === 3) n.remove();"
         #if os(iOS)
-        // ponytail: hide "Save picture" on iPhone until it gets a share sheet; a screenshot does the job
-        view.configuration.userContentController.addUserScript(WKUserScript(
-            source: "document.head.insertAdjacentHTML('beforeend','<style>#shot{display:none}</style>')",
-            injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // ponytail: no "Save picture" on iPhone until it gets a share sheet; a screenshot does the job
+        trim += "document.querySelector('#shot')?.remove();"
         #endif
+        view.configuration.userContentController.addUserScript(WKUserScript(
+            source: "if (/^\\/(house|room)/.test(location.pathname)) { \(trim) }", injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         // `-link <url>` opens a shared house once; only our own site is accepted
         let link = UserDefaults.standard.string(forKey: "link").flatMap(URL.init(string:))
         let first = link.flatMap { $0.host() == site.host() ? $0 : nil } ?? site.appending(path: "house")
@@ -144,8 +146,9 @@ struct HouseView: View {
         NavigationStack {
             WebPane(web: web)
                 .ignoresSafeArea(edges: .bottom)
-                .navigationTitle("Your house")
-                #if os(iOS)
+                #if os(macOS)
+                .navigationTitle("")
+                #else
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
