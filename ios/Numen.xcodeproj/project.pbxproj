@@ -12,17 +12,47 @@
 		300DD535AC493F6CC9839775 /* Sheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C686B91D500BA0932E7A62 /* Sheet.swift */; };
 		3148CB28841CA8129107AA0F /* Parser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239FB3D4AA6CF32EC47079BD /* Parser.swift */; };
 		38956A4216E8AE69FE0C4224 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D50890E845DA72F40351D65 /* Theme.swift */; };
+		5E00A5366E73CE22041735D3 /* NumenWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8041885E335799FF7034CD05 /* NumenWatchApp.swift */; };
 		640FBA8B253060910B551B07 /* NumenApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C86935E35276FEB6F6FF1C05 /* NumenApp.swift */; };
 		A4FE4893C515239F22F3B4BD /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = E22EA10E20724570C0DE5DFE /* Store.swift */; };
+		A6E433713C1193FFAD65BB01 /* NumenWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 8E4F13ED5AAAF7B8174C3FC4 /* NumenWatch.app */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C5AFB361DDBF96C2F2A4AA5D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3A46CEB2B5415CC344244173 /* Assets.xcassets */; };
+		E50C86642C7FE8C41EE8DCBC /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 690D25B0247F9D242F891CF5 /* ContentView.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7939FB52D7FC252E1FB31FD0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CB6863307A1AE390BB82D79A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EDBDCBCCD2258B24608ED303;
+			remoteInfo = NumenWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0CEF960F3E2B4A4CA324D3AF /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				A6E433713C1193FFAD65BB01 /* NumenWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		00298958DF41752EB9166371 /* Numen-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Numen-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0775AD7281F1FB1D91081A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		239FB3D4AA6CF32EC47079BD /* Parser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parser.swift; sourceTree = "<group>"; };
 		3A46CEB2B5415CC344244173 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		690D25B0247F9D242F891CF5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		6D50890E845DA72F40351D65 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		8041885E335799FF7034CD05 /* NumenWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumenWatchApp.swift; sourceTree = "<group>"; };
+		8E4F13ED5AAAF7B8174C3FC4 /* NumenWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NumenWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2C686B91D500BA0932E7A62 /* Sheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheet.swift; sourceTree = "<group>"; };
 		B41F2EDABBAB6DD8F2172521 /* GraphView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphView.swift; sourceTree = "<group>"; };
 		C86935E35276FEB6F6FF1C05 /* NumenApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumenApp.swift; sourceTree = "<group>"; };
@@ -35,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				00298958DF41752EB9166371 /* Numen-iOS.app */,
+				8E4F13ED5AAAF7B8174C3FC4 /* NumenWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -43,6 +74,7 @@
 			isa = PBXGroup;
 			children = (
 				88183C783831885D061AA2CF /* App */,
+				D1B6733A3806F405ACD9B5F2 /* watchos */,
 				2B343352239BA0CF656AD990 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -63,6 +95,16 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		D1B6733A3806F405ACD9B5F2 /* watchos */ = {
+			isa = PBXGroup;
+			children = (
+				690D25B0247F9D242F891CF5 /* ContentView.swift */,
+				8041885E335799FF7034CD05 /* NumenWatchApp.swift */,
+			);
+			name = watchos;
+			path = ../watchos;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -72,16 +114,35 @@
 			buildPhases = (
 				3185A4AC2DCFA1F73899FBF6 /* Sources */,
 				4879AF1C3EA54E9D9494A964 /* Resources */,
+				0CEF960F3E2B4A4CA324D3AF /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4CDBF384CFB1A304097F8959 /* PBXTargetDependency */,
 			);
 			name = "Numen-iOS";
 			packageProductDependencies = (
 			);
 			productName = "Numen-iOS";
 			productReference = 00298958DF41752EB9166371 /* Numen-iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		EDBDCBCCD2258B24608ED303 /* NumenWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5C960033954D8F0DE097F186 /* Build configuration list for PBXNativeTarget "NumenWatch" */;
+			buildPhases = (
+				6C44F7BEE92699FCFD916E51 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NumenWatch;
+			packageProductDependencies = (
+			);
+			productName = NumenWatch;
+			productReference = 8E4F13ED5AAAF7B8174C3FC4 /* NumenWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -94,6 +155,10 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					B58226EA9F4C8B57D639920B = {
+						DevelopmentTeam = QMM486NPYC;
+						ProvisioningStyle = Automatic;
+					};
+					EDBDCBCCD2258B24608ED303 = {
 						DevelopmentTeam = QMM486NPYC;
 						ProvisioningStyle = Automatic;
 					};
@@ -113,6 +178,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				EDBDCBCCD2258B24608ED303 /* NumenWatch */,
 				B58226EA9F4C8B57D639920B /* Numen-iOS */,
 			);
 		};
@@ -144,7 +210,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6C44F7BEE92699FCFD916E51 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E50C86642C7FE8C41EE8DCBC /* ContentView.swift in Sources */,
+				5E00A5366E73CE22041735D3 /* NumenWatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4CDBF384CFB1A304097F8959 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				ios,
+			);
+			target = EDBDCBCCD2258B24608ED303 /* NumenWatch */;
+			targetProxy = 7939FB52D7FC252E1FB31FD0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		347E8F38523B4D6D91F4FC1E /* Debug */ = {
@@ -206,10 +292,49 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		5B925D600D57890B61510F4E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = QMM486NPYC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "";
+				INFOPLIST_KEY_CFBundleDisplayName = Numen;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.nulljosh.numen;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nulljosh.numen.watchos;
+				PRODUCT_NAME = Numen;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		5B9EFFA33CD046FE91322B1E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = QMM486NPYC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "";
+				INFOPLIST_KEY_CFBundleDisplayName = Numen;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.nulljosh.numen;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nulljosh.numen.watchos;
+				PRODUCT_NAME = Numen;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -265,7 +390,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
@@ -332,6 +456,15 @@
 			buildConfigurations = (
 				347E8F38523B4D6D91F4FC1E /* Debug */,
 				6A2E76A78715A2AF38E91D1B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5C960033954D8F0DE097F186 /* Build configuration list for PBXNativeTarget "NumenWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5B9EFFA33CD046FE91322B1E /* Debug */,
+				5B925D600D57890B61510F4E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
