@@ -23,6 +23,7 @@ struct GardenView: View {
     @State private var naming = false
     @State private var typed = ""
     @State private var search = ""
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
 
     private var shown: [SavedPlant] {
         search.isEmpty ? plants : plants.filter { "\($0.name) \($0.scientificName) \($0.room)".localizedStandardContains(search) }
@@ -58,6 +59,7 @@ struct GardenView: View {
                 ToolbarItem(placement: .topBarTrailing) { addMenu }
             }
         }
+        .fullScreenCover(isPresented: .constant(!hasSeenWelcome)) { WelcomeView().tint(Color("AccentColor")) }
         .sheet(item: $scan) { ScanView(scan: $0) }
         .alert("Which plant?", isPresented: $naming) {
             TextField("Plant name", text: $typed)
@@ -83,7 +85,7 @@ struct GardenView: View {
                 ForEach(plants) { plant in
                     NavigationLink(value: plant) { PlantRow(plant: plant) }
                         .swipeActions(edge: .leading) {
-                            Button("Watered", systemImage: "drop.fill") { withAnimation { plant.watered() } }.tint(.blue)
+                            Button("Watered", systemImage: "drop.fill") { withAnimation(.snappy(duration: 0.2)) { plant.watered() } }.tint(.blue)
                         }
                 }
             }
@@ -116,9 +118,54 @@ private struct PlantRow: View {
                 if !plant.room.isEmpty { Text(plant.room).font(.subheadline).foregroundStyle(.secondary) }
                 HStack(spacing: 4) {
                     Image(systemName: plant.isDue ? "drop.fill" : "drop").accessibilityHidden(true)
-                    Text(dueText(plant.due))
+                        .foregroundStyle(plant.isDue ? .blue : .secondary)
+                    Text(dueText(plant.due)).foregroundStyle(plant.isDue ? .primary : .secondary)
                 }
-                .font(.subheadline).foregroundStyle(plant.isDue ? .blue : .secondary)
+                .font(.subheadline)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct WelcomeView: View {
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+
+    var body: some View {
+        VStack(spacing: 16) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 48) {
+                    Text("\(Text("Welcome to").foregroundStyle(.tint))\nFrond").font(.largeTitle.bold())
+                    VStack(alignment: .leading, spacing: 32) {
+                        row("camera.viewfinder", "Scan a plant", "Take a photo to get its name and how to look after it.")
+                        row("drop", "Water on time", "Reminders that learn how fast your soil dries.")
+                        row("exclamationmark.triangle", "Poison warnings", "Common poisonous plants are flagged, but a name can be wrong.")
+                    }
+                }
+                .frame(maxWidth: 440, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 72)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Text("Everything stays on your device. No account, no server.")
+                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Button { hasSeenWelcome = true } label: {
+                Text("Continue").font(.headline).frame(maxWidth: 440, minHeight: 36)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+        }
+        .padding(.horizontal, 32)
+        .padding(.bottom, 8)
+    }
+
+    private func row(_ symbol: String, _ title: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: symbol).font(.title).foregroundStyle(.tint).frame(width: 44).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(text).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)

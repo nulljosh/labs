@@ -3,7 +3,7 @@ import FoundationModels
 import SwiftData
 import SwiftUI
 
-/// Screenshot and QA entry: `-demo garden|empty|plant|scan|doctor|ask|light -photos <folder> [-photo <file>] [-dark YES]`.
+/// Screenshot and QA entry: `-demo garden|empty|plant|scan|doctor|ask|light|welcome -photos <folder> [-photo <file>] [-dark YES]`.
 struct Demo: View {
     let screen: String
     let container: ModelContainer
@@ -11,8 +11,9 @@ struct Demo: View {
     init?() {
         guard let screen = UserDefaults.standard.string(forKey: "demo") else { return nil }
         self.screen = screen
+        UserDefaults.standard.set(screen != "welcome", forKey: "hasSeenWelcome")
         container = try! ModelContainer(for: SavedPlant.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        if screen != "empty" { Self.seed(container.mainContext) }
+        if screen != "empty", screen != "welcome" { Self.seed(container.mainContext) }
     }
 
     static func photo(_ name: String) -> UIImage? {

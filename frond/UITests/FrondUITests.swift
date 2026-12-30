@@ -11,11 +11,21 @@ final class FrondUITests: XCTestCase {
         return app
     }
 
+    @MainActor func testWelcomeShowsOnce() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "welcome"]
+        app.launch()
+        app.buttons["Continue"].tap()
+        XCTAssert(app.staticTexts["No plants yet"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Continue"].exists)
+    }
+
     @MainActor func testNameSaveWaterDelete() {
         let app = launch()
         app.buttons["Type a name"].tap()
         let field = app.alerts.textFields.firstMatch
         XCTAssert(field.waitForExistence(timeout: 5))
+        field.tap()
         field.typeText("Monstera")
         app.alerts.buttons["Look it up"].tap()
 
@@ -26,7 +36,10 @@ final class FrondUITests: XCTestCase {
         XCTAssert(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'cats and dogs'")).firstMatch.exists)
         save.tap()
 
-        app.staticTexts["Monstera"].firstMatch.tap()
+        // The row reads as one element for VoiceOver, so match its start.
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Monstera'")).firstMatch
+        XCTAssert(row.waitForExistence(timeout: 5))
+        row.tap()
         app.buttons["Watered"].tap()
         let delete = app.buttons["Delete plant"]
         for _ in 0..<12 where !delete.isHittable { app.swipeUp() }

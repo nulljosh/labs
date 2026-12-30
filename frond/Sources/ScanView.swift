@@ -80,6 +80,7 @@ struct ScanView: View {
                 HStack(spacing: 12) { ProgressView(); Text("Looking at your plant") }
             }
             if let seen = found?.visibleFeatures { Text(seen).font(.subheadline).foregroundStyle(.secondary) }
+            if photos.count > 1 { Text("From \(photos.count) photos").font(.subheadline).foregroundStyle(.secondary) }
         }
         if name != nil {
             Section("Not right?") {
@@ -113,7 +114,7 @@ struct ScanView: View {
         let images = photos.compactMap(\.cgImage)
         guard !images.isEmpty, found == nil else { return }
         do {
-            for try await part in Botanist.identify(images) { withAnimation { found = part.content } }
+            for try await part in Botanist.identify(images) { withAnimation(.snappy(duration: 0.2)) { found = part.content } }
             if name == nil, found?.photoShowsPlant != false { name = found?.commonName }
         } catch is CancellationError {
         } catch { problem = Botanist.explain(error) }
@@ -130,7 +131,7 @@ struct ScanView: View {
             let stream = Botanist.care(for: full)
             for try await part in stream {
                 try Task.checkCancellation()
-                withAnimation { care = part.content }
+                withAnimation(.snappy(duration: 0.2)) { care = part.content }
             }
             let whole = try await stream.collect().content
             try Task.checkCancellation()
@@ -153,9 +154,9 @@ struct PoisonSection: View {
 
     var body: some View {
         if let warning = names.lazy.compactMap({ Poison.warning(for: $0) }).first {
-            Section { Label(warning, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } footer: { Text(Self.fine) }
+            Section { Self.alarm(warning, "exclamationmark.triangle.fill") } footer: { Text(Self.fine) }
         } else if let other = others.first(where: { Poison.warning(for: $0) != nil }) {
-            Section { Label("One of the other possibilities, \(other), is poisonous.", systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            Section { Self.alarm("One of the other possibilities, \(other), is poisonous.", "exclamationmark.triangle") }
                 footer: { Text(Self.fine) }
         } else if ready {
             Section { Label("Not on our list of common poisonous plants. That doesn't mean it's safe.", systemImage: "questionmark.circle") }
@@ -164,6 +165,11 @@ struct PoisonSection: View {
     }
 
     static let fine = "The name can be wrong. Never eat a plant because an app named it."
+
+    /// Red on the icon only: red body text is hard to read.
+    private static func alarm(_ text: String, _ icon: String) -> some View {
+        Label { Text(text) } icon: { Image(systemName: icon).foregroundStyle(.red) }
+    }
 }
 
 struct CareSection: View {

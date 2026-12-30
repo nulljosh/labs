@@ -18,10 +18,12 @@ struct PlantView: View {
             }
             Section {
                 if !plant.scientificName.isEmpty { Text(plant.scientificName).italic().foregroundStyle(.secondary) }
-                LabeledContent("Next water") { Text(dueText(plant.due)).foregroundStyle(plant.isDue ? .blue : .secondary) }
-                Button("Watered", systemImage: "drop.fill") { withAnimation { plant.watered() } }
+                LabeledContent("Next water") {
+                    Text(dueText(plant.due)).fontWeight(plant.isDue ? .semibold : .regular).foregroundStyle(plant.isDue ? .primary : .secondary)
+                }
+                Button("Watered", systemImage: "drop.fill") { withAnimation(.snappy(duration: 0.2)) { plant.watered() } }
                 if plant.isDue {
-                    Button("Soil is still damp", systemImage: "clock.arrow.circlepath") { withAnimation { plant.stillDamp() } }
+                    Button("Soil is still damp", systemImage: "clock.arrow.circlepath") { withAnimation(.snappy(duration: 0.2)) { plant.stillDamp() } }
                 }
                 Stepper("Every ^[\(plant.waterEvery) day](inflect: true)", value: $plant.waterEvery, in: 1...60)
                 if let amount = plant.waterPerDrink {
@@ -63,6 +65,7 @@ struct PlantView: View {
         }
         .navigationTitle(plant.name)
         .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.success, trigger: plant.lastWatered)
         // Delete once the screen is gone, so nothing draws a deleted plant.
         .onDisappear { if doomed { context.delete(plant) } }
         .onChange(of: plant.waterEvery) { old, new in
