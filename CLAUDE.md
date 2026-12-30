@@ -31,7 +31,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **davey** (ex-Icelus) | Describe a screen, it takes shape (Pages `wiretext`, host icelus stays) · 6794988951 |
 | **elah** | Nine public domain Bibles offline · 6829146794 |
 | **eponym** | Etymology dictionary (store Wordroot) · 6794988021 |
-| **coda** | Quote guessing game (store Quotestreak) · 6804394619 |
+| **coda** | Quote guessing game (store Coda Quotes; the live page says Quotestreak until 1.3.3 clears review) · 6804394619 |
 | **bugle** | RSS reader, store name "Bugle News" · 6787759999 |
 | **plain** | Plain text editor, iOS + macOS + CLI (store Plaintxt) |
 | **blackcomb** | WebKit browser (bundle `lucarne`) · 6809355192 |
