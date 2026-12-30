@@ -57,7 +57,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **grouse** (ex-f4lc0n, ex-hackrange) | Pentesting dojo for the Mac, public, `RULES.md` binds every agent there (Pages `hackrange`, hosts f4lc0n and hackrange stay) |
 
 ### Big projects
-**joshuatree** (from-scratch i386 and Pi 4 OS), **turing** (small on-device models), **plank** (one-file language), **pith** (middle-out compressor in C++, landing pith.jaybulb.com), **vancouvervice** (Unreal 5), **duke** (plays games while you sleep, runner must stay up), **joshemon** (GBA game in C), **dowser** (ex-Mirage, desert platformer written for Joshua Tree, plays on the web; its C source is only on joshuatree's local `arroyo` branch; Worker `mirage`).
+**joshuatree** (from-scratch i386 and Pi 4 OS), **turing** (small on-device models), **plank** (one-file language), **pith** (middle-out compressor in C++, landing pith.jaybulb.com), **vancouvervice** (Unreal 5), **duke** (plays games while you sleep, runner must stay up), **joshemon** (GBA game in C), **dowser** (ex-Mirage, desert platformer written for Joshua Tree, plays on the web; C source in `game/`; Worker `mirage`).
 
 `jt-*` folders are git worktrees of joshuatree, one per session. Not projects. Don't move, delete or `git worktree prune` them while a session is on that branch; ask Joshua first.
 
