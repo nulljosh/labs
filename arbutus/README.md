@@ -2,9 +2,12 @@
 
 ![version](https://img.shields.io/badge/version-1.0.0-green) ![license](https://img.shields.io/badge/license-MIT-blue)
 
-Point your phone at a plant. Arbutus tells you what it probably is and how to keep it alive, using Apple's on-device model. Photos stay on your device.
+Browse 64 plants, or point your phone at one. Arbutus guesses what it is with Apple's on-device model and tells you how to keep it alive. Photos stay on your device.
+
+[arbutus.jaybulb.com](https://arbutus.jaybulb.com)
 
 ## Features
+- A library of 64 house and garden plants with photos, care and poison warnings
 - Name a plant from a photo, with other guesses one tap away
 - Asks you to check when it could be a yucca or a dracaena
 - Your photo fills the screen, with the details on glass over it
