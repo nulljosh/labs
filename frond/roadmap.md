@@ -1,0 +1,34 @@
+# Frond roadmap
+
+## Similar apps
+From `/similar` on 2026-12-30: PictureThis, PlantIn, Plantum, Planta, Plant Parent, Blossom, PlantSnap.
+
+| Feature | Who has it | Size | Status |
+|---|---|---|---|
+| Name a plant from a photo | all | M | done |
+| Care guide | all | M | done |
+| Watering reminders that adjust | PictureThis, Planta, Plant Parent, Blossom | M | done |
+| Plant doctor | PictureThis, Plantum, Planta, Plant Parent, Blossom | M | done, symptom picker |
+| Saved plants, rooms, search | most | S | done |
+| Photo journal | Planta, PlantSnap | S | done |
+| Light meter | PlantIn, Plantum, Planta, Plant Parent | M | done |
+| Poisonous plant warning | PictureThis | S | done, fixed list |
+| Ask a question | PlantIn, Blossom | M | done |
+| Fertilize and repot reminders | Planta, Plantum, Plant Parent, Blossom | M | open |
+| Care log (watered, fed, repotted) | Planta | S | done |
+| Several photos for one ID | Blossom | S | open |
+| Water amount by pot size | PlantIn, Plantum, Blossom | S | open |
+| Widget for what's thirsty | - | M | open |
+| Weather alerts, community, shared care, shop | several | - | skipped: needs a server |
+
+Reviews complain most about: price, watering taps not sticking, and IDs that stop at species.
+
+## Known limits of Apple's model
+- Names: good on common plants, called our yucca a Dracaena (Yucca was one tap away).
+- Still writes care for made-up names.
+- Photo diagnosis: retry with real sick-leaf photos when the model updates.
+
+## Before the App Store
+- Run on a real iPhone (camera, light meter calibration against a real meter).
+- Name check for "Frond".
+- Demo photos of our own plants.

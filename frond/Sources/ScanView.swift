@@ -1,0 +1,163 @@
+import SwiftData
+import SwiftUI
+
+struct Scan: Identifiable {
+    let id = UUID()
+    var photo: UIImage?
+    var name: String?
+}
+
+/// Names the plant, then writes its care. Tapping a lookalike or typing a name redoes the care.
+struct ScanView: View {
+    let scan: Scan
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var found: Identification.PartiallyGenerated?
+    @State private var name: String?
+    @State private var care: Care.PartiallyGenerated?
+    @State private var finished: Care?
+    @State private var problem: String?
+    @State private var renaming = false
+    @State private var typed = ""
+
+    private var corrected: Bool { name != nil && name != found?.commonName }
+    private var scientific: String { (corrected ? nil : found?.scientificName) ?? care?.scientificName ?? "" }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if let photo = scan.photo {
+                    PhotoHeader(photo: photo).accessibilityLabel("Your photo")
+                }
+                if let problem {
+                    Label(problem, systemImage: "exclamationmark.triangle")
+                } else if found?.photoShowsPlant == false, !corrected {
+                    Text("No plant in this photo. Get closer, with a leaf or flower in focus.")
+                    Button("Type its name instead") { renaming = true }
+                } else {
+                    nameSection
+                    if name != nil { careSections }
+                }
+            }
+            .navigationTitle(name ?? (found?.photoShowsPlant == false ? "No plant" : "Looking"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save).disabled(finished == nil) }
+            }
+            .alert("What is it?", isPresented: $renaming) {
+                TextField("Plant name", text: $typed)
+                Button("Use this") {
+                    let new = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !new.isEmpty { name = new }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+        }
+        .task { await identify() }
+        .task(id: name) { await writeCare() }
+    }
+
+    @ViewBuilder private var nameSection: some View {
+        Section {
+            if let shown = name ?? found?.commonName {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(shown).font(.title.bold())
+                    if !scientific.isEmpty, scientific.lowercased() != "unknown" { Text(scientific).italic().foregroundStyle(.secondary) }
+                    if !corrected { Text("A best guess. Check the other names below.").font(.subheadline).foregroundStyle(.secondary) }
+                }
+            } else {
+                HStack(spacing: 12) { ProgressView(); Text("Looking at your plant") }
+            }
+            if let seen = found?.visibleFeatures { Text(seen).font(.subheadline).foregroundStyle(.secondary) }
+        }
+        if name != nil {
+            Section("Not right?") {
+                ForEach((found?.lookalikes ?? []).filter { $0.localizedCaseInsensitiveCompare(name ?? "") != .orderedSame }, id: \.self) { other in
+                    Button(other) { name = other }
+                }
+                Button("Type the name", systemImage: "pencil") { typed = name ?? ""; renaming = true }
+            }
+        }
+    }
+
+    @ViewBuilder private var careSections: some View {
+        PoisonSection(names: [scientific, care?.scientificName ?? ""], ready: finished != nil)
+        CareSection(light: care?.light, water: care?.water, soil: care?.soil, problem: care?.commonProblem, ideas: care?.ideas ?? [])
+        if finished == nil { ProgressView().frame(maxWidth: .infinity) }
+    }
+
+    private func identify() async {
+        if let blocked = Botanist.unavailable { problem = blocked; return }
+        if let typed = scan.name { name = typed; return }
+        guard let image = scan.photo?.cgImage, found == nil else { return }
+        do {
+            for try await part in Botanist.identify(image) { withAnimation { found = part.content } }
+            if name == nil, found?.photoShowsPlant != false { name = found?.commonName }
+        } catch is CancellationError {
+        } catch { problem = Botanist.explain(error) }
+    }
+
+    private func writeCare() async {
+        care = nil
+        finished = nil
+        guard let name else { return }
+        do {
+            let full = corrected || found?.scientificName == nil ? name : "\(name) (\(found?.scientificName ?? ""))"
+            let stream = Botanist.care(for: full)
+            for try await part in stream {
+                try Task.checkCancellation()
+                withAnimation { care = part.content }
+            }
+            finished = try await stream.collect().content
+        } catch is CancellationError {
+        } catch { if !Task.isCancelled { problem = Botanist.explain(error) } }
+    }
+
+    private func save() {
+        guard let finished, let name else { return }
+        context.insert(SavedPlant(name: name, care: finished, scientificName: scientific, photo: scan.photo?.jpegData(compressionQuality: 0.8)))
+        dismiss()
+    }
+}
+
+struct PoisonSection: View {
+    let names: [String]
+    var ready = true
+
+    var body: some View {
+        if let warning = names.lazy.compactMap({ Poison.warning(for: $0) }).first {
+            Section { Label(warning, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } footer: { Text(Self.fine) }
+        } else if ready {
+            Section { Label("Not on our list of common poisonous plants. That doesn't mean it's safe.", systemImage: "questionmark.circle") }
+                footer: { Text(Self.fine) }
+        }
+    }
+
+    static let fine = "The name can be wrong. Never eat a plant because an app named it."
+}
+
+struct CareSection: View {
+    let light, water, soil, problem: String?
+    let ideas: [String]
+
+    var body: some View {
+        Section("How to look after it") {
+            row("Light", "sun.max", light)
+            row("Water", "drop", water)
+            row("Soil", "square.stack.3d.down.right", soil)
+            row("Watch for", "ladybug", problem)
+        }
+        if !ideas.isEmpty {
+            Section("What to do with it") { ForEach(ideas, id: \.self) { Text($0) } }
+        }
+    }
+
+    @ViewBuilder private func row(_ title: String, _ icon: String, _ text: String?) -> some View {
+        if let text {
+            Label {
+                VStack(alignment: .leading, spacing: 2) { Text(title).font(.headline); Text(text) }
+            } icon: { Image(systemName: icon).foregroundStyle(.tint) }
+        }
+    }
+}

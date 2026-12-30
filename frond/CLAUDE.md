@@ -1,0 +1,9 @@
+# Frond
+Plant identifier. SwiftUI, iOS 27+ and Mac Catalyst, `xcodegen` from `project.yml`. No server, no accounts.
+
+- The model never decides whether a plant is safe. `Sources/Poison.swift` does, and a miss means unknown.
+- Apple's model always rated itself "low" confidence, so there is no confidence field.
+- Debug screenshots: `-demo garden|empty|plant|scan|doctor|ask|light -photos <dir> [-photo <file>] [-dark YES]`.
+- Personal photos stay out of the repo.
+- Photo diagnosis was tried and dropped: the model called obvious brown spots healthy. Watering days and symptoms are fixed tables in `Sources/Advice.swift`.
+- Model check: compile `Sources/Plant.swift` + `Sources/Poison.swift` with a small `main.swift` using `xcrun swiftc -target arm64-apple-macos27.0`.
