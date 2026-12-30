@@ -52,6 +52,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **flamingo** | Unofficial GTA VI map: places, missions, collectibles. Web, iPhone, iPad |
 | **tether** | Reconnects a Bluetooth mouse on the Mac from the keyboard |
 | **stormy** | Forecast app, iPhone, Mac and web (ex-Weather, bundle `weather`, Worker `weather`) · 6840893038 |
+| **fare** | Compass Card balance app, unofficial. No store listing (TransLink permission needed) |
 | **arbutus** (ex-Frond) | Plant identifier, on-device only (bundle `frond`) · 6854130299 |
 | **homeqi**, **homeroom**, **dream**, **numen**, **fieldbook**, **hormuz** | Small web apps |
 | **ergot** | STEM lab, a lane per field, `./deploy.sh` |
