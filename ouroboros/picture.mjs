@@ -25,6 +25,8 @@ export function draw(w, h, t, smooth = 1) {
   }
   return pack(w, h, raw);
 }
-const [w = 480, h = 300, t = 0, file = "/tmp/snake.png", smooth = 1] = process.argv.slice(2);
-const began = Date.now();
-if (process.argv[2]) { fs.writeFileSync(file, draw(+w, +h, +t, +smooth)); console.log(`snake ${wasm.length} bytes, ${w}x${h} in ${Date.now() - began} ms, ${(((Date.now() - began) * 1e3) / (w * h * smooth * smooth)).toFixed(1)} us a pixel`); }
+if (process.argv[1]?.endsWith("picture.mjs")) {
+  const [w = 960, h = 600, t = 0, file = "snake.png", smooth = 1] = process.argv.slice(2), began = Date.now();
+  fs.writeFileSync(file, draw(+w, +h, +t, +smooth));
+  console.log(`snake ${wasm.length} bytes, ${w}x${h} in ${Date.now() - began} ms`);
+}
