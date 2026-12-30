@@ -40,4 +40,5 @@ routes = [
   { pattern = "thinkpond.jaybulb.com/*", zone_name = "jaybulb.com" },
   { pattern = "plaintxt.jaybulb.com/*", zone_name = "jaybulb.com" },
   { pattern = "shale.jaybulb.com/*", zone_name = "jaybulb.com" },
+  { pattern = "toroid.jaybulb.com/*", zone_name = "jaybulb.com" },
 ]

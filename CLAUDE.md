@@ -39,7 +39,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **scrounger** | Craigslist browser · 6809031662 |
 | **atlin** | Rentals on a map, deal-ranked (bundle `brick`) · 6824157219 |
 | **hamurapi** | 1968 Hamurabi with a drawn city · 6819131590 |
-| **toroid** | Game of Life on a torus · 6806324937 |
+| **sockeye** (ex-Toroid) | Game of Life on a wrapping board (Pages `conway`, store Toroid until 1.1.0) · 6806324937 |
 | **dusk** (now Lantern Jack, repo nulljosh/lantern-jack) | Survivors game in Godot 4.7, Mac, Windows, Linux and web, store name Lantern Jack Survivors, no store listing yet |
 | **gastown** | Vancouver colony game (store NYC Survive) · 6782618198 |
 | **bcgd** (`shop/`) | Stock and jobs for garage door shops, store name Doorstock (merged into bcgd 2026-12-28) · 6791106082 |

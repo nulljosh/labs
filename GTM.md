@@ -29,7 +29,7 @@ Airwell (381), Eponym (80), Davey (61), Pan (58), Gastown (53), Bugle (42), Nimb
 | Bugle (store: Bugles) | 6787759999 | free | free | catalogue | `bugle/MONEY.md` |
 | Nimble (store: Nimble Answers) | 6807858746 | free | free, Apache 2.0 | catalogue | `nimble/MONEY.md` |
 | Airwell | 6810806058 | free | free | catalogue | `airwell/MONEY.md` |
-| Toroid | 6806324937 | free | free | catalogue | `toroid/MONEY.md` |
+| Sockeye (store: Toroid until 1.1.0) | 6806324937 | free | free | catalogue | `sockeye/MONEY.md` |
 | Gastown | 6782618198 | free | free | catalogue | `gastown/docs/MONEY.md` |
 | Cartons | 6825115360 | free | free | catalogue | `cartons/docs/MONEY.md` |
 | Talli | 6782366555 | free | Stripe $1 | free on purpose, a disability tool | `talli/docs/MONEY.md` |

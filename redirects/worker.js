@@ -34,6 +34,7 @@ const MOVED = {
   thinkpond: "flint",
   plaintxt: "plain",
   shale: "yoho",
+  toroid: "sockeye",
 };
 
 export default {

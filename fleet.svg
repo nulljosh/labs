@@ -203,7 +203,7 @@
 <text class="t" x="43" y="435" font-size="11">coda</text>
 <circle class="ink" cx="149" cy="431.0" r="3"/>
 <rect class="glass" x="168" y="416" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="169" y="417" width="126" height="28" rx="8"/>
-<text class="t" x="179" y="435" font-size="11">toroid</text>
+<text class="t" x="179" y="435" font-size="11">sockeye</text>
 <circle class="ink" cx="285" cy="431.0" r="3"/>
 <rect class="glass" x="304" y="416" width="128" height="30" rx="9" filter="url(#sh1)"/><rect class="edge" x="305" y="417" width="126" height="28" rx="8"/>
 <text class="t" x="315" y="435" font-size="11">hamurapi</text>
