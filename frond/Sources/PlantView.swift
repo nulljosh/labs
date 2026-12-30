@@ -6,7 +6,7 @@ struct PlantView: View {
     @Bindable var plant: SavedPlant
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var sick: Scan?
+    @State private var doctor = false
     @State private var asking = false
     @State private var deleting = false
 
@@ -25,10 +25,10 @@ struct PlantView: View {
                 Stepper("Every ^[\(plant.waterEvery) day](inflect: true)", value: $plant.waterEvery, in: 1...60)
             }
             Section {
-                PhotoMenu { sick = Scan(photo: $0) } label: { Label("Plant doctor", systemImage: "stethoscope") }
+                Button("Plant doctor", systemImage: "stethoscope") { doctor = true }
                 Button("Ask a question", systemImage: "bubble.left") { asking = true }
             }
-            PoisonSection(names: [plant.scientificName])
+            PoisonSection(names: [plant.name, plant.scientificName])
             CareSection(light: plant.light, water: plant.water, soil: plant.soil, problem: plant.commonProblem, ideas: plant.ideas)
             Section("Journal") {
                 PhotoMenu { add("", $0) } label: { Label("Add a photo", systemImage: "camera") }
@@ -56,7 +56,7 @@ struct PlantView: View {
             // The stepper moves the next date; the buttons have already set theirs.
             if plant.due == Schedule.day(old, after: plant.lastWatered) { plant.due = Schedule.day(new, after: plant.lastWatered) }
         }
-        .sheet(item: $sick) { DoctorView(photo: $0.photo!, name: plant.name, onSave: add) }
+        .sheet(isPresented: $doctor) { DoctorView(name: plant.name) { plant.entries.append(Entry(note: $0, photo: nil)) } }
         .sheet(isPresented: $asking) { AskView(plant: plant) }
         .confirmationDialog("Delete \(plant.name) and its journal?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { dismiss(); context.delete(plant) }
@@ -95,17 +95,15 @@ private struct EntryRow: View {
 }
 
 struct DoctorView: View {
-    let photo: UIImage
     let name: String
-    let onSave: (String, UIImage) -> Void
+    let onSave: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var symptom: Symptom?
 
     var body: some View {
         NavigationStack {
             List {
-                PhotoHeader(photo: photo).accessibilityLabel("Your photo of \(name)")
-                Section("What do you see?") {
+                Section("What do you see on \(name)?") {
                     ForEach(Symptom.allCases) { s in
                         Button { symptom = s } label: {
                             HStack {
@@ -130,7 +128,7 @@ struct DoctorView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save to journal") {
-                        if let symptom { onSave(([symptom.rawValue] + symptom.advice.steps).joined(separator: "\n"), photo) }
+                        if let symptom { onSave(([symptom.rawValue] + symptom.advice.steps).joined(separator: "\n")) }
                         dismiss()
                     }.disabled(symptom == nil)
                 }

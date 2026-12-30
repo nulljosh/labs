@@ -30,7 +30,7 @@ private let monday = cal.date(from: DateComponents(year: 2026, month: 6, day: 1,
 
 @Test func brighterExposureMeansMoreLux() {
     let dim = LightMeter.lux(aperture: 1.8, seconds: 1 / 30, iso: 800)
-    let sun = LightMeter.lux(aperture: 1.8, seconds: 1 / 4000, iso: 50)
+    let sun = LightMeter.lux(aperture: 1.8, seconds: 1 / 30000, iso: 50)
     #expect(LightMeter.verdict(dim).title == "Low light")
     #expect(LightMeter.verdict(sun).title == "Direct sun")
     #expect(LightMeter.lux(aperture: 1.8, seconds: 0, iso: 50) == 0)
@@ -47,4 +47,23 @@ private let monday = cal.date(from: DateComponents(year: 2026, month: 6, day: 1,
     #expect(Botanist.safetyAnswer("Can my cat chew on it?", plant: "Monstera deliciosa")?.contains("cats") == true)
     #expect(Botanist.safetyAnswer("How do I brew tea from it?", plant: "Chlorophytum")?.contains("can't tell you it's safe") == true)
     #expect(Botanist.safetyAnswer("Why are the leaves going yellow?", plant: "Monstera") == nil)
+}
+
+@Test func commonNamesAndLongestMatchCount() {
+    #expect(Poison.warning(for: "Foxglove")?.contains("Deadly") == true)
+    #expect(Poison.warning(for: "Golden pothos") != nil)
+    #expect(Poison.warning(for: "Peace lily")?.contains("Deadly") == false)
+    #expect(Poison.warning(for: "Easter lily")?.contains("cats") == true)
+    #expect(Poison.warning(for: "Water lily") == nil)
+    #expect(Poison.warning(for: "Western hemlock") == nil)
+}
+
+@Test func safetyCatchesPetsAndFoodButNotPests() {
+    for q in ["Will it hurt my puppy?", "Can I put it in a salad?", "Is it safe to touch?", "My kitten licked it"] {
+        #expect(Botanist.safetyAnswer(q, plant: "Monstera") != nil, "\(q)")
+    }
+    for q in ["What's eating the leaves?", "Something is eating my plant", "Is it safe to repot now?",
+              "How do I care for my bird of paradise?", "When do the baby leaves open?"] {
+        #expect(Botanist.safetyAnswer(q, plant: "Monstera") == nil, "\(q)")
+    }
 }

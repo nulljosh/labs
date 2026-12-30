@@ -9,10 +9,10 @@ struct FrondApp: App {
     var body: some Scene {
 #if DEBUG
         WindowGroup {
-            if let demo { demo.tint(.green) } else { GardenView().tint(.green).modelContainer(for: SavedPlant.self) }
+            if let demo { demo.tint(Color("AccentColor")) } else { GardenView().tint(Color("AccentColor")).modelContainer(for: SavedPlant.self) }
         }
 #else
-        WindowGroup { GardenView().tint(.green) }.modelContainer(for: SavedPlant.self)
+        WindowGroup { GardenView().tint(Color("AccentColor")) }.modelContainer(for: SavedPlant.self)
 #endif
     }
 }

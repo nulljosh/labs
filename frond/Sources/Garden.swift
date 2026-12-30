@@ -40,7 +40,9 @@ final class SavedPlant {
         waterEvery = Schedule.interval(waterEvery, wateredOn: date, due: due)
         lastWatered = date
         due = Schedule.day(waterEvery, after: date)
-        entries.append(Entry(note: "Watered", photo: nil))
+        if !entries.contains(where: { $0.note == "Watered" && Schedule.calendar.isDate($0.date, inSameDayAs: date) }) {
+            entries.append(Entry(note: "Watered", photo: nil))
+        }
     }
 
     /// The soil was still wet, so wait two days and stretch the schedule by one.
@@ -90,6 +92,9 @@ enum Schedule {
     }
 
     @MainActor static func sync(_ plants: [SavedPlant]) async {
+#if DEBUG
+        guard UserDefaults.standard.string(forKey: "demo") == nil else { return }  // made-up plants must not notify
+#endif
         let planned = reminders(plants.map { ($0.name, $0.due) }, from: .now)
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()

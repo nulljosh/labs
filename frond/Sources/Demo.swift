@@ -55,7 +55,7 @@ struct Demo: View {
         switch screen {
         case "plant": NavigationStack { PlantView(plant: first!) }
         case "scan": ScanView(scan: Scan(photo: picked))
-        case "doctor": DoctorView(photo: picked!, name: UserDefaults.standard.string(forKey: "name") ?? "Monstera", onSave: { _, _ in })
+        case "doctor": DoctorView(name: first!.name, onSave: { _ in })
         case "ask": AskView(plant: first!)
         case "light": NavigationStack { LightView() }
         default: GardenView()

@@ -7,17 +7,18 @@ final class LightMeter {
     var lux: Double?
     var problem: String?
     private let session = AVCaptureSession()
-    private var camera: AVCaptureDevice?
 
     func run() async {
+        guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
+            problem = "No camera on this device."
+            return
+        }
         guard await AVCaptureDevice.requestAccess(for: .video) else {
             problem = "Allow the camera in Settings to measure light."
             return
         }
-        guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-              let input = try? AVCaptureDeviceInput(device: camera), session.canAddInput(input)
-        else {
-            problem = "No camera on this device."
+        guard let input = try? AVCaptureDeviceInput(device: camera), session.canAddInput(input) else {
+            problem = "Couldn't open the camera."
             return
         }
         session.addInput(input)
@@ -33,7 +34,7 @@ final class LightMeter {
     }
 
     // ponytail: reflected-light estimate off one constant. Check against a real meter and tune `calibration`.
-    nonisolated static let calibration = 2.5
+    nonisolated static let calibration = 0.5  // for white paper; 2.5 would suit a grey card
     nonisolated static func lux(aperture: Double, seconds: Double, iso: Double) -> Double {
         guard seconds > 0, iso > 0 else { return 0 }
         return calibration * aperture * aperture / seconds * 100 / iso

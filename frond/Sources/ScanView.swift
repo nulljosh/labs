@@ -21,7 +21,10 @@ struct ScanView: View {
     @State private var typed = ""
 
     private var corrected: Bool { name != nil && name != found?.commonName }
-    private var scientific: String { (corrected ? nil : found?.scientificName) ?? care?.scientificName ?? "" }
+    private var scientific: String {
+        let name = (corrected ? nil : found?.scientificName) ?? care?.scientificName ?? ""
+        return name.lowercased() == "unknown" ? "" : name
+    }
 
     var body: some View {
         NavigationStack {
@@ -29,8 +32,9 @@ struct ScanView: View {
                 if let photo = scan.photo {
                     PhotoHeader(photo: photo).accessibilityLabel("Your photo")
                 }
-                if let problem {
+                if let problem, name == nil {
                     Label(problem, systemImage: "exclamationmark.triangle")
+                    Button("Type its name instead") { renaming = true }
                 } else if found?.photoShowsPlant == false, !corrected {
                     Text("No plant in this photo. Get closer, with a leaf or flower in focus.")
                     Button("Type its name instead") { renaming = true }
@@ -63,7 +67,7 @@ struct ScanView: View {
             if let shown = name ?? found?.commonName {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(shown).font(.title.bold())
-                    if !scientific.isEmpty, scientific.lowercased() != "unknown" { Text(scientific).italic().foregroundStyle(.secondary) }
+                    if !scientific.isEmpty { Text(scientific).italic().foregroundStyle(.secondary) }
                     if !corrected { Text("A best guess. Check the other names below.").font(.subheadline).foregroundStyle(.secondary) }
                 }
             } else {
@@ -82,14 +86,19 @@ struct ScanView: View {
     }
 
     @ViewBuilder private var careSections: some View {
-        PoisonSection(names: [scientific, care?.scientificName ?? ""], ready: finished != nil)
+        PoisonSection(names: [name ?? "", scientific, care?.scientificName ?? ""], others: found?.lookalikes ?? [],
+                      ready: finished != nil || problem != nil)
         CareSection(light: care?.light, water: care?.water, soil: care?.soil, problem: care?.commonProblem, ideas: care?.ideas ?? [])
-        if finished == nil { ProgressView().frame(maxWidth: .infinity) }
+        if let problem {
+            Label(problem, systemImage: "exclamationmark.triangle")
+        } else if finished == nil {
+            ProgressView().frame(maxWidth: .infinity)
+        }
     }
 
     private func identify() async {
-        if let blocked = Botanist.unavailable { problem = blocked; return }
         if let typed = scan.name { name = typed; return }
+        if let blocked = Botanist.unavailable { problem = blocked; return }
         guard let image = scan.photo?.cgImage, found == nil else { return }
         do {
             for try await part in Botanist.identify(image) { withAnimation { found = part.content } }
@@ -102,6 +111,8 @@ struct ScanView: View {
         care = nil
         finished = nil
         guard let name else { return }
+        problem = Botanist.unavailable
+        guard problem == nil else { return }
         do {
             let full = corrected || found?.scientificName == nil ? name : "\(name) (\(found?.scientificName ?? ""))"
             let stream = Botanist.care(for: full)
@@ -123,11 +134,15 @@ struct ScanView: View {
 
 struct PoisonSection: View {
     let names: [String]
+    var others: [String] = []
     var ready = true
 
     var body: some View {
         if let warning = names.lazy.compactMap({ Poison.warning(for: $0) }).first {
             Section { Label(warning, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } footer: { Text(Self.fine) }
+        } else if let other = others.first(where: { Poison.warning(for: $0) != nil }) {
+            Section { Label("One of the other possibilities, \(other), is poisonous.", systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                footer: { Text(Self.fine) }
         } else if ready {
             Section { Label("Not on our list of common poisonous plants. That doesn't mean it's safe.", systemImage: "questionmark.circle") }
                 footer: { Text(Self.fine) }

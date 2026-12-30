@@ -21,6 +21,7 @@ struct PhotoMenu<Label: View, Extra: View>: View {
     @State private var library = false
     @State private var picked: PhotosPickerItem?
     @State private var failed = false
+    @State private var shot: UIImage?
 
     var body: some View {
         Menu {
@@ -31,7 +32,10 @@ struct PhotoMenu<Label: View, Extra: View>: View {
             extra
         } label: { label }
         .photosPicker(isPresented: $library, selection: $picked, matching: .images)
-        .fullScreenCover(isPresented: $camera) { Camera { onPhoto($0.tidied) }.ignoresSafeArea() }
+        .fullScreenCover(isPresented: $camera, onDismiss: {
+            // Hand over after the camera is gone, or the next sheet can't open.
+            if let shot { self.shot = nil; onPhoto(shot) }
+        }) { Camera { shot = $0.tidied }.ignoresSafeArea() }
         .alert("Couldn't open that photo", isPresented: $failed) {}
         .onChange(of: picked) { _, item in
             guard let item else { return }
