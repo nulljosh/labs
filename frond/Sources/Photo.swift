@@ -8,6 +8,7 @@ extension UIImage {
         let target = CGSize(width: size.width * scale, height: size.height * scale)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
+        format.preferredRange = .standard  // iPhones default to 16-bit wide colour
         return UIGraphicsImageRenderer(size: target, format: format).image { _ in draw(in: CGRect(origin: .zero, size: target)) }
     }
 }
@@ -81,11 +82,61 @@ private struct Camera: UIViewControllerRepresentable {
     }
 }
 
-/// The whole photo: cropping a tall one to a banner leaves only the trunk.
-struct PhotoHeader: View {
-    let photo: UIImage
+/// Puts the photo behind the whole screen, with the list's rows as frosted glass over it.
+struct PhotoBackdrop: ViewModifier {
+    let photo: UIImage?
+    let label: String
+
+    func body(content: Content) -> some View {
+        if let photo {
+            content
+                .scrollContentBackground(.hidden)
+                .background {
+                    Color.clear
+                        .overlay { Image(uiImage: photo).resizable().scaledToFill().accessibilityLabel(label) }
+                        .clipped()
+                        .ignoresSafeArea()
+                }
+        } else {
+            content
+        }
+    }
+}
+
+/// Empty space at the top of the list, so the photo is seen before the words.
+struct PhotoGap: View {
     var body: some View {
-        Image(uiImage: photo).resizable().scaledToFit().frame(maxHeight: 320).frame(maxWidth: .infinity)
-            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+        Color.clear
+            .containerRelativeFrame(.vertical) { height, _ in height * 0.52 }
+            .listRowBackground(Color.clear)
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Frosted rows over a photo, the usual rows without one.
+    @ViewBuilder func glassRows(_ on: Bool) -> some View {
+        if on { listRowBackground(Rectangle().fill(.thinMaterial)).environment(\.onPhoto, true) } else { self }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var onPhoto = false
+}
+
+/// Section headings and footnotes sit outside the rows, so over a photo they need their own glass.
+struct Caption: View {
+    let text: String
+    @Environment(\.onPhoto) private var onPhoto
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        if onPhoto {
+            Text(text).foregroundStyle(.primary).padding(.horizontal, 12).padding(.vertical, 6)
+                .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        } else {
+            Text(text)
+        }
     }
 }

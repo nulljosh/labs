@@ -43,3 +43,19 @@ enum Symptom: String, CaseIterable, Identifiable {
         }
     }
 }
+
+/// Plants the model mixes up, told apart by something you can check yourself.
+/// ponytail: only pairs seen to fail; add more as they turn up.
+enum Confusion {
+    static let pairs = [[
+        (name: "Yucca", tell: "Stiff leaves that hold their shape, on a rough, woody trunk."),
+        (name: "Dracaena", tell: "Soft leaves that arch and bend, on a smooth cane with ring marks."),
+    ]]
+
+    static func choices(_ guess: String, _ others: [String]) -> [(name: String, tell: String)] {
+        func has(_ text: String, _ name: String) -> Bool { text.localizedCaseInsensitiveContains(name) }
+        return pairs.first { pair in
+            pair.contains { has(guess, $0.name) } && pair.allSatisfy { side in ([guess] + others).contains { has($0, side.name) } }
+        } ?? []
+    }
+}

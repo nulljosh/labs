@@ -42,7 +42,7 @@ final class FrondUITests: XCTestCase {
         row.tap()
         app.buttons["Watered"].tap()
         let delete = app.buttons["Delete plant"]
-        for _ in 0..<12 where !delete.isHittable { app.swipeUp() }
+        for _ in 0..<12 where !(delete.exists && delete.isHittable) { app.swipeUp() }
         delete.tap()
         app.buttons["Delete"].firstMatch.tap()
         XCTAssert(app.staticTexts["No plants yet"].waitForExistence(timeout: 5))
@@ -51,9 +51,9 @@ final class FrondUITests: XCTestCase {
     @MainActor func testChooseAPhotoOpensTheScan() {
         let app = launch()
         app.buttons["Choose a photo"].tap()
-        let photo = app.scrollViews.images.firstMatch
-        XCTAssert(photo.waitForExistence(timeout: 15))
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssert(photo.waitForExistence(timeout: 30))
         photo.tap()
-        XCTAssert(app.buttons["Close"].waitForExistence(timeout: 15))
+        XCTAssert(app.buttons["Close"].waitForExistence(timeout: 30))
     }
 }

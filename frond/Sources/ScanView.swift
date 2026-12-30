@@ -35,9 +35,8 @@ struct ScanView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let photo = scan.photo {
-                    PhotoHeader(photo: photo).accessibilityLabel("Your photo")
-                }
+                if scan.photo != nil { PhotoGap() }
+                Group {
                 if let problem, name == nil {
                     Label(problem, systemImage: "exclamationmark.triangle")
                     Button("Type its name instead") { renaming = true }
@@ -48,8 +47,11 @@ struct ScanView: View {
                     nameSection
                     if name != nil { careSections }
                 }
+                }
+                .glassRows(scan.photo != nil)
             }
-            .navigationTitle(name ?? (found?.photoShowsPlant == false ? "No plant" : "Looking"))
+            .modifier(PhotoBackdrop(photo: scan.photo, label: "Your photo"))
+            .navigationTitle(scan.photo != nil ? "" : name ?? "Looking")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
@@ -82,9 +84,21 @@ struct ScanView: View {
             if let seen = found?.visibleFeatures { Text(seen).font(.subheadline).foregroundStyle(.secondary) }
             if photos.count > 1 { Text("From \(photos.count) photos").font(.subheadline).foregroundStyle(.secondary) }
         }
+        if let name, !corrected, case let choices = Confusion.choices(name, found?.lookalikes ?? []), !choices.isEmpty {
+            Section {
+                ForEach(choices, id: \.name) { choice in
+                    Button { self.name = choice.name } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(choice.name).font(.headline)
+                            Text(choice.tell).font(.subheadline).foregroundStyle(Color(.label))
+                        }
+                    }
+                }
+            } header: { Caption("These get mixed up. Which is yours?") }
+        }
         if name != nil {
-            Section("Not right?") {
-                ForEach((found?.lookalikes ?? []).filter { $0.localizedCaseInsensitiveCompare(name ?? "") != .orderedSame }, id: \.self) { other in
+            Section {
+                ForEach((found?.lookalikes ?? []).filter { other in other.localizedCaseInsensitiveCompare(name ?? "") != .orderedSame && (corrected || !Confusion.choices(name ?? "", found?.lookalikes ?? []).contains { $0.name == other }) }, id: \.self) { other in
                     Button(other) { name = other }
                 }
                 Button("Type the name", systemImage: "pencil") { typed = name ?? ""; renaming = true }
@@ -93,7 +107,7 @@ struct ScanView: View {
                         Label("Add another photo", systemImage: "camera")
                     }
                 }
-            }
+            } header: { Caption("Not right?") }
         }
     }
 
@@ -154,13 +168,13 @@ struct PoisonSection: View {
 
     var body: some View {
         if let warning = names.lazy.compactMap({ Poison.warning(for: $0) }).first {
-            Section { Self.alarm(warning, "exclamationmark.triangle.fill") } footer: { Text(Self.fine) }
+            Section { Self.alarm(warning, "exclamationmark.triangle.fill") } footer: { Caption(Self.fine) }
         } else if let other = others.first(where: { Poison.warning(for: $0) != nil }) {
             Section { Self.alarm("One of the other possibilities, \(other), is poisonous.", "exclamationmark.triangle") }
-                footer: { Text(Self.fine) }
+                footer: { Caption(Self.fine) }
         } else if ready {
             Section { Label("Not on our list of common poisonous plants. That doesn't mean it's safe.", systemImage: "questionmark.circle") }
-                footer: { Text(Self.fine) }
+                footer: { Caption(Self.fine) }
         }
     }
 
@@ -177,14 +191,14 @@ struct CareSection: View {
     let ideas: [String]
 
     var body: some View {
-        Section("How to look after it") {
+        Section {
             row("Light", "sun.max", light)
             row("Water", "drop", water)
             row("Soil", "square.stack.3d.down.right", soil)
             row("Watch for", "ladybug", problem)
-        }
+        } header: { Caption("How to look after it") }
         if !ideas.isEmpty {
-            Section("What to do with it") { ForEach(ideas, id: \.self) { Text($0) } }
+            Section { ForEach(ideas, id: \.self) { Text($0) } } header: { Caption("What to do with it") }
         }
     }
 

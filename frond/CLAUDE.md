@@ -8,3 +8,4 @@ Plant identifier. SwiftUI, iOS 27+ and Mac Catalyst, `xcodegen` from `project.ym
 - UI tests are the separate `FrondUI` scheme, iOS simulator only: on a Mac they prompt for a password.
 - Photo diagnosis was tried and dropped: the model called obvious brown spots healthy. Watering days and symptoms are fixed tables in `Sources/Advice.swift`.
 - Model check: compile `Sources/Plant.swift` + `Sources/Poison.swift` with a small `main.swift` using `xcrun swiftc -target arm64-apple-macos27.0`.
+- Images for the model must be 8-bit (`preferredRange = .standard`). iPhones draw 16-bit by default and the model then hallucinates. The Mac never showed it.

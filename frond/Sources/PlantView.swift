@@ -11,12 +11,14 @@ struct PlantView: View {
     @State private var deleting = false
     @State private var doomed = false
 
+    private var photo: UIImage? { plant.photo.flatMap(UIImage.init(data:)) }
+
     var body: some View {
         List {
-            if let data = plant.photo, let photo = UIImage(data: data) {
-                PhotoHeader(photo: photo).accessibilityLabel("Photo of \(plant.name)")
-            }
+            if photo != nil { PhotoGap() }
+            Group {
             Section {
+                if photo != nil { Text(plant.name).font(.title.bold()) }
                 if !plant.scientificName.isEmpty { Text(plant.scientificName).italic().foregroundStyle(.secondary) }
                 LabeledContent("Next water") {
                     Text(dueText(plant.due)).fontWeight(plant.isDue ? .semibold : .regular).foregroundStyle(plant.isDue ? .primary : .secondary)
@@ -39,7 +41,7 @@ struct PlantView: View {
             }
             PoisonSection(names: [plant.name, plant.scientificName])
             CareSection(light: plant.light, water: plant.water, soil: plant.soil, problem: plant.commonProblem, ideas: plant.ideas)
-            Section("Journal") {
+            Section {
                 PhotoMenu { add("", $0) } label: { Label("Add a photo", systemImage: "camera") }
                 Menu("Log care", systemImage: "checklist") {
                     ForEach(Chore.allCases.map(\.rawValue) + ["Pruned"], id: \.self) { what in
@@ -51,8 +53,8 @@ struct PlantView: View {
                         let sorted = plant.entries.sorted { $0.date > $1.date }
                         for i in rows { context.delete(sorted[i]) }
                     }
-            }
-            Section("Yours") {
+            } header: { Caption("Journal") }
+            Section {
                 TextField("Name", text: $plant.name)
                 TextField("Room", text: $plant.room)
                 Picker("Pot width", selection: $plant.potWidth) {
@@ -60,10 +62,13 @@ struct PlantView: View {
                     ForEach([8, 10, 12, 15, 18, 20, 25, 30, 40, 50], id: \.self) { Text("\($0) cm").tag($0) }
                 }
                 TextField("Notes", text: $plant.notes, axis: .vertical)
-            }
+            } header: { Caption("Yours") }
             Button("Delete plant", role: .destructive) { deleting = true }
+            }
+            .glassRows(photo != nil)
         }
-        .navigationTitle(plant.name)
+        .modifier(PhotoBackdrop(photo: photo, label: "Photo of \(plant.name)"))
+        .navigationTitle(photo == nil ? plant.name : "")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: plant.lastWatered)
         // Delete once the screen is gone, so nothing draws a deleted plant.

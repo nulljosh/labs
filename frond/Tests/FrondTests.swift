@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import FoundationModels
 import SwiftData
 import Testing
@@ -90,4 +91,18 @@ private let monday = cal.date(from: DateComponents(year: 2026, month: 6, day: 1,
     context.delete(plant)
     try context.save()
     #expect(try context.fetchCount(FetchDescriptor<Entry>()) == 0)
+}
+
+/// Given the 16-bit wide-colour images iPhones draw by default, the model invents plants that aren't there.
+@MainActor @Test func photosGoToTheModelAsEightBit() {
+    let wide = UIGraphicsImageRendererFormat()
+    wide.preferredRange = .extended
+    let shot = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8), format: wide).image { $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8)) }
+    #expect(shot.tidied.cgImage?.bitsPerComponent == 8)
+}
+
+@Test func dracaenaAsksAboutYucca() {
+    #expect(Confusion.choices("Dracaena", ["Yucca", "Aloe"]).map(\.name) == ["Yucca", "Dracaena"])
+    #expect(Confusion.choices("Dracaena", ["Aloe"]).isEmpty)
+    #expect(Confusion.choices("Monstera", ["Yucca", "Dracaena"]).isEmpty)
 }

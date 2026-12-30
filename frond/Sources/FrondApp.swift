@@ -41,7 +41,7 @@ struct GardenView: View {
                         Label("No plants yet", systemImage: "leaf")
                     } description: {
                         Text("Take a photo of any plant. Frond tells you what it is and how to look after it. The photo stays on your device.")
-                    } actions: { addMenu.buttonStyle(.borderedProminent) }
+                    } actions: { addMenu.buttonStyle(.borderedProminent).controlSize(.large) }
                 } else if shown.isEmpty { ContentUnavailableView.search(text: search) }
             }
             .navigationTitle("Frond")
