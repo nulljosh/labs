@@ -1,0 +1,578 @@
+[
+ {
+  "name": "African violet",
+  "scientific": "Streptocarpus ionanthus",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Light, airy mix.",
+  "problem": "Spots from water on the leaves.",
+  "image": "lib_streptocarpus_ionanthus"
+ },
+ {
+  "name": "Aloe vera",
+  "scientific": "Aloe vera",
+  "light": "A bright, sunny window.",
+  "water": "d",
+  "soil": "Gritty cactus mix.",
+  "problem": "Soft brown leaves from too much water.",
+  "image": "lib_aloe_vera"
+ },
+ {
+  "name": "Areca palm",
+  "scientific": "Dypsis lutescens",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Yellow arbutuss from poor drainage.",
+  "image": "lib_dypsis_lutescens"
+ },
+ {
+  "name": "Arrowhead plant",
+  "scientific": "Syngonium podophyllum",
+  "light": "Medium to bright indirect light.",
+  "water": "m",
+  "soil": "Ordinary potting mix.",
+  "problem": "Brown edges from dry air.",
+  "image": "lib_syngonium_podophyllum"
+ },
+ {
+  "name": "Baby rubber plant",
+  "scientific": "Peperomia obtusifolia",
+  "light": "Medium to bright indirect light.",
+  "water": "b",
+  "soil": "Airy potting mix.",
+  "problem": "Rot from overwatering.",
+  "image": "lib_peperomia_obtusifolia"
+ },
+ {
+  "name": "Barrel cactus",
+  "scientific": "Echinocactus grusonii",
+  "light": "Full sun.",
+  "water": "d",
+  "soil": "Very gritty cactus mix.",
+  "problem": "Rot in cold, wet soil.",
+  "image": "lib_echinocactus_grusonii"
+ },
+ {
+  "name": "Basil",
+  "scientific": "Ocimum basilicum",
+  "light": "Full sun.",
+  "water": "m",
+  "soil": "Rich, moist soil.",
+  "problem": "Blackens in cold.",
+  "image": "lib_ocimum_basilicum"
+ },
+ {
+  "name": "Begonia",
+  "scientific": "Begonia cucullata",
+  "light": "Part shade.",
+  "water": "b",
+  "soil": "Rich, well-draining mix.",
+  "problem": "Mildew in still, damp air.",
+  "image": "lib_begonia_cucullata"
+ },
+ {
+  "name": "Bird's nest fern",
+  "scientific": "Asplenium nidus",
+  "light": "Medium, indirect light.",
+  "water": "m",
+  "soil": "Airy, moist mix.",
+  "problem": "Rot if water pools in the centre.",
+  "image": "lib_asplenium_nidus"
+ },
+ {
+  "name": "Boston fern",
+  "scientific": "Nephrolepis exaltata",
+  "light": "Indirect light and humidity.",
+  "water": "m",
+  "soil": "Rich, moisture-holding mix.",
+  "problem": "Crispy arbutuss in dry air.",
+  "image": "lib_nephrolepis_exaltata"
+ },
+ {
+  "name": "Bunny ears cactus",
+  "scientific": "Opuntia microdasys",
+  "light": "Full sun.",
+  "water": "d",
+  "soil": "Cactus mix.",
+  "problem": "Tiny barbed spines that stick in skin.",
+  "image": "lib_opuntia_microdasys"
+ },
+ {
+  "name": "Burro's tail",
+  "scientific": "Sedum morganianum",
+  "light": "Bright light.",
+  "water": "d",
+  "soil": "Cactus mix.",
+  "problem": "Leaves fall if handled.",
+  "image": "lib_sedum_morganianum"
+ },
+ {
+  "name": "Chinese evergreen",
+  "scientific": "Aglaonema commutatum",
+  "light": "Low to medium light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Cold damage below 15°C.",
+  "image": "lib_aglaonema_commutatum"
+ },
+ {
+  "name": "Chinese money plant",
+  "scientific": "Pilea peperomioides",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Leans toward light, so turn it.",
+  "image": "lib_pilea_peperomioides"
+ },
+ {
+  "name": "Christmas cactus",
+  "scientific": "Schlumbergera truncata",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Airy, well-draining mix.",
+  "problem": "Buds drop if moved.",
+  "image": "lib_schlumbergera_truncata"
+ },
+ {
+  "name": "Coleus",
+  "scientific": "Coleus scutellarioides",
+  "light": "Part sun.",
+  "water": "m",
+  "soil": "Rich potting soil.",
+  "problem": "Wilts fast when dry.",
+  "image": "lib_coleus_scutellarioides"
+ },
+ {
+  "name": "Corn plant",
+  "scientific": "Dracaena fragrans",
+  "light": "Medium, indirect light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Brown tips from fluoride in water.",
+  "image": "lib_dracaena_fragrans"
+ },
+ {
+  "name": "Crown of thorns",
+  "scientific": "Euphorbia milii",
+  "light": "Full sun.",
+  "water": "d",
+  "soil": "Cactus mix.",
+  "problem": "Sharp thorns and irritating sap.",
+  "image": "lib_euphorbia_milii"
+ },
+ {
+  "name": "Daffodil",
+  "scientific": "Narcissus pseudonarcissus",
+  "light": "Sun to part shade.",
+  "water": "b",
+  "soil": "Well-draining soil.",
+  "problem": "Bulbs rot in wet ground.",
+  "image": "lib_narcissus_pseudonarcissus"
+ },
+ {
+  "name": "Dandelion",
+  "scientific": "Taraxacum officinale",
+  "light": "Full sun.",
+  "water": "b",
+  "soil": "Almost any soil.",
+  "problem": "Seeds everywhere.",
+  "image": "lib_taraxacum_officinale"
+ },
+ {
+  "name": "Dragon tree",
+  "scientific": "Dracaena marginata",
+  "light": "Medium to bright indirect light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Brown tips from dry soil or fluoride.",
+  "image": "lib_dracaena_marginata"
+ },
+ {
+  "name": "Dumb cane",
+  "scientific": "Dieffenbachia seguine",
+  "light": "Medium, indirect light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Lower leaves yellow from cold or wet soil.",
+  "image": "lib_dieffenbachia_seguine"
+ },
+ {
+  "name": "English ivy",
+  "scientific": "Hedera helix",
+  "light": "Medium to bright light.",
+  "water": "b",
+  "soil": "Ordinary potting mix.",
+  "problem": "Spider mites indoors.",
+  "image": "lib_hedera_helix"
+ },
+ {
+  "name": "Fiddle-leaf fig",
+  "scientific": "Ficus lyrata",
+  "light": "Bright light, some gentle sun.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Brown patches from uneven watering.",
+  "image": "lib_ficus_lyrata"
+ },
+ {
+  "name": "Flamingo flower",
+  "scientific": "Anthurium andraeanum",
+  "light": "Bright, indirect light.",
+  "water": "m",
+  "soil": "Chunky orchid-style mix.",
+  "problem": "No flowers in dim light.",
+  "image": "lib_anthurium_andraeanum"
+ },
+ {
+  "name": "Foxglove",
+  "scientific": "Digitalis purpurea",
+  "light": "Part shade.",
+  "water": "b",
+  "soil": "Rich, well-draining soil.",
+  "problem": "Very poisonous to eat.",
+  "image": "lib_digitalis_purpurea"
+ },
+ {
+  "name": "Geranium",
+  "scientific": "Pelargonium × hortorum",
+  "light": "Full sun.",
+  "water": "b",
+  "soil": "Well-draining potting soil.",
+  "problem": "Stem rot from wet soil.",
+  "image": "lib_pelargonium_hortorum"
+ },
+ {
+  "name": "Heartleaf philodendron",
+  "scientific": "Philodendron hederaceum",
+  "light": "Medium to bright indirect light.",
+  "water": "b",
+  "soil": "Airy potting mix.",
+  "problem": "Leggy vines in low light.",
+  "image": "lib_philodendron_hederaceum"
+ },
+ {
+  "name": "Hydrangea",
+  "scientific": "Hydrangea macrophylla",
+  "light": "Morning sun, afternoon shade.",
+  "water": "m",
+  "soil": "Rich, moist soil.",
+  "problem": "Wilting in heat.",
+  "image": "lib_hydrangea_macrophylla"
+ },
+ {
+  "name": "Impatiens",
+  "scientific": "Impatiens walleriana",
+  "light": "Shade to part shade.",
+  "water": "m",
+  "soil": "Rich, moist soil.",
+  "problem": "Downy mildew.",
+  "image": "lib_impatiens_walleriana"
+ },
+ {
+  "name": "Inch plant",
+  "scientific": "Tradescantia zebrina",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Ordinary potting mix.",
+  "problem": "Gets straggly, so trim it.",
+  "image": "lib_tradescantia_zebrina"
+ },
+ {
+  "name": "Jade plant",
+  "scientific": "Crassula ovata",
+  "light": "Several hours of sun.",
+  "water": "d",
+  "soil": "Cactus mix.",
+  "problem": "Mushy stems from overwatering.",
+  "image": "lib_crassula_ovata"
+ },
+ {
+  "name": "Kalanchoe",
+  "scientific": "Kalanchoe blossfeldiana",
+  "light": "Bright light.",
+  "water": "d",
+  "soil": "Cactus mix.",
+  "problem": "Rot from wet soil.",
+  "image": "lib_kalanchoe_blossfeldiana"
+ },
+ {
+  "name": "Lavender",
+  "scientific": "Lavandula angustifolia",
+  "light": "Full sun.",
+  "water": "d",
+  "soil": "Poor, gritty soil.",
+  "problem": "Root rot in heavy soil.",
+  "image": "lib_lavandula_angustifolia"
+ },
+ {
+  "name": "Maidenhair fern",
+  "scientific": "Adiantum capillus-veneris",
+  "light": "Soft, indirect light.",
+  "water": "m",
+  "soil": "Moist, rich mix.",
+  "problem": "Dies back fast if it dries out.",
+  "image": "lib_adiantum_capillus-veneris"
+ },
+ {
+  "name": "Marigold",
+  "scientific": "Tagetes erecta",
+  "light": "Full sun.",
+  "water": "b",
+  "soil": "Ordinary soil.",
+  "problem": "Mildew if crowded.",
+  "image": "lib_tagetes_erecta"
+ },
+ {
+  "name": "Mint",
+  "scientific": "Mentha spicata",
+  "light": "Sun to part shade.",
+  "water": "m",
+  "soil": "Rich, moist soil.",
+  "problem": "Spreads fast, so keep it potted.",
+  "image": "lib_mentha_spicata"
+ },
+ {
+  "name": "Monstera",
+  "scientific": "Monstera deliciosa",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Chunky, well-draining mix.",
+  "problem": "Yellow leaves from soggy soil.",
+  "image": "lib_monstera_deliciosa"
+ },
+ {
+  "name": "Nerve plant",
+  "scientific": "Fittonia albivenis",
+  "light": "Soft, indirect light.",
+  "water": "m",
+  "soil": "Moist, rich mix.",
+  "problem": "Collapses when thirsty.",
+  "image": "lib_fittonia_albivenis"
+ },
+ {
+  "name": "Oleander",
+  "scientific": "Nerium oleander",
+  "light": "Full sun.",
+  "water": "b",
+  "soil": "Ordinary, well-draining soil.",
+  "problem": "Very poisonous to eat.",
+  "image": "lib_nerium_oleander"
+ },
+ {
+  "name": "Parlour palm",
+  "scientific": "Chamaedorea elegans",
+  "light": "Low to medium light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Spider mites in dry air.",
+  "image": "lib_chamaedorea_elegans"
+ },
+ {
+  "name": "Peace lily",
+  "scientific": "Spathiphyllum",
+  "light": "Medium, indirect light.",
+  "water": "m",
+  "soil": "Rich potting mix.",
+  "problem": "Drooping when thirsty.",
+  "image": "lib_spathiphyllum"
+ },
+ {
+  "name": "Poinsettia",
+  "scientific": "Euphorbia pulcherrima",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Leaf drop from drafts.",
+  "image": "lib_euphorbia_pulcherrima"
+ },
+ {
+  "name": "Polka dot plant",
+  "scientific": "Hypoestes phyllostachya",
+  "light": "Bright, indirect light.",
+  "water": "m",
+  "soil": "Ordinary potting mix.",
+  "problem": "Leggy without pinching.",
+  "image": "lib_hypoestes_phyllostachya"
+ },
+ {
+  "name": "Ponytail palm",
+  "scientific": "Beaucarnea recurvata",
+  "light": "A sunny window.",
+  "water": "d",
+  "soil": "Cactus mix.",
+  "problem": "Rot at the base from too much water.",
+  "image": "lib_beaucarnea_recurvata"
+ },
+ {
+  "name": "Pothos",
+  "scientific": "Epipremnum aureum",
+  "light": "Low to bright indirect light.",
+  "water": "b",
+  "soil": "Ordinary potting mix.",
+  "problem": "Yellow leaves from overwatering.",
+  "image": "lib_epipremnum_aureum"
+ },
+ {
+  "name": "Prayer plant",
+  "scientific": "Maranta leuconeura",
+  "light": "Medium, indirect light.",
+  "water": "m",
+  "soil": "Moist, airy mix.",
+  "problem": "Faded leaves in strong sun.",
+  "image": "lib_maranta_leuconeura"
+ },
+ {
+  "name": "Prickly pear",
+  "scientific": "Opuntia ficus-indica",
+  "light": "Full sun.",
+  "water": "d",
+  "soil": "Sandy, gritty soil.",
+  "problem": "Soft pads from too much water.",
+  "image": "lib_opuntia_ficus-indica"
+ },
+ {
+  "name": "Purple shamrock",
+  "scientific": "Oxalis triangularis",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Goes dormant, then regrows.",
+  "image": "lib_oxalis_triangularis"
+ },
+ {
+  "name": "Rattlesnake plant",
+  "scientific": "Goeppertia insignis",
+  "light": "Medium, indirect light.",
+  "water": "m",
+  "soil": "Moist, airy mix.",
+  "problem": "Curled leaves when dry.",
+  "image": "lib_goeppertia_insignis"
+ },
+ {
+  "name": "Rosemary",
+  "scientific": "Salvia rosmarinus",
+  "light": "Full sun.",
+  "water": "d",
+  "soil": "Gritty, well-draining soil.",
+  "problem": "Mildew in still air.",
+  "image": "lib_salvia_rosmarinus"
+ },
+ {
+  "name": "Rubber plant",
+  "scientific": "Ficus elastica",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Leaf drop after moves or cold.",
+  "image": "lib_ficus_elastica"
+ },
+ {
+  "name": "Sago palm",
+  "scientific": "Cycas revoluta",
+  "light": "Bright light.",
+  "water": "d",
+  "soil": "Sandy, fast-draining mix.",
+  "problem": "Very poisonous to pets.",
+  "image": "lib_cycas_revoluta"
+ },
+ {
+  "name": "Snake plant",
+  "scientific": "Dracaena trifasciata",
+  "light": "Low to bright light.",
+  "water": "d",
+  "soil": "Gritty cactus mix.",
+  "problem": "Rot from overwatering.",
+  "image": "lib_dracaena_trifasciata"
+ },
+ {
+  "name": "Spider plant",
+  "scientific": "Chlorophytum comosum",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Ordinary potting mix.",
+  "problem": "Brown tips from dry air or hard water.",
+  "image": "lib_chlorophytum_comosum"
+ },
+ {
+  "name": "String of pearls",
+  "scientific": "Curio rowleyanus",
+  "light": "Bright light.",
+  "water": "d",
+  "soil": "Cactus mix in a shallow pot.",
+  "problem": "Shrivels if bone dry for long.",
+  "image": "lib_curio_rowleyanus"
+ },
+ {
+  "name": "Sunflower",
+  "scientific": "Helianthus annuus",
+  "light": "Full sun.",
+  "water": "b",
+  "soil": "Deep, fertile soil.",
+  "problem": "Flops in wind without support.",
+  "image": "lib_helianthus_annuus"
+ },
+ {
+  "name": "Swiss cheese vine",
+  "scientific": "Monstera adansonii",
+  "light": "Bright, indirect light.",
+  "water": "b",
+  "soil": "Chunky, airy mix.",
+  "problem": "Yellowing from wet roots.",
+  "image": "lib_monstera_adansonii"
+ },
+ {
+  "name": "Sword fern",
+  "scientific": "Polystichum munitum",
+  "light": "Shade.",
+  "water": "b",
+  "soil": "Rich woodland soil.",
+  "problem": "Scorches in full sun.",
+  "image": "lib_polystichum_munitum"
+ },
+ {
+  "name": "Tulip",
+  "scientific": "Tulipa gesneriana",
+  "light": "Full sun.",
+  "water": "b",
+  "soil": "Well-draining soil.",
+  "problem": "Bulbs rot in wet ground.",
+  "image": "lib_tulipa_gesneriana"
+ },
+ {
+  "name": "Wax plant",
+  "scientific": "Hoya carnosa",
+  "light": "Bright, indirect light.",
+  "water": "d",
+  "soil": "Chunky, airy mix.",
+  "problem": "No flowers in dim light.",
+  "image": "lib_hoya_carnosa"
+ },
+ {
+  "name": "Weeping fig",
+  "scientific": "Ficus benjamina",
+  "light": "Bright light in one steady spot.",
+  "water": "b",
+  "soil": "Well-draining potting mix.",
+  "problem": "Drops leaves when moved.",
+  "image": "lib_ficus_benjamina"
+ },
+ {
+  "name": "Yucca",
+  "scientific": "Yucca gigantea",
+  "light": "Bright light, some sun.",
+  "water": "d",
+  "soil": "Sandy, fast-draining mix.",
+  "problem": "Soft trunk from overwatering.",
+  "image": "lib_yucca_gigantea"
+ },
+ {
+  "name": "Zebra haworthia",
+  "scientific": "Haworthiopsis attenuata",
+  "light": "Bright, indirect light.",
+  "water": "d",
+  "soil": "Cactus mix.",
+  "problem": "Rot if water sits in the rosette.",
+  "image": "lib_haworthiopsis_attenuata"
+ }
+]
