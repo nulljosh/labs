@@ -575,7 +575,7 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 ## Ingested 2026-10-16
 - [ ] Joshua Tree: GitHub screenshots need updating (README screenshot shows v3.9.3). Update and simplify the guide markdown, architecture and roadmap. (screenshot: notes/attachments/2026-10-16/joshuatree-1.png)
 - [ ] Joshua Tree Twitter: update avatar, url etc. Simplify the changelog tweet format.
-- [ ] Secretary: get a Twilio key. Research ElevenLabs Reception (https://elevenlabs.io/docs/reception-ai/overview) and integrate the receptionist (https://elevenlabs.io/docs/reception-ai/receptionist/overview) into the secretary project.
+- [ ] Millie (was Secretary): get a Twilio key. Research ElevenLabs Reception (https://elevenlabs.io/docs/reception-ai/overview) and integrate the receptionist (https://elevenlabs.io/docs/reception-ai/receptionist/overview) into the millie project.
 - [ ] Inkpress + Sidewise: compare similarities and differences. Should we merge them? Which is more developed? Which can be merged into which?
 - [ ] Refresh all screenshots across all repositories.
 - [ ] Apple Developer: can we switch the developer name to Jaybulb, or is it stuck on Joshua Trommel? The developer account also needs its website updated for the domain change. (screenshots: notes/attachments/2026-10-16/app-store-administration-2.png, notes/attachments/2026-10-16/app-store-administration-3.png)
