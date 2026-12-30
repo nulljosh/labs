@@ -35,6 +35,7 @@ const MOVED = {
   plaintxt: "plain",
   shale: "yoho",
   toroid: "sockeye",
+  mirage: "dowser",
 };
 
 export default {

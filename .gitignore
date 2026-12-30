@@ -48,7 +48,7 @@ pan/
 # gastown (ex-nyc) left labs on 2026-10-21, it is its own repo: nulljosh/gastown
 gastown/
 nyc/
-mirage/
+dowser/
 trippy/
 keyrate/
 ebooks/
