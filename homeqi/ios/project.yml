@@ -7,6 +7,28 @@ options:
     iOS: "17.0"
     macOS: "14.0"
 targets:
+  # The watch app, inside the iPhone app.
+  MillstreamWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [watchos, Homeqi/AssessmentData.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.homeqi.watchkitapp
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Millstream
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.heyitsmejosh.homeqi
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        DEVELOPMENT_TEAM: QMM486NPYC
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+        OTHER_LDFLAGS: ""
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "3"
   Homeqi:
     type: application
     supportedDestinations: [iOS, macOS]
@@ -38,6 +60,9 @@ targets:
         # than generated via xcodegen `entitlements.properties` (drops keys).
         CODE_SIGN_ENTITLEMENTS: Homeqi.entitlements
         CODE_SIGN_ENTITLEMENTS[sdk=macosx*]: Homeqi-macOS.entitlements
+    dependencies:
+      - target: MillstreamWatch
+        destinationFilters: [iOS]
 schemes:
   Homeqi:
     build:
