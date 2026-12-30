@@ -12,7 +12,6 @@ On the Mac Mini, `~/Documents/Code` is this repo, and the other repos sit inside
 - [fieldbook](./fieldbook): every field of science and math, explained plainly on one page
 - [homeqi](./homeqi): is your home any good? 24 questions, answered from *Good Fengshui*
 - [hormuz](./hormuz): is the Strait of Hormuz open?
-- [ouroboros](./ouroboros): a language whose compiler is written in itself, and a snake drawn with it
 
 **Tools**
 
