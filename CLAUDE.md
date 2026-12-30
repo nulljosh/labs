@@ -6,7 +6,7 @@
 Mac Mini M4, Python 3.14, Node 24, xcodegen. Use the `asc` CLI, never the App Store Connect dashboard.
 
 ## Repos
-`~/Documents/Code` is the `labs` repo. Plain folders in it, no repo of their own: arbutus (plant identifier, on-device only), homeqi, dream, fieldbook, hormuz, authmail, redirects (old subdomains to new ones), scripts, launch (post drafts) and dominos (read-only API over Domino's Canada). Everything else is its own repo in a same-named folder, gitignored here and never copied into labs (dotfiles, plan, keyrate, bcgd and millie included; millie, formerly secretary, is a standalone public repo, nulljosh/millie). Labs CI is `.github/workflows/<name>-*.yml`. Private side projects live in `vault/`. `_attic/` and `_external/` are never pushed.
+`~/Documents/Code` is the `labs` repo. Plain folders in it, no repo of their own: homeqi, dream, fieldbook, hormuz, authmail, redirects (old subdomains to new ones), scripts, launch (post drafts) and dominos (read-only API over Domino's Canada). Everything else is its own repo in a same-named folder, gitignored here and never copied into labs (dotfiles, plan, keyrate, bcgd and millie included; millie, formerly secretary, is a standalone public repo, nulljosh/millie). Labs CI is `.github/workflows/<name>-*.yml`. Private side projects live in `vault/`. `_attic/` and `_external/` are never pushed.
 
 **Once on the Mac Mini, then delete this paragraph (2026-11-21):** labs stopped tracking `dotfiles/` and `plan/`, so pulling it removes those files. `dotfiles` is now only nulljosh/dotfiles, at the same paths, so the `~/.claude` links work again once it is back. If `dotfiles/` has no `.git`: `cd ~/Documents/Code/dotfiles && git init -q && git remote add origin https://github.com/nulljosh/dotfiles.git && git fetch -q origin && git checkout -f -B main origin/main`. If it or `plan/` is already a clone: `git -C <dir> checkout -- . && git -C <dir> pull`. Same for `bcgd/` (stopped tracking it 2026-11-21): it is now its own repo. After pulling, move any leftovers in `bcgd/` aside, then `git clone https://github.com/nulljosh/bcgd.git`.
 
@@ -52,6 +52,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 | **flamingo** | Unofficial GTA VI map: places, missions, collectibles. Web, iPhone, iPad |
 | **tether** | Reconnects a Bluetooth mouse on the Mac from the keyboard |
 | **stormy** | Forecast app, iPhone, Mac and web (ex-Weather, bundle `weather`, Worker `weather`) · 6840893038 |
+| **arbutus** (ex-Frond) | Plant identifier, on-device only (bundle `frond`) · 6854130299 |
 | **homeqi**, **homeroom**, **dream**, **numen**, **fieldbook**, **hormuz** | Small web apps |
 | **ergot** | STEM lab, a lane per field, `./deploy.sh` |
 | **grouse** (ex-f4lc0n, ex-hackrange) | Pentesting dojo for the Mac, public, `RULES.md` binds every agent there (Pages `hackrange`, hosts f4lc0n and hackrange stay) |

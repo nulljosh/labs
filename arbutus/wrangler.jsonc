@@ -1,6 +1,0 @@
-{
-  "name": "arbutus",
-  "compatibility_date": "2026-12-01",
-  "assets": { "directory": "web" },
-  "routes": [{ "pattern": "arbutus.jaybulb.com", "custom_domain": true }]
-}
