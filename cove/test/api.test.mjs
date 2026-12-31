@@ -900,3 +900,18 @@ test("saving a post is private, and only shows what you can still see", async ()
   await ana("DELETE", `/posts/${post.id}`);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM saves").first()).n, 0, "a deleted post takes its saves with it");
 });
+
+test("on this day shows your own old posts from this date, to you alone", async () => {
+  const { env, ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const now = new Date(), today = now.toISOString().slice(0, 10);
+  const yearsAgo = (n, plusDays = 0) => Date.UTC(now.getUTCFullYear() - n, now.getUTCMonth(), now.getUTCDate() + plusDays, 12);
+  const mk = async (who, body, at) => { const p = await who("POST", "/posts", { body }); await env.DB.prepare("UPDATE posts SET created_at = ? WHERE id = ?").bind(at, p.id).run(); return p.id; };
+  const two = await mk(ana, "Two years back", yearsAgo(2)), one = await mk(ana, "One year back", yearsAgo(1));
+  await mk(ana, "Wrong day", yearsAgo(1, 3)); await mk(ben, "Ben's old post", yearsAgo(1));
+  await ana("POST", "/posts", { body: "Today's post" });
+  assert.deepEqual((await ana("GET", `/memories?today=${today}`)).posts.map((p) => p.id), [one, two]);
+  assert.deepEqual((await ben("GET", `/memories?today=${today}`)).posts.map((p) => p.body), ["Ben's old post"], "never a friend's");
+  assert.equal((await ana("GET", "/memories")).status, 400);
+  assert.equal((await ana("GET", "/memories?today=1999-01-01")).status, 400);
+});

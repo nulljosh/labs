@@ -204,6 +204,14 @@ async function route(req, env, url) {
     const at = (r) => order.indexOf(r.birthday === "02-29" && !order.includes("02-29") ? "02-28" : r.birthday);
     return { people: rows.filter((r) => !hidden.has(r.id)).sort((x, y) => at(x) - at(y) || x.name.localeCompare(y.name)).map((r) => ({ ...card(r), date: days[at(r)].toISOString().slice(0, 10), today: at(r) === 0 })) };
   }
+  // On this day: your own posts from this date in earlier years. Only ever your own, only ever shown to you.
+  if (top === "memories" && !arg && method === "GET") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(url.searchParams.get("today") || "");
+    const start = m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
+    if (!Number.isFinite(start) || Math.abs(start - Date.now()) > 2 * DAY) throw new HttpError(400, "Say what day it is where you are.");
+    const rows = await all(db, `${POSTS} WHERE p.author = ?1 AND (p.group_id IS NULL OR p.group_id IN (${MY_GROUPS})) AND p.created_at < ?2 AND strftime('%m-%d', p.created_at / 1000, 'unixepoch') = ?3 ORDER BY p.id DESC LIMIT 20`, me, start - 300 * DAY, `${m[2]}-${m[3]}`);
+    return { posts: await dress(db, me, rows, hidden) };
+  }
   if (top === "me" && arg === "export" && method === "GET") {
     return {
       you: { handle: profile.handle, name: profile.name, bio: profile.bio, joined: profile.created_at },

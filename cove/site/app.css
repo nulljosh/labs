@@ -182,3 +182,6 @@ a.link { display: inline-block; }
 .send .btn { flex: none; }
 .end { flex-wrap: wrap; }
 .btn { white-space: nowrap; }
+.memories summary { cursor: pointer; font-weight: 650; }
+.memories[open] summary { margin-bottom: 10px; }
+.memories .post { box-shadow: none; }
