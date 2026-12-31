@@ -10,12 +10,16 @@ def one(app):
     vid = next((v for v in asc('asset-library', 'videos', 'list', '--app', i, '--paginate').get('data', []) if v['attributes'].get('referenceName') == name), None)
     if not vid: print(app, 'not uploaded yet, run place.py first'); return
     live = {v['attributes']['platform'] for v in asc('versions', 'list', '--app', i, '--paginate')['data'] if v['attributes']['appVersionState'] == 'READY_FOR_DISTRIBUTION'}
-    busy = {s['attributes']['platform'] for s in asc('review', 'submissions-list', '--app', i, '--paginate').get('data', []) if s['attributes']['state'] != 'COMPLETE'}
+    subs = [s for s in asc('review', 'submissions-list', '--app', i, '--paginate').get('data', []) if s['attributes']['state'] != 'COMPLETE']
+    empty = {s['attributes']['platform']: s['id'] for s in subs if s['attributes']['state'] == 'READY_FOR_REVIEW' and not asc('review', 'items-list', '--submission', s['id'])['data']}   # started once, never filled
+    busy = {s['attributes']['platform'] for s in subs} - set(empty)
     free = sorted(live - busy)
     if not free: print(app, 'no free lane: live on', sorted(live), 'busy on', sorted(busy)); return
-    s = asc('review', 'submissions-create', '--app', i, '--platform', free[0])['data']['id']
-    asc('review', 'items-add', '--submission', s, '--item-type', 'appAssetLibraryVideos', '--item-id', vid['id'])
-    print(app, free[0], asc('review', 'submissions-submit', '--id', s, '--confirm')['data']['attributes']['state'], s, flush=True)
+    for p in free:                                     # Apple takes some covers on one platform only
+        s = empty.get(p) or asc('review', 'submissions-create', '--app', i, '--platform', p)['data']['id']
+        try: asc('review', 'items-add', '--submission', s, '--item-type', 'appAssetLibraryVideos', '--item-id', vid['id'])
+        except RuntimeError as e: print(app, p, 'refused', str(e)[:160], flush=True); continue
+        print(app, p, asc('review', 'submissions-submit', '--id', s, '--confirm')['data']['attributes']['state'], s, flush=True); return
 
 if __name__ == '__main__':
     for a in sys.argv[1:]:
