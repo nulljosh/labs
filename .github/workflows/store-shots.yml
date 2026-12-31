@@ -3,15 +3,20 @@ name: store shots
 # scripts/store-covers/shots.py puts the words and colours round them.
 on:
   workflow_dispatch:
+    inputs:   # one app: gh workflow run store-shots.yml -f apps='["plain"]' -f macs='["macos-26","macos-15-intel"]'
+      apps: { default: '["sockeye","hamurapi","davey","plain","blackcomb"]' }   # gastown: once 2.2.0 is on its main
+      macs: { default: '["macos-15-intel"]' }
+      watch: { type: boolean, default: true }
 jobs:
   shoot:
-    # Intel on purpose: the Apple silicon Macs can sit in the queue for hours
-    runs-on: macos-15-intel
+    # Intel by default: the Apple silicon Macs can sit in the queue for hours. Ask for both when in a hurry.
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        app: [sockeye, hamurapi, davey, plain, blackcomb]   # gastown: once 2.2.0 is on its main
+        app: ${{ fromJSON(inputs.apps) }}
+        mac: ${{ fromJSON(inputs.macs) }}
     steps:
       - uses: actions/checkout@v4
         with: { repository: 'nulljosh/${{ matrix.app }}' }
@@ -23,7 +28,7 @@ jobs:
           unzip -q xg.zip; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       # The Watch app ships inside the iPhone app, and Apple wants a picture of it.
       - name: Watch
-        if: matrix.app != 'blackcomb'
+        if: inputs.watch && matrix.app != 'blackcomb'
         continue-on-error: true
         run: |
           mkdir -p out; app=${{ matrix.app }}
@@ -48,6 +53,7 @@ jobs:
           for n in 1 2 3 4; do sleep 8; xcrun simctl io $u screenshot "out/$app-watch-$n.png"; done
       - name: iPhone and iPad
         if: matrix.app != 'sockeye'
+        timeout-minutes: 35   # a simulator can hang while starting
         run: |
           app=${{ matrix.app }}; mkdir -p out
           case $app in
@@ -60,9 +66,10 @@ jobs:
           (cd $d && xcodegen generate)
           for pair in "iphone|iPhone 17 Pro Max" "ipad|iPad Pro 13-inch"; do
             k=${pair%%|*}; name=${pair#*|}
+            [ $app-$k = hamurapi-ipad ] && continue   # iPhone only
             u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('$name')))")
             xcrun simctl bootstatus $u -b > /dev/null
-            [ -d dd ] || xcodebuild build -project $d/*.xcodeproj -scheme $s -destination "generic/platform=iOS Simulator" ARCHS=x86_64 -derivedDataPath dd -quiet CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:" || true
+            [ -d dd ] || xcodebuild build -project $d/*.xcodeproj -scheme $s -destination "generic/platform=iOS Simulator" ARCHS=$(uname -m) -derivedDataPath dd -quiet CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:" || true
             ls -d dd/Build/Products/*-iphonesimulator/*.app
             a=$(find dd/Build/Products/*-iphonesimulator -maxdepth 1 -name '*.app' | grep -v -i -E "watch|tests" | head -1)
             xcrun simctl install $u "$a"
@@ -87,4 +94,4 @@ jobs:
           done
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: '${{ matrix.app }}', path: out, if-no-files-found: warn }
+        with: { name: '${{ matrix.app }}-${{ matrix.mac }}', path: out, if-no-files-found: warn }
