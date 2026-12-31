@@ -11,22 +11,20 @@ On the Mac Mini, `~/Documents/Code` is this repo, and the other repos sit inside
 - [dream](./dream): write down a dream, get back what it might mean
 - [fieldbook](./fieldbook): every field of science and math, explained plainly on one page
 - [homeqi](./homeqi): is your home any good? 24 questions, answered from *Good Fengshui*
-- [hormuz](./hormuz): is the Strait of Hormuz open?
 
 **Tools**
 
 - [authmail](./authmail): Cloudflare Worker that brands sign-in emails per app and runs the mailing list signup
+- [dominos](./dominos): read-only API over Domino's Canada: is my store taking orders, and what's the cheapest pizza
+- [redirects](./redirects): sends old subdomains to the new ones after a rename
+- [launch](./launch): post drafts for the apps
 - [scripts](./scripts): loose helpers, each one stands alone
-
-**Experiments**
-
-
 
 Deploys are by hand with `wrangler`. A push deploys nothing. Native builds tag `<name>-native-v*` and run through `native-release.yml`.
 
 ## Not in labs
 
-Every app on the App Store and every bigger project is its own repo: Nimble, Epiphany, Talli, Patois, Kernel, Stormy, Joshua Tree, Turing and the rest. Recent moves out, history kept: weather became [stormy](https://github.com/nulljosh/stormy) on 2026-11-30. On 2026-11-21 [bcgd](https://github.com/nulljosh/bcgd), dotfiles and plan left; bcgd holds the garage door website and both its apps. [keyrate](https://github.com/nulljosh/keyrate) left on 2026-11-17, [Trippy](https://github.com/nulljosh/trippy) on 2026-10-30, and coda, bugle, horula, hamurapi, ergot (then noema), toroid, journal, numen, costanza and seamark on 2026-10-29.
+Every app on the App Store and every bigger project is its own repo: Nimble, Epiphany, Talli, Patois, Kernel, Stormy, Joshua Tree, Turing and the rest. Recent moves out, history kept: [hormuz](https://github.com/nulljosh/hormuz) left on 2026-12-30. Weather became [stormy](https://github.com/nulljosh/stormy) on 2026-11-30. On 2026-11-21 [bcgd](https://github.com/nulljosh/bcgd), dotfiles and plan left; bcgd holds the garage door website and both its apps. [keyrate](https://github.com/nulljosh/keyrate) left on 2026-11-17, [Trippy](https://github.com/nulljosh/trippy) on 2026-10-30, and coda, bugle, horula, hamurapi, ergot (then noema), toroid, journal, numen, costanza and seamark on 2026-10-29.
 
 Cadence is gone, it lives at jaybulb.com/cadence now. `CLAUDE.md` has the full map with what each repo is, and here is all of it on one page:
 
