@@ -169,7 +169,7 @@ async function route(req, env, url) {
     // a new picture has to be one you uploaded and haven't used; null takes the picture away
     let face = profile?.face ?? null;
     if (body.face !== undefined && body.face !== face) {
-      if (body.face !== null && !(await first(db, "SELECT id FROM photos WHERE id = ? AND owner = ? AND post_id IS NULL AND kind = 'post'", String(body.face), me)))
+      if (body.face !== null && !(await first(db, "SELECT id FROM photos WHERE id = ? AND owner = ? AND post_id IS NULL AND message_id IS NULL AND kind = 'post'", String(body.face), me)))
         throw new HttpError(400, "That picture didn't upload. Try again.");
       if (face) await dropPhotos(env, "id = ? AND owner = ?", face, me);
       face = body.face;
@@ -216,7 +216,7 @@ async function route(req, env, url) {
   }
   // Leaving. The rows go, all of them (RULES.md, builders 7). Tables that point at members clear themselves.
   if (top === "me" && !arg && method === "DELETE") {
-    await dropPhotos(env, "owner = ?", me);
+    await dropPhotos(env, "owner = ?1 OR message_id IN (SELECT id FROM messages WHERE to_id = ?1)", me);
     await handOver(env, me);
     await run(db, "DELETE FROM members WHERE id = ?", me);
     return { ok: true };
@@ -233,7 +233,7 @@ async function route(req, env, url) {
     const picked = Array.isArray(body.photos) ? [...new Set(body.photos.map(String))] : [];
     if (picked.length > MAX_PHOTOS) throw new HttpError(400, `Up to ${MAX_PHOTOS} photos a post.`);
     if (picked.length) {
-      const mine = await all(db, `SELECT id FROM photos WHERE owner = ? AND post_id IS NULL AND kind = 'post' AND id IN (${picked.map(() => "?").join(",")})`, me, ...picked);
+      const mine = await all(db, `SELECT id FROM photos WHERE owner = ? AND post_id IS NULL AND message_id IS NULL AND kind = 'post' AND id IN (${picked.map(() => "?").join(",")})`, me, ...picked);
       if (mine.length !== picked.length) throw new HttpError(400, "A photo didn't upload. Try again.");
     }
     const words = picked.length && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A post"); // photos can stand alone
@@ -492,7 +492,7 @@ async function route(req, env, url) {
     const bytes = new Uint8Array(await req.arrayBuffer());
     if (!bytes.length || bytes.length > MAX_PHOTO) throw new HttpError(413, "That photo is too big.");
     if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new HttpError(400, "Photos need to be JPEGs.");
-    await dropPhotos(env, "owner = ? AND post_id IS NULL AND kind = 'post' AND created_at < ?", me, Date.now() - DAY); // uploads that were never posted
+    await dropPhotos(env, "owner = ? AND post_id IS NULL AND message_id IS NULL AND kind = 'post' AND created_at < ?", me, Date.now() - DAY); // uploads that were never posted
     const id = crypto.randomUUID();
     await env.PHOTOS.put(id, bytes, { httpMetadata: { contentType: "image/jpeg" } });
     await run(db, "INSERT INTO photos (id, owner, bytes, created_at) VALUES (?, ?, ?, ?)", id, me, bytes.length, Date.now());
@@ -500,9 +500,11 @@ async function route(req, env, url) {
   }
   if (top === "photos" && arg && method === "GET") {
     // a face is for anyone here who isn't blocked; a post's photo is for whoever can see the post
-    const ph = await first(db, "SELECT id, owner, post_id, kind FROM photos WHERE id = ?", arg);
+    const ph = await first(db, "SELECT id, owner, post_id, message_id, kind FROM photos WHERE id = ?", arg);
     if (!ph || hidden.has(ph.owner)) throw new HttpError(404, "That photo isn't here.");
-    if (ph.kind === "post" && ph.owner !== me) {
+    if (ph.kind === "post" && ph.owner !== me && ph.message_id) { // sent in a message: only the friend it was sent to
+      if (!(await first(db, "SELECT 1 AS y FROM messages WHERE id = ? AND to_id = ?", ph.message_id, me)) || (await relation(db, me, ph.owner)) !== "friends") throw new HttpError(404, "That photo isn't here.");
+    } else if (ph.kind === "post" && ph.owner !== me) {
       if (!ph.post_id) throw new HttpError(404, "That photo isn't here.");
       await visiblePost(db, me, ph.post_id).catch(() => { throw new HttpError(404, "That photo isn't here."); });
     }
@@ -528,12 +530,12 @@ async function route(req, env, url) {
 
   // Messages. Two friends, nobody else. The thread is only there while they are friends.
   if (top === "messages" && !arg && method === "GET") {
-    const rows = await all(db, `SELECT x.id, x.body, x.created_at, x.from_id, m.id AS other, m.handle, m.name, m.face, COALESCE(r.seen_at, 0) AS seen
+    const rows = await all(db, `SELECT x.id, x.body, x.created_at, x.from_id, (SELECT 1 FROM photos WHERE message_id = x.id) AS pic, m.id AS other, m.handle, m.name, m.face, COALESCE(r.seen_at, 0) AS seen
       FROM messages x JOIN members m ON m.id = CASE WHEN x.from_id = ?1 THEN x.to_id ELSE x.from_id END
       LEFT JOIN thread_reads r ON r.member_id = ?1 AND r.other_id = m.id
       WHERE x.id IN (SELECT MAX(id) FROM messages WHERE from_id = ?1 OR to_id = ?1 GROUP BY CASE WHEN from_id = ?1 THEN to_id ELSE from_id END)
         AND m.id IN (${FRIENDS_OF}) ORDER BY x.id DESC`, me);
-    const threads = rows.map((r) => ({ with: card(r), at: r.created_at, mine: r.from_id === me, words: r.body.length > 80 ? `${r.body.slice(0, 80).trimEnd()}...` : r.body, fresh: r.from_id !== me && r.created_at > r.seen }));
+    const threads = rows.map((r) => ({ with: card(r), at: r.created_at, mine: r.from_id === me, words: !r.body && r.pic ? "A photo" : r.body.length > 80 ? `${r.body.slice(0, 80).trimEnd()}...` : r.body, fresh: r.from_id !== me && r.created_at > r.seen }));
     return { threads, fresh: threads.some((t) => t.fresh) };
   }
   if (top === "messages" && arg) {
@@ -541,19 +543,23 @@ async function route(req, env, url) {
     if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only message friends.");
     if (!sub && method === "GET") {
       const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
-      const rows = await all(db, `SELECT id, from_id, body, created_at FROM messages WHERE ((from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)) AND id < ?3 ORDER BY id DESC LIMIT ${PAGE}`, me, other.id, before);
+      const rows = await all(db, `SELECT id, from_id, body, created_at, (SELECT id FROM photos WHERE message_id = messages.id) AS photo FROM messages WHERE ((from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)) AND id < ?3 ORDER BY id DESC LIMIT ${PAGE}`, me, other.id, before);
       await run(db, "INSERT INTO thread_reads (member_id, other_id, seen_at) VALUES (?, ?, ?) ON CONFLICT(member_id, other_id) DO UPDATE SET seen_at = excluded.seen_at", me, other.id, Date.now());
-      return { with: card(other), messages: rows.reverse().map((r) => ({ id: r.id, body: r.body, at: r.created_at, mine: r.from_id === me })), more: rows.length === PAGE };
+      return { with: card(other), messages: rows.reverse().map((r) => ({ id: r.id, body: r.body, at: r.created_at, mine: r.from_id === me, ...(r.photo && { photo: r.photo }) })), more: rows.length === PAGE };
     }
     if (!sub && method === "POST") {
       await slowDown(db, "messages", "messages", "from_id", me);
-      const b = text(body.body, MAX_POST, "A message"), at = Date.now();
+      const photo = body.photo == null ? null : String(body.photo); // one photo a message, and it can stand alone
+      if (photo && !(await first(db, "SELECT id FROM photos WHERE id = ? AND owner = ? AND post_id IS NULL AND message_id IS NULL AND kind = 'post'", photo, me))) throw new HttpError(400, "That photo didn't upload. Try again.");
+      const b = photo && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A message"), at = Date.now();
       const r = await run(db, "INSERT INTO messages (from_id, to_id, body, created_at) VALUES (?, ?, ?, ?)", me, other.id, b, at);
-      return { id: r.meta.last_row_id, body: b, at, mine: true };
+      if (photo) await run(db, "UPDATE photos SET message_id = ? WHERE id = ?", r.meta.last_row_id, photo);
+      return { id: r.meta.last_row_id, body: b, at, mine: true, ...(photo && { photo }) };
     }
     if (sub && method === "DELETE") { // only what you sent
-      const r = await run(db, "DELETE FROM messages WHERE id = ? AND from_id = ? AND to_id = ?", Number(sub) || 0, me, other.id);
-      if (!r.meta.changes) throw new HttpError(404, "That message isn't yours to delete.");
+      if (!(await first(db, "SELECT id FROM messages WHERE id = ? AND from_id = ? AND to_id = ?", Number(sub) || 0, me, other.id))) throw new HttpError(404, "That message isn't yours to delete.");
+      await dropPhotos(env, "message_id = ?", Number(sub));
+      await run(db, "DELETE FROM messages WHERE id = ?", Number(sub));
       return { ok: true };
     }
   }
@@ -623,11 +629,11 @@ async function route(req, env, url) {
         db.prepare("DELETE FROM comments WHERE id = ?").bind(Number(r.target_id)), close("kind = 'reply' AND target_id = ?", r.target_id)]);
       else if (body.action === "remove" && r.kind === "event") await db.batch([
         db.prepare("DELETE FROM events WHERE id = ?").bind(Number(r.target_id)), close("kind = 'event' AND target_id = ?", r.target_id)]);
-      else if (body.action === "remove" && r.kind === "message") await db.batch([
-        db.prepare("DELETE FROM messages WHERE id = ?").bind(Number(r.target_id)), close("kind = 'message' AND target_id = ?", r.target_id)]);
+      else if (body.action === "remove" && r.kind === "message") await dropPhotos(env, "message_id = ?", Number(r.target_id)).then(() => db.batch([
+        db.prepare("DELETE FROM messages WHERE id = ?").bind(Number(r.target_id)), close("kind = 'message' AND target_id = ?", r.target_id)]));
       else if (body.action === "pause") await db.batch([
         db.prepare("UPDATE members SET paused_until = ? WHERE id = ?").bind(Date.now() + WEEK, r.about), close("id = ?", r.id)]);
-      else if (body.action === "expel") await dropPhotos(env, "owner = ?", r.about).then(() => handOver(env, r.about)).then(() => db.batch([ // the account and everything it wrote
+      else if (body.action === "expel") await dropPhotos(env, "owner = ?1 OR message_id IN (SELECT id FROM messages WHERE to_id = ?1)", r.about).then(() => handOver(env, r.about)).then(() => db.batch([ // the account and everything it wrote
         close("about = ?", r.about), db.prepare("DELETE FROM members WHERE id = ?").bind(r.about)]));
       else throw new HttpError(400, "Pick dismiss, remove, pause or expel.");
       return { ok: true };

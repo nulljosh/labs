@@ -844,3 +844,33 @@ test("muting a friend clears them from your feed and tells them nothing", async 
   await ana("PUT", "/mutes/ben"); await ana("DELETE", "/friends/ben");
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM mutes").first()).n, 0);
 });
+
+test("a photo in a message is for the two of them, and goes when the message goes", async () => {
+  const { env, ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben"); await befriend(ana, cy, "ana", "cyrus");
+  const p = await upload(env, "u-ana"), bens = await upload(env, "u-ben");
+  assert.equal((await ana("POST", "/messages/ben", { photo: bens.id })).status, 400, "not her upload");
+  const sent = await ana("POST", "/messages/ben", { photo: p.id });
+  assert.equal(sent.status, 200, "a photo can stand alone");
+  assert.equal(sent.photo, p.id);
+  assert.equal((await ana("POST", "/messages/ben", { photo: p.id })).status, 400, "one photo, one message");
+  assert.equal((await ana("POST", "/posts", { body: "again", photos: [p.id] })).status, 400, "and it can't be posted too");
+  assert.equal((await ana("POST", "/messages/ben", { body: " " })).status, 400, "still no empty messages");
+  const thread = await ben("GET", "/messages/ana");
+  assert.equal(thread.messages[0].photo, p.id);
+  assert.equal((await ben("GET", "/messages")).threads[0].words, "A photo");
+  assert.equal((await fetchPhoto(env, "u-ben", p.id)).status, 200);
+  assert.equal((await fetchPhoto(env, "u-cy", p.id)).status, 404, "another friend of hers, not in the thread");
+  await ana("DELETE", "/friends/ben");
+  assert.equal((await fetchPhoto(env, "u-ben", p.id)).status, 404, "unfriended");
+  await befriend(ana, ben, "ana", "ben");
+  assert.equal((await fetchPhoto(env, "u-ben", p.id)).status, 200);
+  assert.equal((await ana("DELETE", `/messages/ben/${sent.id}`)).status, 200);
+  assert.equal((await fetchPhoto(env, "u-ana", p.id)).status, 404, "deleted with the message");
+  assert.equal(await env.PHOTOS.get(p.id), null, "and gone from the bucket");
+  // a photo sent to someone who leaves goes with them
+  const q = await upload(env, "u-ana");
+  await ana("POST", "/messages/ben", { body: "look", photo: q.id });
+  await ben("DELETE", "/me");
+  assert.equal(await env.PHOTOS.get(q.id), null);
+});
