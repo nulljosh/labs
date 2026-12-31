@@ -284,8 +284,11 @@ async function home() {
       }) }, "Older posts")
     : "You're all caught up.");
   setTail(feed.more);
-  const [{ events }, { people }] = await Promise.all([api("GET", "/events"), api("GET", `/birthdays?today=${localDay()}`)]);
-  return shell("home", (events.length > 0 || people.length > 0) && [h("h2", {}, "Coming up"), people.map(birthdayRow), events.slice(0, 3).map(eventRow)], composer(),
+  const [{ events }, { people }, old] = await Promise.all([api("GET", "/events"), api("GET", `/birthdays?today=${localDay()}`), api("GET", `/memories?today=${localDay()}`)]);
+  const years = (p) => { const n = new Date().getFullYear() - new Date(p.at).getFullYear(); return n === 1 ? "A year ago today" : `${n} years ago today`; };
+  const memories = old.posts.length > 0 && h("details", { class: "card memories" }, h("summary", {}, "On this day", h("span", { class: "at" }, " \u00b7 only you see this")),
+    old.posts.map((p) => h("div", { class: "stack" }, h("p", { class: "at" }, years(p)), postCard(p, route))));
+  return shell("home", (events.length > 0 || people.length > 0) && [h("h2", {}, "Coming up"), people.map(birthdayRow), events.slice(0, 3).map(eventRow)], composer(), memories,
     feed.posts.length ? [list, tail] : h("div", { class: "card empty" },
       h("h3", {}, "It's quiet in here."), h("p", {}, "Cove only shows posts from friends. Find someone you know."),
       h("a", { class: "btn", href: "#/friends" }, "Find friends")));
