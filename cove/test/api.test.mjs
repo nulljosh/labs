@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { openDb } from "./d1.mjs";
+import { openBucket } from "./r2.mjs";
 
 // Made-up people only (RULES.md, builders 12).
 function cove() {
-  const env = { DB: openDb(), DEV_AUTH: "1", AUTH_URL: "http://auth.test" };
+  const env = { DB: openDb(), PHOTOS: openBucket(), DEV_AUTH: "1", AUTH_URL: "http://auth.test" };
   const as = (who) => async (method, path, body) => {
     const res = await worker.fetch(new Request(`http://cove.test/api${path}`, {
       method, headers: { ...(who && { authorization: `Bearer dev:${who}` }), "content-type": "application/json" },
@@ -450,4 +451,245 @@ test("a message can be reported by the person who got it, and leaves with its au
   await ana("DELETE", "/me");
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM messages").first()).n, 0);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM thread_reads").first()).n, 0);
+});
+
+// ---------- photos ----------
+
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd9]);
+const upload = (env, who, bytes = JPEG) => worker.fetch(new Request("http://cove.test/api/photos", { method: "POST", headers: { authorization: `Bearer dev:${who}` }, body: bytes }), env).then(async (r) => ({ status: r.status, ...(await r.json()) }));
+const fetchPhoto = (env, who, id) => worker.fetch(new Request(`http://cove.test/api/photos/${id}`, { headers: { authorization: `Bearer dev:${who}` } }), env);
+
+test("a post's photos are for the people who can see the post", async () => {
+  const { env, ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  assert.equal((await upload(env, "u-ana", new Uint8Array([1, 2, 3]))).status, 400, "not a JPEG");
+  assert.equal((await upload(env, "u-ana", new Uint8Array(1_500_001).fill(0xff))).status, 413);
+  const a = await upload(env, "u-ana"), b = await upload(env, "u-ana");
+  assert.equal((await fetchPhoto(env, "u-ben", a.id)).status, 404, "not posted yet, so only hers");
+  assert.equal((await ben("POST", "/posts", { body: "Mine now.", photos: [a.id] })).status, 400, "can't post someone else's photo");
+  const post = await ana("POST", "/posts", { photos: [b.id, a.id] });
+  assert.deepEqual([post.body, post.photos], ["", [b.id, a.id]], "photos can stand alone, in the order picked");
+  assert.equal((await ana("POST", "/posts", { body: "Again.", photos: [a.id] })).status, 400, "a photo belongs to one post");
+  assert.equal((await ana("POST", "/posts", { photos: ["1", "2", "3", "4", "5"] })).status, 400);
+
+  const seen = await fetchPhoto(env, "u-ben", a.id);
+  assert.equal(seen.status, 200);
+  assert.equal(seen.headers.get("content-type"), "image/jpeg");
+  assert.equal(seen.headers.get("vary"), "authorization", "a browser must not hand one account's cached photo to another");
+  assert.deepEqual(new Uint8Array(await seen.arrayBuffer()), JPEG);
+  assert.equal((await fetchPhoto(env, "u-cy", a.id)).status, 404, "a stranger");
+  assert.equal((await worker.fetch(new Request(`http://cove.test/api/photos/${a.id}`), env)).status, 401, "nobody signed in");
+  assert.deepEqual((await ben("GET", "/feed")).posts[0].photos, [b.id, a.id]);
+  await ben("DELETE", "/friends/ana");
+  assert.equal((await fetchPhoto(env, "u-ben", a.id)).status, 404, "unfriended");
+
+  // deleting the post takes the pictures out of the bucket too
+  assert.equal((await ana("DELETE", `/posts/${post.id}`)).ok, true);
+  assert.deepEqual(env.PHOTOS.keys(), []);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM photos").first()).n, 0);
+});
+
+test("a profile picture shows on your card, and everything goes when you go", async () => {
+  const { env, ana, ben, cy } = await three();
+  const one = await upload(env, "u-ana"), two = await upload(env, "u-ana"), bens = await upload(env, "u-ben");
+  assert.equal((await ana("PUT", "/me", { face: bens.id })).status, 400, "not her upload");
+  assert.equal((await ana("PUT", "/me", { face: one.id })).face, one.id);
+  assert.equal((await ana("GET", "/me")).face, one.id);
+  assert.deepEqual((await cy("GET", "/people?q=ana")).people, [{ handle: "ana", name: "Ana Reyes", face: one.id, relation: "none" }]);
+  assert.equal((await fetchPhoto(env, "u-cy", one.id)).status, 200, "a face is for anyone here");
+  assert.equal((await ana("POST", "/posts", { photos: [one.id] })).status, 400, "a face isn't a post photo");
+  // a new picture replaces the old one for real
+  await ana("PUT", "/me", { face: two.id });
+  assert.equal((await fetchPhoto(env, "u-cy", one.id)).status, 404);
+  assert.deepEqual(env.PHOTOS.keys().sort(), [two.id, bens.id].sort());
+  // blocked people don't get her face either
+  await ana("POST", "/blocks/cyrus");
+  assert.equal((await fetchPhoto(env, "u-cy", two.id)).status, 404);
+  // editing her name keeps the picture; null removes it
+  assert.equal((await ana("PUT", "/me", { name: "Ana R." })).face, two.id);
+  assert.equal((await ana("PUT", "/me", { face: null })).face, undefined);
+  assert.deepEqual(env.PHOTOS.keys(), [bens.id]);
+  // leaving empties the bucket of your photos
+  const p = await upload(env, "u-ben");
+  await ben("POST", "/posts", { body: "Loaf.", photos: [p.id] });
+  await ben("PUT", "/me", { face: bens.id });
+  await ben("DELETE", "/me");
+  assert.deepEqual(env.PHOTOS.keys(), []);
+});
+
+test("staff removing a post or an account removes its photos", async () => {
+  const { env, ana, ben, mod } = await withStaff();
+  const a = await upload(env, "u-ana"), b = await upload(env, "u-ana");
+  const post = await ana("POST", "/posts", { body: "Bad photo.", photos: [a.id] });
+  await ana("POST", "/posts", { body: "Another.", photos: [b.id] });
+  await ben("POST", "/reports", { kind: "post", id: post.id, reason: "private" });
+  await mod("POST", "/reports/1", { action: "remove" });
+  assert.deepEqual(env.PHOTOS.keys(), [b.id]);
+  await ben("POST", "/reports", { kind: "member", handle: "ana", reason: "private" });
+  await mod("POST", "/reports/2", { action: "expel" });
+  assert.deepEqual(env.PHOTOS.keys(), []);
+});
+
+// ---------- groups ----------
+
+async function withGroup() {
+  const c = await three();
+  await befriend(c.ana, c.ben, "ana", "ben");
+  await befriend(c.ben, c.cy, "ben", "cyrus"); // Ana and Cyrus are not friends
+  c.group = await c.ana("POST", "/groups", { name: "Saturday rowers" });
+  return c;
+}
+
+test("you join a group when a friend inside invites you and you say yes", async () => {
+  const { ana, ben, cy, group } = await withGroup();
+  assert.deepEqual((await ana("GET", "/groups")).groups, [{ id: group.id, name: "Saturday rowers" }]);
+  assert.equal((await ana("POST", "/groups", { name: " " })).status, 400);
+  assert.equal((await ana("POST", `/groups/${group.id}/members/cyrus`)).status, 404, "Cyrus isn't Ana's friend");
+  assert.equal((await ben("GET", `/groups/${group.id}`)).status, 404, "not invited, so it doesn't exist");
+  assert.equal((await ben("POST", `/groups/${group.id}/join`)).status, 404, "can't let yourself in");
+  assert.equal((await ana("POST", `/groups/${group.id}/members/ben`)).ok, true);
+  assert.deepEqual((await ben("GET", "/groups")).invites, [{ id: group.id, name: "Saturday rowers", from: { handle: "ana", name: "Ana Reyes" } }]);
+  assert.equal((await ben("GET", `/groups/${group.id}`)).status, 404, "invited isn't in");
+  assert.equal((await ben("POST", "/posts", { body: "early", group: group.id })).status, 404);
+  assert.equal((await ben("POST", `/groups/${group.id}/members/cyrus`)).status, 404, "invited people can't invite");
+  assert.equal((await ben("POST", `/groups/${group.id}/join`)).ok, true);
+  // now Ben is in, and can bring his own friend
+  assert.equal((await ben("POST", `/groups/${group.id}/members/cyrus`)).ok, true);
+  const seen = await ben("GET", `/groups/${group.id}`);
+  assert.deepEqual([seen.members.map((m) => m.handle), seen.invited.map((m) => m.handle), seen.mine, seen.owner.handle], [["ana", "ben"], ["cyrus"], false, "ana"]);
+  assert.doesNotMatch(JSON.stringify(seen), /count|total/i);
+  // Cyrus says no; nobody is told, and he isn't asked again
+  assert.equal((await cy("DELETE", `/groups/${group.id}/members/cyrus`)).ok, true);
+  assert.deepEqual((await cy("GET", "/groups")).invites, []);
+  await ben("POST", `/groups/${group.id}/members/cyrus`);
+  assert.deepEqual((await cy("GET", "/groups")).invites, []);
+  assert.deepEqual((await ben("GET", `/groups/${group.id}`)).invited.map((m) => m.handle), ["cyrus"], "to the group he still reads as invited");
+});
+
+test("a group's posts are for the group, and nowhere else", async () => {
+  const { as, ana, ben, cy, group } = await withGroup();
+  await ana("POST", `/groups/${group.id}/members/ben`); await ben("POST", `/groups/${group.id}/join`);
+  await ben("POST", `/groups/${group.id}/members/cyrus`); await cy("POST", `/groups/${group.id}/join`);
+  const deeAs = as("u-dee"); // a fourth person, friends with Ana, not in the group
+  await deeAs("PUT", "/me", { handle: "dee", name: "Dee Marchetti" });
+  await befriend(ana, deeAs, "ana", "dee");
+
+  const post = await ana("POST", "/posts", { body: "6am at the dock.", group: group.id });
+  assert.deepEqual(post.group, { id: group.id, name: "Saturday rowers" });
+  await ana("POST", "/posts", { body: "For all my friends." });
+  // Cyrus is in the group but not Ana's friend: he sees the group post only
+  assert.deepEqual((await cy("GET", "/feed")).posts.map((p) => p.body), ["6am at the dock."]);
+  assert.equal((await cy("POST", `/posts/${post.id}/like`)).ok, true);
+  assert.equal((await cy("POST", `/posts/${post.id}/replies`, { body: "I'll be there." })).mine, true);
+  // Dee is Ana's friend but not in the group: she sees the friends post only, anywhere she looks
+  assert.deepEqual((await deeAs("GET", "/feed")).posts.map((p) => p.body), ["For all my friends."]);
+  assert.deepEqual((await deeAs("GET", "/members/ana")).posts.map((p) => p.body), ["For all my friends."]);
+  assert.equal((await deeAs("POST", `/posts/${post.id}/like`)).status, 404);
+  assert.equal((await deeAs("GET", `/groups/${group.id}`)).status, 404);
+  assert.deepEqual((await ben("GET", `/groups/${group.id}`)).posts.map((p) => p.body), ["6am at the dock."]);
+  // a like from someone in the group who isn't your friend doesn't ping you
+  assert.deepEqual((await ana("GET", "/news")).items.filter((i) => i.who.handle === "cyrus"), []);
+  // people who blocked each other share the group without seeing each other
+  await cy("POST", "/blocks/ana");
+  assert.deepEqual((await cy("GET", "/feed")).posts, []);
+  assert.deepEqual((await cy("GET", `/groups/${group.id}`)).members.map((m) => m.handle), ["ben", "cyrus"]);
+  assert.equal((await cy("POST", `/posts/${post.id}/like`)).status, 404);
+  assert.deepEqual((await ana("GET", `/groups/${group.id}`)).posts[0].replies, []);
+  // leaving shuts the door
+  await ben("DELETE", `/groups/${group.id}/members/ben`);
+  assert.equal((await ben("GET", `/groups/${group.id}`)).status, 404);
+  assert.deepEqual((await ben("GET", "/feed")).posts.map((p) => p.body), ["For all my friends."]);
+});
+
+test("who runs a group: rename, remove, hand over, close", async () => {
+  const { env, ana, ben, cy, group } = await withGroup();
+  await ana("POST", `/groups/${group.id}/members/ben`); await ben("POST", `/groups/${group.id}/join`);
+  await ben("POST", `/groups/${group.id}/members/cyrus`); await cy("POST", `/groups/${group.id}/join`);
+  assert.equal((await ben("PUT", `/groups/${group.id}`, { name: "Ben's" })).status, 403);
+  assert.equal((await ben("DELETE", `/groups/${group.id}`)).status, 403);
+  assert.equal((await ben("DELETE", `/groups/${group.id}/members/cyrus`)).status, 403);
+  assert.equal((await ana("PUT", `/groups/${group.id}`, { name: "Sunday rowers" })).name, "Sunday rowers");
+  assert.equal((await ana("DELETE", `/groups/${group.id}/members/cyrus`)).ok, true);
+  assert.equal((await cy("GET", `/groups/${group.id}`)).status, 404);
+  // the owner leaves: Ben, in longest, takes over
+  await ben("POST", "/posts", { body: "Ben in the group.", group: group.id });
+  await ana("DELETE", `/groups/${group.id}/members/ana`);
+  assert.equal((await ben("GET", `/groups/${group.id}`)).mine, true);
+  // the owner deletes their account with a photo post in a group of one: the group and its photos go
+  const solo = await ana("POST", "/groups", { name: "Just me" });
+  const ph = await upload(env, "u-ana");
+  await ana("POST", "/posts", { photos: [ph.id], group: solo.id });
+  await ana("DELETE", "/me");
+  assert.deepEqual(env.PHOTOS.keys(), []);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM groups WHERE name = 'Just me'").first()).n, 0);
+  // the last person out closes it
+  assert.equal((await ben("DELETE", `/groups/${group.id}/members/ben`)).closed, true);
+  assert.equal((await env.DB.prepare("SELECT (SELECT COUNT(*) FROM groups) + (SELECT COUNT(*) FROM posts WHERE group_id IS NOT NULL) AS n").first()).n, 0);
+});
+
+// ---------- events ----------
+
+const soon = () => Date.now() + 3 * 24 * 3600 * 1000;
+
+test("an event is for the friends you invite, and shows who's coming by name", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  assert.equal((await ana("POST", "/events", { title: "Potluck", at: soon(), guests: [] })).status, 400, "nobody invited");
+  assert.equal((await ana("POST", "/events", { title: "Potluck", at: soon(), guests: ["cyrus"] })).status, 400, "not a friend");
+  assert.equal((await ana("POST", "/events", { title: "Potluck", at: Date.now() - 7200000, guests: ["ben"] })).status, 400, "in the past");
+  assert.equal((await ana("POST", "/events", { title: " ", at: soon(), guests: ["ben"] })).status, 400);
+  const e = await ana("POST", "/events", { title: "Potluck", place: "Ana's place", note: "Bring a dish.", at: soon(), guests: ["ben"] });
+  assert.deepEqual([e.mine, e.answer, e.host.handle, e.waiting.map((p) => p.handle)], [true, "yes", "ana", ["ben"]]);
+
+  let list = await ben("GET", "/events");
+  assert.deepEqual(list.events.map((x) => [x.title, x.answer, x.mine]), [["Potluck", null, false]]);
+  assert.equal(list.asking, true, "an unanswered invite from a friend");
+  assert.deepEqual(await cy("GET", "/events"), { status: 200, events: [], asking: false });
+  assert.equal((await cy("GET", `/events/${e.id}`)).status, 404);
+  assert.equal((await cy("POST", `/events/${e.id}/answer`, { answer: "yes" })).status, 404, "can't invite yourself");
+  assert.equal((await ben("POST", `/events/${e.id}/answer`, { answer: "definitely" })).status, 400);
+  assert.equal((await ana("POST", `/events/${e.id}/answer`, { answer: "no" })).status, 400);
+  const yes = await ben("POST", `/events/${e.id}/answer`, { answer: "yes" });
+  assert.deepEqual([yes.answer, yes.going, yes.waiting], ["yes", [{ handle: "ben", name: "Ben Okafor" }], []]);
+  assert.equal((await ben("GET", "/events")).asking, false);
+  assert.deepEqual((await ben("POST", `/events/${e.id}/answer`, { answer: "maybe" })).maybe.map((p) => p.handle), ["ben"], "you can change your mind");
+  assert.doesNotMatch(JSON.stringify(await ana("GET", `/events/${e.id}`)), /count|total/i);
+
+  // only the host changes or cancels it
+  assert.equal((await ben("PUT", `/events/${e.id}`, { title: "Ben's party" })).status, 403);
+  assert.equal((await ben("DELETE", `/events/${e.id}`)).status, 403);
+  assert.equal((await ana("PUT", `/events/${e.id}`, { place: "The dock" })).place, "The dock");
+  // unfriending takes the event away from the guest
+  await ben("DELETE", "/friends/ana");
+  assert.equal((await ben("GET", `/events/${e.id}`)).status, 404);
+  assert.deepEqual((await ben("GET", "/events")).events, []);
+  assert.equal((await ana("DELETE", `/events/${e.id}`)).ok, true);
+  assert.deepEqual((await ana("GET", "/events")).events, []);
+});
+
+test("a group event is for the whole group; past ones drop off; staff can remove one", async () => {
+  const { env, as, ana, ben, cy, group } = await withGroup();
+  await ana("POST", `/groups/${group.id}/members/ben`); await ben("POST", `/groups/${group.id}/join`);
+  await ben("POST", `/groups/${group.id}/members/cyrus`); await cy("POST", `/groups/${group.id}/join`);
+  assert.equal((await cy("POST", "/events", { title: "Sneaky", at: soon(), group: 999 })).status, 404);
+  const e = await ana("POST", "/events", { title: "Dawn row", at: soon(), group: group.id });
+  assert.deepEqual(e.group, { id: group.id, name: "Saturday rowers" });
+  // Cyrus isn't Ana's friend but is in the group: he sees it and can answer, without it lighting his dot
+  const forCy = await cy("GET", "/events");
+  assert.deepEqual([forCy.events.map((x) => x.title), forCy.asking], [["Dawn row"], false]);
+  assert.deepEqual((await cy("POST", `/events/${e.id}/answer`, { answer: "yes" })).going.map((p) => p.handle), ["cyrus"]);
+  await cy("DELETE", `/groups/${group.id}/members/cyrus`);
+  assert.equal((await cy("GET", `/events/${e.id}`)).status, 404, "left the group");
+  // yesterday's event is gone from the list
+  await env.DB.prepare("UPDATE events SET starts_at = ? WHERE id = ?").bind(Date.now() - 24 * 3600 * 1000, e.id).run();
+  assert.deepEqual((await ben("GET", "/events")).events, []);
+  // reported and removed
+  env.STAFF = "u-mod"; const staff = as("u-mod");
+  await staff("PUT", "/me", { handle: "mod", name: "Mo Dalton" });
+  assert.equal((await ben("POST", "/reports", { kind: "event", id: e.id, reason: "spam" })).ok, true);
+  const [r] = (await staff("GET", "/reports")).reports;
+  assert.deepEqual([r.kind, r.about.handle, r.words.startsWith("Dawn row")], ["event", "ana", true]);
+  assert.equal((await staff("POST", `/reports/${r.id}`, { action: "remove" })).ok, true);
+  assert.equal((await ana("GET", `/events/${e.id}`)).status, 404);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM event_guests").first()).n, 0);
 });

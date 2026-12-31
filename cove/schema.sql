@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS members (
   bio TEXT NOT NULL DEFAULT '',
   paused_until INTEGER NOT NULL DEFAULT 0,
   seen_at INTEGER NOT NULL DEFAULT 0, -- when they last opened News
+  face TEXT, -- photo id of their picture
   created_at INTEGER NOT NULL
 );
 -- One row per pair, a < b. state is 'pending' or 'friends'.
@@ -24,9 +25,11 @@ CREATE TABLE IF NOT EXISTS posts (
   author TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   body TEXT NOT NULL,
   created_at INTEGER NOT NULL,
-  edited_at INTEGER
+  edited_at INTEGER,
+  group_id INTEGER REFERENCES groups(id) ON DELETE CASCADE -- set when it was posted to a group, not to friends
 );
 CREATE INDEX IF NOT EXISTS posts_author ON posts(author, id);
+CREATE INDEX IF NOT EXISTS posts_group ON posts(group_id, id);
 CREATE TABLE IF NOT EXISTS likes (
   post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
   member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
@@ -49,7 +52,7 @@ CREATE TABLE IF NOT EXISTS blocks (
   PRIMARY KEY (blocker, blocked)
 );
 CREATE INDEX IF NOT EXISTS blocks_blocked ON blocks(blocked);
--- kind is 'post', 'reply', 'message' or 'member'. No copy of what was written is kept here: if its author deletes it, it is gone.
+-- kind is 'post', 'reply', 'message', 'event' or 'member'. No copy of what was written is kept here: if its author deletes it, it is gone.
 CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   reporter TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
@@ -82,3 +85,54 @@ CREATE TABLE IF NOT EXISTS thread_reads (
   seen_at INTEGER NOT NULL,
   PRIMARY KEY (member_id, other_id)
 );
+-- Photos. The picture itself lives in the PHOTOS bucket under the same id. kind is 'post' or 'face'.
+-- A post photo with no post_id was uploaded and not posted yet.
+CREATE TABLE IF NOT EXISTS photos (
+  id TEXT PRIMARY KEY,
+  owner TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  post_id INTEGER REFERENCES posts(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'post',
+  position INTEGER NOT NULL DEFAULT 0,
+  bytes INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS photos_post ON photos(post_id, position);
+CREATE INDEX IF NOT EXISTS photos_owner ON photos(owner, created_at);
+-- Groups: a few people, one shared feed. Anyone in can invite their own friends; the invited person has to say yes.
+CREATE TABLE IF NOT EXISTS groups (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  owner TEXT NOT NULL REFERENCES members(id),
+  created_at INTEGER NOT NULL
+);
+-- state is 'in', 'asked' (invited, not answered) or 'no' (said no; kept so they aren't asked again).
+CREATE TABLE IF NOT EXISTS group_members (
+  group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  state TEXT NOT NULL,
+  invited_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (group_id, member_id)
+);
+CREATE INDEX IF NOT EXISTS group_members_member ON group_members(member_id, state);
+-- Events: a date, a place, and who's coming. For the friends the host picked, or for one group.
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  host TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  group_id INTEGER REFERENCES groups(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  place TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  starts_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS events_host ON events(host, starts_at);
+-- One row per invited person; answer is NULL until they say 'yes', 'maybe' or 'no'. Group events get a row when someone answers.
+CREATE TABLE IF NOT EXISTS event_guests (
+  event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  answer TEXT,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (event_id, member_id)
+);
+CREATE INDEX IF NOT EXISTS event_guests_member ON event_guests(member_id);
