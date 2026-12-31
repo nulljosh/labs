@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="304" viewBox="0 -2 640 304"><style>
+  text { font-family: -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; fill: #1d1d1f; font-size: 12px; }
+  .t { font-weight: 700; font-size: 13px; } .s { fill: #6e6e73; font-size: 11px; }
+  .box { fill: #f5f5f7; stroke: #d2d2d7; } .hot { fill: #e9f6eb; stroke: #0a7a1f; } .ln { stroke: #8e8e93; stroke-width: 1.5; fill: none; }
+  .pin { fill: #0a7a1f; font-size: 11px; font-weight: 600; }
+</style>
+<rect width="640" height="300" rx="14" fill="#ffffff"/>
+<rect class="box" x="220" y="8" width="200" height="48" rx="10"/><text class="t" x="320" y="29" text-anchor="middle">You, in Terminal</text><text class="s" x="320" y="45" text-anchor="middle">this Mac, no VM, no Docker</text>
+<path class="ln" d="M320 56 V76 M106 76 H534 M106 76 V96 M320 76 V96 M534 76 V96"/>
+<rect class="box" x="16" y="96" width="180" height="48" rx="10"/><text class="t" x="106" y="117" text-anchor="middle">pentest/</text><text class="s" x="106" y="133" text-anchor="middle">run-juiceshop.sh</text>
+<rect class="box" x="230" y="96" width="180" height="48" rx="10"/><text class="t" x="320" y="117" text-anchor="middle">re/</text><text class="s" x="320" y="133" text-anchor="middle">build.sh, crackmes in C</text>
+<rect class="box" x="444" y="96" width="180" height="48" rx="10"/><text class="t" x="534" y="117" text-anchor="middle">leetcode/</text><text class="s" x="534" y="133" text-anchor="middle">solutions + self-test</text>
+<path class="ln" d="M106 144 V168 M320 144 V168"/>
+<rect class="hot" x="16" y="168" width="180" height="48" rx="10"/><text class="t" x="106" y="189" text-anchor="middle">Juice Shop</text><text class="pin" x="106" y="205" text-anchor="middle">pinned to 127.0.0.1:3000</text>
+<rect class="box" x="230" y="168" width="180" height="48" rx="10"/><text class="t" x="320" y="189" text-anchor="middle">re/bin/</text><text class="s" x="320" y="205" text-anchor="middle">lldb, otool</text>
+<path class="ln" d="M106 216 V240 M320 216 V240 M534 144 V240 M106 240 H534 M320 240 V252"/>
+<rect class="box" x="200" y="252" width="240" height="44" rx="10"/><text class="t" x="320" y="271" text-anchor="middle">bench/bench.py</text><text class="s" x="320" y="287" text-anchor="middle">scores every solve, 19/19</text>
+</svg>

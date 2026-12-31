@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+pentest/juice-shop/
+re/bin/
+.wrangler/
+__pycache__/

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>grouse. Learn to break in on your own machine.</title>
+<meta name="description" content="A free pentesting dojo for your Mac. Attack a deliberately broken web shop and crack small binaries, on localhost, with no VM and no Docker.">
+<meta property="og:title" content="grouse. Learn to break in on your own machine.">
+<meta property="og:description" content="A free pentesting dojo for your Mac. Attack a deliberately broken web shop and crack small binaries, on localhost, with no VM and no Docker.">
+<meta property="og:image" content="https://grouse.jaybulb.com/og.png">
+<meta property="og:url" content="https://grouse.jaybulb.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://grouse.jaybulb.com/og.png">
+<link rel="canonical" href="https://grouse.jaybulb.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/landing.css?v=20261222a">
+<link rel="stylesheet" href="/hero.css?v=20261122d">
+<script src="/landing.js?v=20261122d" defer></script>
+<script src="/hero.js?v=20261122d" defer></script>
+</head>
+<body>
+
+<header class="nav" aria-label="Site">
+  <nav class="nav-links" aria-label="Main">
+    <a href="#tracks">Tracks</a>
+    <a href="#how">How</a>
+    <a href="#start">Start</a>
+    <a href="/book/">Handbook</a>
+  </nav>
+  <a class="nav-brand" href="#top" aria-label="grouse home"><img src="/icon.svg" alt="" width="28" height="28"><span>grouse</span></a>
+  <div class="nav-end">
+    <a class="nav-get" href="https://github.com/nulljosh/grouse">GitHub</a>
+    <a class="btn btn-solid" href="#start">Install</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <!-- Real output from this repo's crackmes and a local Juice Shop, typed out by hero.js. Nothing is mocked up. -->
+  <div class="backdrop" aria-hidden="true" inert><div class="ground" id="board"></div></div>
+  <div class="sky" id="sky" aria-hidden="true" inert></div>
+  <div class="wrap center hero-copy">
+    <p class="label">grouse <a href="https://github.com/nulljosh/grouse/releases">v0.9.0</a>, a pentesting dojo for your Mac</p>
+    <h1 class="hero-h1">Learn to break in on your own machine.</h1>
+    <p class="lead">A broken web shop to attack and small binaries to crack. It all runs on localhost, with no VM and no Docker.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="#start">Start hacking</a>
+      <a class="btn btn-ghost" href="https://github.com/nulljosh/grouse">Read the source</a>
+    </div>
+    <p class="readout" aria-hidden="true"><span class="cmd" id="rCmd">nmap -sV 127.0.0.1</span><span class="said" id="rSaid"></span></p>
+  </div>
+</section>
+
+<section class="band" id="tracks">
+  <div class="band-copy reveal">
+    <p class="label">Two tracks</p>
+    <h2>Find the bug yourself</h2>
+    <p>Reading about SQL injection teaches you the word. Logging in as admin with one quote mark teaches you the bug.</p>
+  </div>
+  <div class="facts reveal" aria-label="grouse in numbers">
+    <div class="fact"><b>19/19</b><span>benchmark solves, scored by the target itself</span></div>
+    <div class="fact"><b>100+</b><span>scored challenges in the web shop</span></div>
+    <div class="fact"><b>0</b><span>VMs or containers to set up</span></div>
+    <div class="fact"><b>127.0.0.1</b><span>the only target, pinned in the script</span></div>
+  </div>
+  <div class="frows">
+    <article class="frow reveal">
+      <pre class="term"><b>$ curl -s localhost:3000/rest/user/login \
+    -H 'Content-Type: application/json' \
+    -d "{\"email\":\"' OR 1=1--\",\"password\":\"x\"}"</b>
+
+umail  admin@juice-sh.op
+token  eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...
+
+<i>info: Solved 2-star loginAdminChallenge</i></pre>
+      <div><p class="label">Web pentest</p><h3>A shop that wants to be robbed</h3><p>OWASP Juice Shop has over a hundred scored challenges: injection, broken access control, XSS and more. Solve one and its score board ticks it off.</p></div>
+    </article>
+    <article class="frow reveal">
+      <pre class="term"><b>$ lldb re/bin/crackme1</b>
+(lldb) breakpoint set -n fgets
+(lldb) process launch
+(lldb) thread step-out
+(lldb) breakpoint set -n strcmp
+(lldb) continue
+<b>(lldb) register read x0 x1</b>
+  x0 = 0x000000016fdfd0a8
+  x1 = 0x000000010000059d  <i>"hunter2"</i></pre>
+      <div><p class="label">Reverse engineering</p><h3>Passwords fall out of registers</h3><p>Small C programs, stripped of symbols. Read the assembly, stop at the compare, and take the secret out of memory.</p></div>
+    </article>
+  </div>
+  <div class="cells">
+    <article class="cell reveal"><p class="label">Setup</p><h3>Nothing to install twice</h3><p>One script fetches Juice Shop. One script builds the crackmes. The debugger ships with Xcode.</p></article>
+    <article class="cell reveal"><p class="label">Safety</p><h3>Pinned to loopback</h3><p>Juice Shop normally listens on your whole network. grouse holds it to 127.0.0.1 or refuses to start.</p></article>
+    <article class="cell reveal"><p class="label">Progress</p><h3>Plain text</h3><p>Each track keeps a checklist and a spoiler file. Tick things off as you go. Peek only when you are stuck.</p></article>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap center">
+    <p class="label reveal">How it works</p>
+    <h2 class="reveal">Four steps, one machine</h2>
+    <p class="body reveal">Every solve follows the same path, and the <a href="https://github.com/nulljosh/grouse/blob/main/docs/WALKTHROUGH.md">walkthrough</a> shows each one in full.</p>
+    <div class="steps reveal">
+      <div class="step"><b>Start</b><span>One script runs the shop on loopback. One builds the crackmes.</span></div>
+      <div class="step"><b>Find</b><span>Devtools, gobuster and otool show you where the weak spot is.</span></div>
+      <div class="step"><b>Exploit</b><span>One request, one breakpoint, one quote mark in the right place.</span></div>
+      <div class="step"><b>Score</b><span>The benchmark checks the target's own scoreboard. Nothing is faked.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="start">
+  <div class="wrap center">
+    <p class="label reveal">Start</p>
+    <h2 class="reveal">Five commands in</h2>
+    <p class="body reveal">Clone it, start the shop, then open the score board at localhost:3000/#/score-board. Free and open source; needs a Mac with the Xcode command line tools and Node.</p>
+    <pre class="install reveal">git clone https://github.com/nulljosh/grouse
+cd grouse
+./pentest/run-juiceshop.sh    # the web track
+./re/build.sh                 # the crackmes
+python3 -I bench/bench.py     # score your solves</pre>
+    <h2 class="rules reveal">One rule</h2>
+    <p class="body reveal">Only attack what you own or have written permission to test. Everything here stays on your machine. Pointing these skills at someone else's system without permission is a crime, and it is not what this is for. <a href="https://github.com/nulljosh/grouse/blob/main/docs/RULES.md">Read the rules</a>.</p>
+  </div>
+</section>
+
+<section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What is grouse?</summary><p>A free pentesting dojo for your Mac. You attack a deliberately broken web shop and crack small binaries.</p></details><details><summary>Do I need a VM or Docker?</summary><p>No. Everything runs on localhost, so there is nothing to set up beyond the app.</p></details><details><summary>Is it safe to attack?</summary><p>Yes. The targets are broken on purpose and live only on your own machine.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is grouse?", "acceptedAnswer": {"@type": "Answer", "text": "A free pentesting dojo for your Mac. You attack a deliberately broken web shop and crack small binaries."}}, {"@type": "Question", "name": "Do I need a VM or Docker?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs on localhost, so there is nothing to set up beyond the app."}}, {"@type": "Question", "name": "Is it safe to attack?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The targets are broken on purpose and live only on your own machine."}}]}</script></section>
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand"><img src="/icon.svg" alt="" width="40" height="40"><b>grouse</b><p>Learn to break in on your own machine.</p><p class="story">Named after Grouse Mountain and its Grind training trail, and the bird falcons hunt.</p></div>
+    <nav class="foot-cols" aria-label="Footer">
+      <div><p class="label">grouse</p><a href="/book/">Handbook</a><a href="https://github.com/nulljosh/grouse/releases">Releases</a><a href="https://github.com/nulljosh/grouse/blob/main/docs/WALKTHROUGH.md">Walkthrough</a><a href="https://github.com/nulljosh/grouse/blob/main/bench/README.md">Benchmark</a></div>
+      <div><p class="label">Developers</p><a href="https://github.com/nulljosh/grouse">Source</a><a href="https://github.com/nulljosh/grouse/blob/main/docs/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/grouse/blob/main/docs/RULES.md">Rules</a><a href="https://github.com/nulljosh/grouse/blob/main/docs/SECURITY.md">Security</a></div>
+      <div><p class="label">More</p><a href="mailto:info@jaybulb.com?subject=grouse">Feedback</a><a href="/brand/">Brand</a><a href="https://jaybulb.com">More projects</a><a href="#top">Back to top</a></div>
+    </nav>
+  </div>
+  <div class="word-band" aria-hidden="true"><canvas class="word-canvas"></canvas></div>
+  <p class="legal">&copy; 2026 Joshua Trommel &middot; Apache 2.0</p>
+</footer>
+<script src="/footer-band.js?v=20261122d" defer></script>
+</body>
+</html>
