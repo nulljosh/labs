@@ -2,6 +2,8 @@
 
 ![MIT](https://img.shields.io/badge/license-MIT-blue)
 
+**Play it: [bagholder.jaybulb.com](https://bagholder.jaybulb.com)**
+
 You have a phone, a list of names, and a gold mine with no gold in it.
 
 Bagholder is a first-person browser game set on Howe Street, Vancouver, in 1989. You sell worthless stock to strangers, get out before the price turns, and hide what you can. Then the people you called come to the hearing, one at a time, and tell you what the money was for.
