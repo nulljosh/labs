@@ -1,0 +1,57 @@
+name: store shots
+# Raw App Store screens from today's code, taken on a cloud Mac so no simulator opens on Joshua's.
+# scripts/store-covers/shots.py puts the words and colours round them.
+on:
+  workflow_dispatch:
+jobs:
+  shoot:
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [gastown, hamurapi, davey, plain, blackcomb]
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: 'nulljosh/${{ matrix.app }}' }
+      - run: brew install --quiet xcodegen
+      - name: iPhone and iPad
+        run: |
+          app=${{ matrix.app }}; mkdir -p out
+          case $app in
+            gastown) d=. ; s=Gastown-iOS; id=com.heyitsmejosh.nyc ;;
+            hamurapi) d=app; s=Hamurapi; id=com.nulljosh.hamurabi ;;
+            davey) d=ios; s=Davey; id=com.nulljosh.wiretext ;;
+            plain) d=ios; s=Plain; id=com.nulljosh.plain ;;
+            blackcomb) d=ios; s=Blackcomb; id=com.nulljosh.lucarne ;;
+          esac
+          (cd $d && xcodegen generate)
+          for pair in "iphone|iPhone 17 Pro Max" "ipad|iPad Pro 13-inch"; do
+            k=${pair%%|*}; name=${pair#*|}
+            u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('$name')))")
+            xcrun simctl bootstatus $u -b > /dev/null
+            [ -d dd ] || xcodebuild build -project $d/*.xcodeproj -scheme $s -destination "platform=iOS Simulator,id=$u" -derivedDataPath dd -quiet CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:" || true
+            a=$(find dd/Build/Products/*-iphonesimulator -maxdepth 1 -name '*.app' | grep -v -i -E "watch|tests" | head -1)
+            xcrun simctl install $u "$a"
+            xcrun simctl status_bar $u override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+            snap() { xcrun simctl io $u screenshot --type=jpeg "out/$app-$k-$1.jpg"; }
+            go() { n=$1; w=$2; shift 2; xcrun simctl launch --terminate-running-process $u $id "$@" || true; sleep $w; snap $n; }
+            case $app in
+              gastown) go 0-menu 14; go 1-town 14 -colony; sleep 20; snap 2-later; go 3-clock 14 -colony -beacon ;;
+              hamurapi) go warm 6; for x in title card orders report plague over; do export SIMCTL_CHILD_HAMURABI_SHOT=$x; go $x 6; done ;;
+              davey)
+                go warm 10 -glyphbox-tour-seen YES
+                for x in sign-in settings list detail dashboard; do go new-$x 8 -glyphbox-tour-seen YES -shot-sheet new-$x; done
+                for x in add review copy layers; do go $x 8 -glyphbox-tour-seen YES -shot-sheet $x; done ;;
+              blackcomb) go warm 8 -hasSeenWelcome YES; go start 8 -hasSeenWelcome YES ;;
+              plain)
+                go warm 8 -hasSeenWelcome YES
+                docs=$(xcrun simctl get_app_container $u $id data)/Documents; mkdir -p "$docs"
+                printf '# Trip to Tofino\n\nThree days, one bag, and **no laptop**.\n\n## Pack\n\n- Rain jacket\n- Wool socks\n- Head lamp\n- The good thermos\n\n## Friday\n\n1. Ferry at 8:30\n2. Lunch in Coombs\n3. Beach before dark\n\n## Saturday\n\nLighthouse loop in the morning. Tacos after.\n\n### If it rains\n\nHot springs, then a book.\n\n## Sunday\n\nLeave by noon.\n' > "$docs/Tofino.md"
+                printf 'import Foundation\n\n// Counts the ferries left today.\nstruct Ferry {\n    let leaves: Date\n    let seats: Int\n}\n\nfunc left(_ all: [Ferry], now: Date = .now) -> Int {\n    all.filter { $0.leaves > now && $0.seats > 0 }.count\n}\n\nenum Route: String, CaseIterable {\n    case tofino = "Tofino"\n    case victoria = "Victoria"\n}\n' > "$docs/Ferry.swift"
+                for f in Tofino.md Ferry.swift; do xcrun simctl openurl $u "file://$docs/$f" || true; sleep 8; snap $f; done ;;
+            esac
+          done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.app }}', path: out, if-no-files-found: warn }
