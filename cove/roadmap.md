@@ -21,12 +21,12 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Photos on posts, up to four, shrunk in the page so where they were taken is stripped; friends only
 - [x] Profile pictures
 - [x] Groups: up to 50 people, one shared feed, joined by a friend's invite and your yes
+- [x] Events: a date, a place, who's coming by name, for invited friends or one group
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
 
 ## Then
-- [ ] Events: a date, a place, who's coming (names, not a number)
 - [ ] Birthdays, only if you choose to share yours
 - [ ] Close friends: post to some, not all
 - [ ] Invite a friend by link

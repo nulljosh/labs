@@ -626,3 +626,70 @@ test("who runs a group: rename, remove, hand over, close", async () => {
   assert.equal((await ben("DELETE", `/groups/${group.id}/members/ben`)).closed, true);
   assert.equal((await env.DB.prepare("SELECT (SELECT COUNT(*) FROM groups) + (SELECT COUNT(*) FROM posts WHERE group_id IS NOT NULL) AS n").first()).n, 0);
 });
+
+// ---------- events ----------
+
+const soon = () => Date.now() + 3 * 24 * 3600 * 1000;
+
+test("an event is for the friends you invite, and shows who's coming by name", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  assert.equal((await ana("POST", "/events", { title: "Potluck", at: soon(), guests: [] })).status, 400, "nobody invited");
+  assert.equal((await ana("POST", "/events", { title: "Potluck", at: soon(), guests: ["cyrus"] })).status, 400, "not a friend");
+  assert.equal((await ana("POST", "/events", { title: "Potluck", at: Date.now() - 7200000, guests: ["ben"] })).status, 400, "in the past");
+  assert.equal((await ana("POST", "/events", { title: " ", at: soon(), guests: ["ben"] })).status, 400);
+  const e = await ana("POST", "/events", { title: "Potluck", place: "Ana's place", note: "Bring a dish.", at: soon(), guests: ["ben"] });
+  assert.deepEqual([e.mine, e.answer, e.host.handle, e.waiting.map((p) => p.handle)], [true, "yes", "ana", ["ben"]]);
+
+  let list = await ben("GET", "/events");
+  assert.deepEqual(list.events.map((x) => [x.title, x.answer, x.mine]), [["Potluck", null, false]]);
+  assert.equal(list.asking, true, "an unanswered invite from a friend");
+  assert.deepEqual(await cy("GET", "/events"), { status: 200, events: [], asking: false });
+  assert.equal((await cy("GET", `/events/${e.id}`)).status, 404);
+  assert.equal((await cy("POST", `/events/${e.id}/answer`, { answer: "yes" })).status, 404, "can't invite yourself");
+  assert.equal((await ben("POST", `/events/${e.id}/answer`, { answer: "definitely" })).status, 400);
+  assert.equal((await ana("POST", `/events/${e.id}/answer`, { answer: "no" })).status, 400);
+  const yes = await ben("POST", `/events/${e.id}/answer`, { answer: "yes" });
+  assert.deepEqual([yes.answer, yes.going, yes.waiting], ["yes", [{ handle: "ben", name: "Ben Okafor" }], []]);
+  assert.equal((await ben("GET", "/events")).asking, false);
+  assert.deepEqual((await ben("POST", `/events/${e.id}/answer`, { answer: "maybe" })).maybe.map((p) => p.handle), ["ben"], "you can change your mind");
+  assert.doesNotMatch(JSON.stringify(await ana("GET", `/events/${e.id}`)), /count|total/i);
+
+  // only the host changes or cancels it
+  assert.equal((await ben("PUT", `/events/${e.id}`, { title: "Ben's party" })).status, 403);
+  assert.equal((await ben("DELETE", `/events/${e.id}`)).status, 403);
+  assert.equal((await ana("PUT", `/events/${e.id}`, { place: "The dock" })).place, "The dock");
+  // unfriending takes the event away from the guest
+  await ben("DELETE", "/friends/ana");
+  assert.equal((await ben("GET", `/events/${e.id}`)).status, 404);
+  assert.deepEqual((await ben("GET", "/events")).events, []);
+  assert.equal((await ana("DELETE", `/events/${e.id}`)).ok, true);
+  assert.deepEqual((await ana("GET", "/events")).events, []);
+});
+
+test("a group event is for the whole group; past ones drop off; staff can remove one", async () => {
+  const { env, as, ana, ben, cy, group } = await withGroup();
+  await ana("POST", `/groups/${group.id}/members/ben`); await ben("POST", `/groups/${group.id}/join`);
+  await ben("POST", `/groups/${group.id}/members/cyrus`); await cy("POST", `/groups/${group.id}/join`);
+  assert.equal((await cy("POST", "/events", { title: "Sneaky", at: soon(), group: 999 })).status, 404);
+  const e = await ana("POST", "/events", { title: "Dawn row", at: soon(), group: group.id });
+  assert.deepEqual(e.group, { id: group.id, name: "Saturday rowers" });
+  // Cyrus isn't Ana's friend but is in the group: he sees it and can answer, without it lighting his dot
+  const forCy = await cy("GET", "/events");
+  assert.deepEqual([forCy.events.map((x) => x.title), forCy.asking], [["Dawn row"], false]);
+  assert.deepEqual((await cy("POST", `/events/${e.id}/answer`, { answer: "yes" })).going.map((p) => p.handle), ["cyrus"]);
+  await cy("DELETE", `/groups/${group.id}/members/cyrus`);
+  assert.equal((await cy("GET", `/events/${e.id}`)).status, 404, "left the group");
+  // yesterday's event is gone from the list
+  await env.DB.prepare("UPDATE events SET starts_at = ? WHERE id = ?").bind(Date.now() - 24 * 3600 * 1000, e.id).run();
+  assert.deepEqual((await ben("GET", "/events")).events, []);
+  // reported and removed
+  env.STAFF = "u-mod"; const staff = as("u-mod");
+  await staff("PUT", "/me", { handle: "mod", name: "Mo Dalton" });
+  assert.equal((await ben("POST", "/reports", { kind: "event", id: e.id, reason: "spam" })).ok, true);
+  const [r] = (await staff("GET", "/reports")).reports;
+  assert.deepEqual([r.kind, r.about.handle, r.words.startsWith("Dawn row")], ["event", "ana", true]);
+  assert.equal((await staff("POST", `/reports/${r.id}`, { action: "remove" })).ok, true);
+  assert.equal((await ana("GET", `/events/${e.id}`)).status, 404);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM event_guests").first()).n, 0);
+});

@@ -156,3 +156,13 @@ img.gone { visibility: hidden; }
 .chip .link { margin: 0; font-size: 13px; }
 .grouplink { display: block; padding: 10px 12px; margin: -4px -4px 0; border-radius: 10px; }
 .grouplink:hover { background: var(--bg); text-decoration: none; }
+.datebox { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--deep); color: #fff; display: grid; place-content: center; text-align: center; font-size: 11px; line-height: 1.1; text-transform: uppercase; letter-spacing: .04em; }
+.datebox b { font-size: 19px; display: block; letter-spacing: 0; color: var(--sun); }
+.datebox.big { width: 64px; height: 64px; font-size: 13px; border-radius: 16px; } .datebox.big b { font-size: 26px; }
+.chip.check { padding: 6px 14px 6px 10px; cursor: pointer; color: var(--ink); }
+.chip.check input { width: auto; margin: 0; accent-color: var(--sea); }
+label.chip { display: flex; }
+[hidden] { display: none !important; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; }
+a.btn:hover { text-decoration: none; }
+a.link { display: inline-block; }

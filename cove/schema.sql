@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS blocks (
   PRIMARY KEY (blocker, blocked)
 );
 CREATE INDEX IF NOT EXISTS blocks_blocked ON blocks(blocked);
--- kind is 'post', 'reply', 'message' or 'member'. No copy of what was written is kept here: if its author deletes it, it is gone.
+-- kind is 'post', 'reply', 'message', 'event' or 'member'. No copy of what was written is kept here: if its author deletes it, it is gone.
 CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   reporter TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
@@ -115,3 +115,24 @@ CREATE TABLE IF NOT EXISTS group_members (
   PRIMARY KEY (group_id, member_id)
 );
 CREATE INDEX IF NOT EXISTS group_members_member ON group_members(member_id, state);
+-- Events: a date, a place, and who's coming. For the friends the host picked, or for one group.
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  host TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  group_id INTEGER REFERENCES groups(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  place TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  starts_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS events_host ON events(host, starts_at);
+-- One row per invited person; answer is NULL until they say 'yes', 'maybe' or 'no'. Group events get a row when someone answers.
+CREATE TABLE IF NOT EXISTS event_guests (
+  event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  answer TEXT,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (event_id, member_id)
+);
+CREATE INDEX IF NOT EXISTS event_guests_member ON event_guests(member_id);

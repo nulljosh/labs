@@ -6,8 +6,8 @@ const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_NOT
 const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
-const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY], groups: [10, DAY], invites: [60, DAY] };
-const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4, MAX_GROUP = 50, MAX_GROUP_NAME = 40;
+const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY], groups: [10, DAY], invites: [60, DAY], events: [10, DAY] };
+const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4, MAX_GROUP = 50, MAX_GROUP_NAME = 40, MAX_TITLE = 80, MAX_PLACE = 120;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -63,7 +63,7 @@ async function relation(db, me, other) {
 async function slowDown(db, what, table, col, me) {
   const [max, span] = LIMITS[what];
   const { n } = await first(db, `SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = ? AND created_at > ?`, me, Date.now() - span);
-  if (n >= max) throw new HttpError(429, `That's a lot of ${what === "asks" ? "friend requests" : what === "groups" ? "new groups" : what} for one ${span === HOUR ? "hour" : "day"}. Come back to it later.`);
+  if (n >= max) throw new HttpError(429, `That's a lot of ${what === "asks" ? "friend requests" : what === "groups" ? "new groups" : what === "events" ? "new events" : what} for one ${span === HOUR ? "hour" : "day"}. Come back to it later.`);
 }
 
 // The one place a post is checked for who may see it. Missing and hidden look the same.
@@ -94,6 +94,29 @@ async function dress(db, me, rows, hidden = new Set()) {
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
     replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, author: card(c), mine: c.author === me })),
   }));
+}
+
+// Events. Who may see one: the host, the friends they invited (while still friends), or everyone in its group.
+const EVENTS = "SELECT e.*, m.handle, m.name, m.face, g.name AS group_name FROM events e JOIN members m ON m.id = e.host LEFT JOIN groups g ON g.id = e.group_id";
+const MY_EVENTS = `(e.host = ?1 OR (e.group_id IS NULL AND e.id IN (SELECT event_id FROM event_guests WHERE member_id = ?1) AND e.host IN (${"SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friendships WHERE state = 'friends' AND (a = ?1 OR b = ?1)"}))
+  OR e.group_id IN (SELECT group_id FROM group_members WHERE member_id = ?1 AND state = 'in'))
+  AND e.host NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1 UNION SELECT blocker FROM blocks WHERE blocked = ?1)`;
+async function visibleEvent(db, me, id) {
+  const e = await first(db, `${EVENTS} WHERE e.id = ?2 AND ${MY_EVENTS}`, me, Number(id) || 0);
+  if (!e) throw new HttpError(404, "That event isn't here.");
+  return e;
+}
+// An event with the names of who answered. Names, never numbers.
+async function dressEvents(db, me, rows, hidden, full = false) {
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id), marks = ids.map(() => "?").join(",");
+  const guests = (await all(db, `SELECT x.event_id, x.member_id, x.answer, m.handle, m.name, m.face FROM event_guests x JOIN members m ON m.id = x.member_id WHERE x.event_id IN (${marks}) ORDER BY m.name`, ...ids)).filter((x) => !hidden.has(x.member_id));
+  return rows.map((e) => {
+    const mine = guests.filter((x) => x.event_id === e.id), said = (a) => mine.filter((x) => x.answer === a).map(card);
+    return { id: e.id, title: e.title, place: e.place, note: e.note, at: e.starts_at, host: card(e), mine: e.host === me, ...(e.group_id && { group: { id: e.group_id, name: e.group_name } }),
+      answer: e.host === me ? "yes" : mine.find((x) => x.member_id === me)?.answer ?? null, going: said("yes"), maybe: said("maybe"),
+      ...(full && { cant: said("no"), waiting: mine.filter((x) => !x.answer).map(card) }) };
+  });
 }
 
 // Before an account goes, each group it owns passes to whoever has been in longest, or closes if nobody is left.
@@ -152,7 +175,7 @@ async function route(req, env, url) {
     return { handle, name, bio, ...(face && { face }) };
   }
   if (!profile) throw new HttpError(409, "Pick a handle first.");
-  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages" || top === "groups"))
+  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages" || top === "groups" || (top === "events" && !sub)))
     throw new HttpError(403, `Your account is paused until ${new Date(profile.paused_until).toDateString()}. You can still read.`);
   // everyone I blocked or who blocked me: to each other, we are not here
   const hidden = new Set((await all(db, "SELECT CASE WHEN blocker = ?1 THEN blocked ELSE blocker END AS id FROM blocks WHERE blocker = ?1 OR blocked = ?1", me)).map((r) => r.id));
@@ -164,6 +187,7 @@ async function route(req, env, url) {
       posts: (await all(db, "SELECT body, created_at FROM posts WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
       replies: (await all(db, "SELECT body, created_at FROM comments WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
       messages: (await all(db, "SELECT x.body, x.created_at, m.handle FROM messages x JOIN members m ON m.id = x.to_id WHERE x.from_id = ? ORDER BY x.id", me)).map((r) => ({ at: r.created_at, to: r.handle, body: r.body })),
+      events: (await all(db, "SELECT title, place, note, starts_at FROM events WHERE host = ? ORDER BY id", me)).map((r) => ({ at: r.starts_at, title: r.title, place: r.place, note: r.note })),
       friends: (await all(db, `SELECT handle, name, face FROM members WHERE id IN (${FRIENDS_OF}) ORDER BY name`, me)).map(card),
     };
   }
@@ -349,6 +373,48 @@ async function route(req, env, url) {
     }
   }
 
+  if (top === "events" && !arg && method === "GET") { // what's coming up, soonest first; a few hours of grace so tonight's still shows tonight
+    const rows = await all(db, `${EVENTS} WHERE ${MY_EVENTS} AND e.starts_at > ?2 ORDER BY e.starts_at LIMIT 50`, me, Date.now() - 6 * HOUR);
+    const events = await dressEvents(db, me, rows, hidden);
+    const pals = new Set((await all(db, FRIENDS_OF, me)).map((r) => Object.values(r)[0]));
+    return { events, asking: rows.some((r, i) => events[i].answer === null && pals.has(r.host)) }; // only a friend's invite lights the dot
+  }
+  if (top === "events" && !arg && method === "POST") {
+    await slowDown(db, "events", "events", "host", me);
+    const title = text(body.title, MAX_TITLE, "A title"), place = String(body.place ?? "").trim(), note = String(body.note ?? "").trim(), at = Number(body.at);
+    if (place.length > MAX_PLACE || note.length > MAX_COMMENT) throw new HttpError(400, "That's too long. Trim the place or the note.");
+    if (!Number.isFinite(at) || at < Date.now() - HOUR || at > Date.now() + 730 * DAY) throw new HttpError(400, "Pick a time that hasn't passed.");
+    const group = body.group == null ? null : Number(body.group) || 0;
+    if (group !== null && !(await first(db, "SELECT 1 AS y FROM group_members WHERE group_id = ? AND member_id = ? AND state = 'in'", group, me))) throw new HttpError(404, "That group isn't here.");
+    const handles = group === null && Array.isArray(body.guests) ? [...new Set(body.guests.map((x) => String(x).toLowerCase()))] : [];
+    if (handles.length > MAX_GROUP) throw new HttpError(400, `Up to ${MAX_GROUP} guests. Cove is for small gatherings.`);
+    if (group === null && !handles.length) throw new HttpError(400, "Invite at least one friend, or pick a group.");
+    const guests = handles.length ? await all(db, `SELECT id FROM members WHERE handle IN (${handles.map(() => "?").join(",")}) AND id IN (${FRIENDS_OF.replaceAll("?1", `?${handles.length + 1}`)})`, ...handles, me) : [];
+    if (guests.length !== handles.length) throw new HttpError(400, "You can only invite your friends.");
+    const now = Date.now(), r = await run(db, "INSERT INTO events (host, group_id, title, place, note, starts_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", me, group, title, place, note, at, now);
+    if (guests.length) await db.batch(guests.map((x) => db.prepare("INSERT INTO event_guests (event_id, member_id, created_at) VALUES (?, ?, ?)").bind(r.meta.last_row_id, x.id, now)));
+    return (await dressEvents(db, me, [await visibleEvent(db, me, r.meta.last_row_id)], hidden, true))[0];
+  }
+  if (top === "events" && arg) {
+    const e = await visibleEvent(db, me, arg);
+    if (!sub && method === "GET") return (await dressEvents(db, me, [e], hidden, true))[0];
+    if (sub === "answer" && method === "POST") {
+      if (e.host === me) throw new HttpError(400, "It's your event. You're going.");
+      if (!["yes", "maybe", "no"].includes(body.answer)) throw new HttpError(400, "Say yes, maybe or no.");
+      await run(db, "INSERT INTO event_guests (event_id, member_id, answer, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(event_id, member_id) DO UPDATE SET answer = excluded.answer", e.id, me, body.answer, Date.now());
+      return (await dressEvents(db, me, [e], hidden, true))[0];
+    }
+    if (e.host !== me) throw new HttpError(403, "Only the host can change or cancel it.");
+    if (!sub && method === "PUT") {
+      const title = text(body.title ?? e.title, MAX_TITLE, "A title"), place = String(body.place ?? e.place).trim(), note = String(body.note ?? e.note).trim(), at = body.at == null ? e.starts_at : Number(body.at);
+      if (place.length > MAX_PLACE || note.length > MAX_COMMENT) throw new HttpError(400, "That's too long. Trim the place or the note.");
+      if (!Number.isFinite(at) || at > Date.now() + 730 * DAY) throw new HttpError(400, "Pick a real time.");
+      await run(db, "UPDATE events SET title = ?, place = ?, note = ?, starts_at = ? WHERE id = ?", title, place, note, at, e.id);
+      return (await dressEvents(db, me, [await visibleEvent(db, me, e.id)], hidden, true))[0];
+    }
+    if (!sub && method === "DELETE") { await run(db, "DELETE FROM events WHERE id = ?", e.id); return { ok: true }; }
+  }
+
   // Photos. The page shrinks them to JPEG first, which also strips where they were taken.
   if (top === "photos" && !arg && method === "POST") {
     await slowDown(db, "photos", "photos", "owner", me);
@@ -454,11 +520,12 @@ async function route(req, env, url) {
       const x = await first(db, "SELECT id, from_id FROM messages WHERE id = ? AND to_id = ?", Number(body.id) || 0, me);
       if (!x || hidden.has(x.from_id)) throw new HttpError(404, "That message isn't here.");
       target = x.id; about = x.from_id;
+    } else if (body.kind === "event") { const e = await visibleEvent(db, me, body.id); target = e.id; about = e.host;
     } else if (body.kind === "member") {
       const m = await first(db, "SELECT id FROM members WHERE handle = ?", String(body.handle || "").toLowerCase());
       if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
       target = m.id; about = m.id;
-    } else throw new HttpError(400, "Report a post, a reply, a message or a person.");
+    } else throw new HttpError(400, "Report a post, a reply, a message, an event or a person.");
     if (about === me) throw new HttpError(400, "That's yours. You can just delete it.");
     await slowDown(db, "reports", "reports", "reporter", me);
     await run(db, "INSERT OR IGNORE INTO reports (reporter, kind, target_id, about, reason, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", me, body.kind, String(target), about, body.reason, note, Date.now());
@@ -468,7 +535,7 @@ async function route(req, env, url) {
   if (top === "reports" && staff) {
     if (!arg && method === "GET") {
       const rows = await all(db, `SELECT r.id, r.kind, r.target_id, r.reason, r.note, r.created_at, rm.handle AS r_handle, rm.name AS r_name, am.handle AS a_handle, am.name AS a_name,
-        CASE r.kind WHEN 'post' THEN (SELECT body FROM posts WHERE id = r.target_id) WHEN 'reply' THEN (SELECT body FROM comments WHERE id = r.target_id) WHEN 'message' THEN (SELECT body FROM messages WHERE id = r.target_id) END AS words
+        CASE r.kind WHEN 'post' THEN (SELECT body FROM posts WHERE id = r.target_id) WHEN 'reply' THEN (SELECT body FROM comments WHERE id = r.target_id) WHEN 'message' THEN (SELECT body FROM messages WHERE id = r.target_id) WHEN 'event' THEN (SELECT title || ' / ' || place || ' / ' || note FROM events WHERE id = r.target_id) END AS words
         FROM reports r JOIN members rm ON rm.id = r.reporter LEFT JOIN members am ON am.id = r.about WHERE r.state = 'open' ORDER BY r.id LIMIT 100`);
       return { reports: rows.map((r) => ({ id: r.id, kind: r.kind, reason: r.reason, note: r.note, at: r.created_at, from: { handle: r.r_handle, name: r.r_name },
         about: r.a_handle ? { handle: r.a_handle, name: r.a_name } : null, words: r.words ?? null })) };
@@ -483,6 +550,8 @@ async function route(req, env, url) {
         db.prepare("DELETE FROM posts WHERE id = ?").bind(Number(r.target_id)), close("kind = 'post' AND target_id = ?", r.target_id)]));
       else if (body.action === "remove" && r.kind === "reply") await db.batch([
         db.prepare("DELETE FROM comments WHERE id = ?").bind(Number(r.target_id)), close("kind = 'reply' AND target_id = ?", r.target_id)]);
+      else if (body.action === "remove" && r.kind === "event") await db.batch([
+        db.prepare("DELETE FROM events WHERE id = ?").bind(Number(r.target_id)), close("kind = 'event' AND target_id = ?", r.target_id)]);
       else if (body.action === "remove" && r.kind === "message") await db.batch([
         db.prepare("DELETE FROM messages WHERE id = ?").bind(Number(r.target_id)), close("kind = 'message' AND target_id = ?", r.target_id)]);
       else if (body.action === "pause") await db.batch([
