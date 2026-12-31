@@ -565,20 +565,20 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] Apple Watch: full support across the whole codebase.
 - [ ] Liquid glass icons for all apps via Icon Composer; make it a skill.
 - [ ] Remove share button from all apps (memory says stripped 2026-09-23; verify nothing left).
-- [ ] GitHub Actions hit 90% of the free 2,000 min (1,820 used) for nulljosh in the cycle that reset 2026-10-01. Cut CI minutes or set a $0 budget before next month's cap. (screenshot: notes/attachments/2026-10-01/github-1.png)
-- [ ] ASC triage from phone screenshot: rejected or flagged are Windgate iOS+macOS 1.0, Plaintxt iOS 1.0.0, Lexly iOS 1.1.6, Siftbox iOS+macOS 1.0, Madobe iOS+macOS 1.0.0, Curbfind iOS 1.0.0, Healstack iOS 2.3.6 + macOS 2.3.5, Sidewise iOS 1.0. Charblock iOS 1.1.2 pending. (screenshots: notes/attachments/2026-10-01/asc-1.png, notes/attachments/2026-10-01/asc-2.png)
-- [ ] BLOCKED on Joshua: Stripe action required, all overdue: accept terms of service, provide a phone number for the account rep (Joshua Trommel), provide a title. Incoming charges paused since 9 Jan 2025, payouts paused since 10 Dec 2024. (Q: which Stripe account? screenshot: notes/attachments/2026-10-01/stripe-1.png)
+- [ ] GitHub Actions hit 90% of the free 2,000 min (1,820 used) for nulljosh in the cycle that reset 2026-10-01. Cut CI minutes or set a $0 budget before next month's cap. (screenshot: brain/attachments/2026-10-01/github-1.png)
+- [ ] ASC triage from phone screenshot: rejected or flagged are Windgate iOS+macOS 1.0, Plaintxt iOS 1.0.0, Lexly iOS 1.1.6, Siftbox iOS+macOS 1.0, Madobe iOS+macOS 1.0.0, Curbfind iOS 1.0.0, Healstack iOS 2.3.6 + macOS 2.3.5, Sidewise iOS 1.0. Charblock iOS 1.1.2 pending. (screenshots: brain/attachments/2026-10-01/asc-1.png, brain/attachments/2026-10-01/asc-2.png)
+- [ ] BLOCKED on Joshua: Stripe action required, all overdue: accept terms of service, provide a phone number for the account rep (Joshua Trommel), provide a title. Incoming charges paused since 9 Jan 2025, payouts paused since 10 Dec 2024. (Q: which Stripe account? screenshot: brain/attachments/2026-10-01/stripe-1.png)
 
 ## Ingested 2026-10-02
 - [ ] Some app keeps talking out loud using the macOS say command. Find it and fix it.
 
 ## Ingested 2026-10-16
-- [ ] Joshua Tree: GitHub screenshots need updating (README screenshot shows v3.9.3). Update and simplify the guide markdown, architecture and roadmap. (screenshot: notes/attachments/2026-10-16/joshuatree-1.png)
+- [ ] Joshua Tree: GitHub screenshots need updating (README screenshot shows v3.9.3). Update and simplify the guide markdown, architecture and roadmap. (screenshot: brain/attachments/2026-10-16/joshuatree-1.png)
 - [ ] Joshua Tree Twitter: update avatar, url etc. Simplify the changelog tweet format.
 - [ ] Millie (was Secretary): get a Twilio key. Research ElevenLabs Reception (https://elevenlabs.io/docs/reception-ai/overview) and integrate the receptionist (https://elevenlabs.io/docs/reception-ai/receptionist/overview) into the millie project.
 - [ ] Inkpress + Sidewise: compare similarities and differences. Should we merge them? Which is more developed? Which can be merged into which?
 - [ ] Refresh all screenshots across all repositories.
-- [ ] Apple Developer: can we switch the developer name to Jaybulb, or is it stuck on Joshua Trommel? The developer account also needs its website updated for the domain change. (screenshots: notes/attachments/2026-10-16/app-store-administration-2.png, notes/attachments/2026-10-16/app-store-administration-3.png)
+- [ ] Apple Developer: can we switch the developer name to Jaybulb, or is it stuck on Joshua Trommel? The developer account also needs its website updated for the domain change. (screenshots: brain/attachments/2026-10-16/app-store-administration-2.png, brain/attachments/2026-10-16/app-store-administration-3.png)
 - [ ] ASC emails flagged "probably spam" 2026-10-14 (no action unless a real rejection shows). Free App Store Account Audit link saved: https://activationpal.com/tools/app-store-account-audit
 - [ ] Jaybulb: who are we? Write the mission statement and the vision.
 - [ ] Product Hunt: lots of projects are missing (Joshua Tree for one). Are the posts stale too? Icon and other details are stale.
@@ -592,10 +592,9 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] Coda and Kernel had no GitHub homepage URL, now set (coda.jaybulb.com, kernel.jaybulb.com). Check the other split-out repos have one too.
 
 ## Ingested 2026-10-30
-- [ ] Delete the old notes repo (GitHub and folder). It was merged into brain 2026-12-23. Move `attachments/` and `re/` into brain first, and keep the folder's `.git`: it holds the private history, and notes-private no longer resolves on GitHub. vault stays, it is unrelated
 
 ## Ingested 2026-10-31
-- [ ] Sidewise: delete the app record (6806028670) from App Store Connect. It was retired 2026-10-28, iOS 1.0 shows Rejected and was never approved (notes/attachments/2026-10-31/sidewise-1.png). Apple only lets a never-approved record be deleted, so try `asc` first.
+- [ ] Sidewise: delete the app record (6806028670) from App Store Connect. It was retired 2026-10-28, iOS 1.0 shows Rejected and was never approved (brain/attachments/2026-10-31/sidewise-1.png). Apple only lets a never-approved record be deleted, so try `asc` first.
 
 - Obsidian graph view "art" (2026-07-18): graph is force-directed. Export nodes/edges, render with d3 at fixed positions for a custom shape. Side project.
 
@@ -633,7 +632,7 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] (Note "YouTube") We have a YouTube cleanup skill, right? Run it: move all Watch Later into 3-5 folders, grab transcripts and summarize, then remove the videos from Watch Later and delete the playlists. Same idea with the Twitter skill.
 - [ ] (Note "Money") A money skill: check App Store Connect analytics for purchase history across our apps, suggest monetization improvements across the suite, and suggest posting skills (Product Hunt, Twitter) to post everything.
 - [ ] (Note "Cleanup") Slim GitHub repos down to 5-10, maybe 15-20, not 50. Combine similar projects. Do the same on the portfolio and the App Store.
-- [ ] (Note "Cleanup", screenshot) macOS says a Software Update is available but needs more storage space (notes/attachments/2026-11-16/22180-1.png). Run /cleanup, then install the update.
+- [ ] (Note "Cleanup", screenshot) macOS says a Software Update is available but needs more storage space (brain/attachments/2026-11-16/22180-1.png). Run /cleanup, then install the update.
 - [ ] (Note "Dotfiles") Its hero background animation is awesome, use it as a model (vault design-system.md). How can we bump this project?
 - [ ] (Note "No Starch") Scan nostarch.com, especially AI + machine learning, computer science, general programming, hacking & computer security, hardware/DIY, programming, system administration. List every book in those lists (all pages), then rank them by relevance to our codebase.
 - [ ] (Note "Research") Licenses: which are best for our repos? And privacy policies.
@@ -657,8 +656,8 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
   - Distribution??? Marketing?
 
 ## Ingested 2026-11-29
-- [ ] Labs README is stale (screenshot notes/attachments/2026-11-29/23339-1.png)
-- [ ] Notes screenshots only: Logo inspiration (23376-1.png), Cleanup (23558-1.png), Best in class, Scroll.show, Appslight; images saved in notes/attachments/2026-11-29/ if wanted
+- [ ] Labs README is stale (screenshot brain/attachments/2026-11-29/23339-1.png)
+- [ ] Notes screenshots only: Logo inspiration (23376-1.png), Cleanup (23558-1.png), Best in class, Scroll.show, Appslight; images saved in brain/attachments/2026-11-29/ if wanted
 - [ ] ASC: Sightings, Scrounger, Cartons (no detail given)
 
 ## Ingested 2026-12-07
@@ -676,7 +675,7 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] (Note "Reddit") Respond to post. Make a bot for it. Same with Twitter. Refresh the posts, plus a Product Hunt tweet. Replies and posts need Joshua's yes.
 
 ## Ingested 2026-12-17
-- [ ] (Note "Reddit") Build a bot that responds to comments like these on the jmux post (notes/attachments/2026-12-17/24230-1.png). Unanswered questions on the jmux post: dawedev asks what happens to a worktree once its branch is merged or dropped, does jmux remove it; partrita asks whether the sidebar reads the agents' hooks or system notifications, and suggests last event plus timestamp per pane instead of one waiting dot; paulsonfanboy134 asks if you really need multiple agents at once. 6 comments in all. Same ask as the 2026-12-14 Reddit item; replies need Joshua's yes.
+- [ ] (Note "Reddit") Build a bot that responds to comments like these on the jmux post (brain/attachments/2026-12-17/24230-1.png). Unanswered questions on the jmux post: dawedev asks what happens to a worktree once its branch is merged or dropped, does jmux remove it; partrita asks whether the sidebar reads the agents' hooks or system notifications, and suggests last event plus timestamp per pane instead of one waiting dot; paulsonfanboy134 asks if you really need multiple agents at once. 6 comments in all. Same ask as the 2026-12-14 Reddit item; replies need Joshua's yes.
 - [ ] (Note "Product hunt") And Twitter: the skill should update stale posts too.
 - [ ] (Note "License") Create a skill that works out which license to use for code and creates it for us. (Note said "for cool".)
 - [ ] (Note "Muse") See if we can direct it with Claude. Then post some things on Facebook Marketplace, pave the way, then post there and on Scrounger. Posts need Joshua's yes. (Question: which Muse?)
@@ -690,15 +689,15 @@ Budget note: each conversion is roughly 3 to 5 percent of a session window when 
 - [ ] (Note "GitHub readme structure") All READMEs should follow the same structure: 2-3 badges etc, a screenshot or GIF or two. Same ask as the 2026-12-07 README standard item.
 - [ ] (Note "Icons") Icons list, no other detail: Gastown, Mirage, Joshemon, Toroid, Duke, Plank, Grouse, Doorstock + bcgd, Melete. (Read as: these need new icons, the `icon` skill.)
 - [ ] (Note "App Store") Animated banners sweep.
-- [ ] (Note "Reddit") Screenshot only: the r/SideProject thread on his post. Someone two years into a routine manager for structured, repeating lists got "Ship it" and answered that they will release it soon, thanks. Question: reply, or just kept as an example? Replies need Joshua's yes. (notes/attachments/2026-12-19/24343-1.heic)
+- [ ] (Note "Reddit") Screenshot only: the r/SideProject thread on his post. Someone two years into a routine manager for structured, repeating lists got "Ship it" and answered that they will release it soon, thanks. Question: reply, or just kept as an example? Replies need Joshua's yes. (brain/attachments/2026-12-19/24343-1.heic)
 
 ## Ingested 2026-12-22
 - [ ] (Note "bcgd") Fix GitHub URL. Refresh README.
-- [ ] (Note "Product Hunt") Some of the icon thumbnails are glitched? The profile screenshot shows Horula with a cropped screenshot as its icon, and Machaon and Plank with white corners. Stale names there: Horula (Tocks), Curbfind (Scrounger), Plaintxt (Plain). notes/attachments/2026-12-22/24500-1.png
+- [ ] (Note "Product Hunt") Some of the icon thumbnails are glitched? The profile screenshot shows Horula with a cropped screenshot as its icon, and Machaon and Plank with white corners. Stale names there: Horula (Tocks), Curbfind (Scrounger), Plaintxt (Plain). brain/attachments/2026-12-22/24500-1.png
 - [ ] (Note "Product Hunt") Are we missing any apps on there?
 - [ ] (Note "Product Hunt") Refresh projects like Joshua Tree, screenshots etcetera.
 - [ ] (Note "Revenue cat") Set up RevenueCat with all our apps. Confirm Stripe is there too. "It's done in Kernel?" Answer from Kernel's roadmap: account, plans and entitlement are set up, but the app does not use it yet.
-- [ ] (Note "Reddit") Reply to these three on r/SideProject. Joshua approves every reply. (1) OneBasic1324: "are there any paid features in your app? and does apple pay us money for number of downloads? how does it work" (2) partrita: "haha fair enough, glad it helped catch that! uv's global cache linking really makes separate worktree envs feel effortless." (3) Liwiky: "How did you go about 'legalizing' it as a secure app? How did you manage to keep the app secure while handling sensitive data and avoid future lawsuits?" notes/attachments/2026-12-22/24467-1.png, 24467-2.heic, 24467-3.heic
+- [ ] (Note "Reddit") Reply to these three on r/SideProject. Joshua approves every reply. (1) OneBasic1324: "are there any paid features in your app? and does apple pay us money for number of downloads? how does it work" (2) partrita: "haha fair enough, glad it helped catch that! uv's global cache linking really makes separate worktree envs feel effortless." (3) Liwiky: "How did you go about 'legalizing' it as a secure app? How did you manage to keep the app secure while handling sensitive data and avoid future lawsuits?" brain/attachments/2026-12-22/24467-1.png, 24467-2.heic, 24467-3.heic
 - [ ] (Note "Website") How to take payment for an invoice? From email etcetera. Professional mode. (Question: which website, bcgd or jaybulb.com?)
 - [ ] (Note "Dotfiles") Refresh footer to match Joshua Tree.
 - [ ] (Note "Dotfiles") Sync any new changes into the repo.
