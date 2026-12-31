@@ -440,7 +440,9 @@ async function chats() {
 async function chat(handle) {
   const t = await api("GET", `/messages/${encodeURIComponent(handle)}`);
   const slot = h("div", {});
-  const bubble = (m) => h("div", { class: `msg ${m.mine ? "mine" : ""}` }, h("div", { class: "bubble", title: new Date(m.at).toLocaleString() }, m.body),
+  const bubble = (m) => h("div", { class: `msg ${m.mine ? "mine" : ""}` }, h("div", { class: "said" },
+      m.photo && h("button", { class: "photo sent", "aria-label": "Open photo", onclick: () => viewer([m.photo], 0) }, pic(m.photo)),
+      m.body && h("div", { class: "bubble", title: new Date(m.at).toLocaleString() }, m.body)),
     m.mine ? h("button", { class: "link", "aria-label": "Delete message", onclick: act(async () => { await api("DELETE", `/messages/${handle}/${m.id}`); route(); }) }, "Delete")
       : reportLink({ kind: "message", id: m.id }, slot));
   const list = h("div", { class: "msgs" }, t.messages.length ? t.messages.map(bubble) : h("p", { class: "caught" }, `Say hello to ${t.with.name.split(" ")[0]}.`));
@@ -450,15 +452,26 @@ async function chat(handle) {
     list.prepend(...next.messages.map(bubble)); oldest = next.messages[0]?.id ?? oldest; if (!next.more) e.target.remove();
   }) }, "Older messages");
   const box = h("input", { name: "body", placeholder: `Message ${t.with.name.split(" ")[0]}`, maxlength: 2000, autocomplete: "off", "aria-label": "Write a message" });
+  let held = null; // a photo picked and not sent yet
+  const tray = h("div", { class: "tray" });
+  const drawTray = () => tray.replaceChildren(...(held ? [h("div", { class: "thumb" }, h("img", { src: held.url, alt: "" }),
+    h("button", { class: "link", type: "button", "aria-label": "Take out the photo", onclick: () => { URL.revokeObjectURL(held.url); held = null; drawTray(); } }, "Remove"))] : []));
+  const chooser = h("input", { type: "file", accept: "image/*", hidden: true, "aria-label": "Choose a photo", onchange: async () => {
+    try { if (chooser.files[0]) { const blob = await shrink(chooser.files[0], 1600); if (held) URL.revokeObjectURL(held.url); held = { blob, url: URL.createObjectURL(blob) }; drawTray(); } } catch (e) { say(e.message); }
+    chooser.value = "";
+  } });
   const view = shell("chat",
     h("div", { class: "card row" }, face(t.with), h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${t.with.handle}` }, t.with.name), h("div", { class: "at" }, "Only the two of you see this."))),
     older, list, slot,
-    h("form", { class: "reply-box send", onsubmit: act(async () => { if (!box.value.trim()) return; await api("POST", `/messages/${handle}`, { body: box.value }); chat.keep = true; route(); }) }, box, h("button", { class: "btn" }, "Send")));
+    h("form", { class: "reply-box send", onsubmit: act(async () => {
+      if (!box.value.trim() && !held) return;
+      await api("POST", `/messages/${handle}`, { body: box.value, ...(held && { photo: await upload(held.blob) }) }); chat.keep = true; route();
+    }) }, tray, chooser, h("button", { class: "btn quiet", type: "button", "aria-label": "Add a photo", onclick: () => chooser.click() }, "Photo"), box, h("button", { class: "btn" }, "Send")));
   // while this thread is open, look for new messages now and then
   clearInterval(chat.timer);
   chat.timer = setInterval(async () => {
     if (location.hash !== `#/chat/${handle}`) return clearInterval(chat.timer);
-    if (document.hidden || document.activeElement === box && box.value || slot.firstChild) return;
+    if (document.hidden || document.activeElement === box && box.value || held || slot.firstChild) return;
     const now = await api("GET", `/messages/${encodeURIComponent(handle)}`).catch(() => null);
     if (now && now.messages.at(-1)?.id !== t.messages.at(-1)?.id) { chat.keep = true; route(); }
   }, 8000);

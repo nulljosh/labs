@@ -88,17 +88,19 @@ CREATE TABLE IF NOT EXISTS thread_reads (
   PRIMARY KEY (member_id, other_id)
 );
 -- Photos. The picture itself lives in the PHOTOS bucket under the same id. kind is 'post' or 'face'.
--- A post photo with no post_id was uploaded and not posted yet.
+-- A post photo with no post_id and no message_id was uploaded and not used yet. One with a message_id was sent in a message.
 CREATE TABLE IF NOT EXISTS photos (
   id TEXT PRIMARY KEY,
   owner TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   post_id INTEGER REFERENCES posts(id) ON DELETE CASCADE,
+  message_id INTEGER REFERENCES messages(id) ON DELETE CASCADE,
   kind TEXT NOT NULL DEFAULT 'post',
   position INTEGER NOT NULL DEFAULT 0,
   bytes INTEGER NOT NULL,
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS photos_post ON photos(post_id, position);
+CREATE INDEX IF NOT EXISTS photos_message ON photos(message_id);
 CREATE INDEX IF NOT EXISTS photos_owner ON photos(owner, created_at);
 -- Groups: a few people, one shared feed. Anyone in can invite their own friends; the invited person has to say yes.
 CREATE TABLE IF NOT EXISTS groups (
