@@ -348,3 +348,46 @@ test("deleting your account deletes all of it", async () => {
   assert.equal((await cy("GET", "/people?q=ana")).people.length, 0);
   assert.equal((await ana("GET", "/me")).new, true, "the handle is free and they could start over");
 });
+
+// ---------- editing, news ----------
+
+test("you can fix your own post, and it says so", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const post = await ana("POST", "/posts", { body: "Teh ferry." });
+  assert.equal(post.edited, undefined);
+  assert.equal((await ben("PUT", `/posts/${post.id}`, { body: "Hijacked." })).status, 403);
+  assert.equal((await cy("PUT", `/posts/${post.id}`, { body: "Hijacked." })).status, 404);
+  assert.equal((await ana("PUT", `/posts/${post.id}`, { body: " " })).status, 400);
+  const fixed = await ana("PUT", `/posts/${post.id}`, { body: "The ferry." });
+  assert.deepEqual([fixed.body, fixed.edited], ["The ferry.", true]);
+  assert.deepEqual((await ben("GET", "/feed")).posts.map((p) => [p.body, p.edited]), [["The ferry.", true]]);
+});
+
+test("news is what friends did with your posts, and who said yes", async () => {
+  const { ana, ben, cy } = await three();
+  assert.deepEqual(await ana("GET", "/news"), { status: 200, items: [], fresh: false });
+  await ana("POST", "/friends/ben");
+  await ben("POST", "/friends/ana");
+  const post = await ana("POST", "/posts", { body: "A long one. ".repeat(20) });
+  await ana("POST", `/posts/${post.id}/like`);
+  await ana("POST", `/posts/${post.id}/replies`, { body: "Talking to myself." });
+  await ben("POST", `/posts/${post.id}/like`);
+  await ben("POST", `/posts/${post.id}/replies`, { body: "Nice." });
+  const news = await ana("GET", "/news");
+  assert.equal(news.fresh, true);
+  assert.deepEqual(news.items.map((i) => [i.kind, i.who.handle, i.fresh]).sort(), [["like", "ben", true], ["reply", "ben", true], ["yes", "ben", true]], "nothing about herself");
+  assert.equal(news.items.find((i) => i.kind === "reply").words, "Nice.");
+  assert.ok(news.items.find((i) => i.kind === "like").words.length <= 83, "long posts are cut short");
+  assert.equal(news.items.find((i) => i.kind === "like").post, post.id);
+  assert.deepEqual((await ben("GET", "/news")).items, [], "Ben said yes, he wasn't told yes");
+  assert.deepEqual((await cy("GET", "/news")).items, []);
+  assert.doesNotMatch(JSON.stringify(news), /count|total|unread/i);
+  // opening News marks it read
+  await ana("POST", "/news/seen");
+  const after = await ana("GET", "/news");
+  assert.deepEqual([after.fresh, after.items.length, after.items.some((i) => i.fresh)], [false, 3, false]);
+  // someone she blocks drops out of it
+  await ana("POST", "/blocks/ben");
+  assert.deepEqual((await ana("GET", "/news")).items, []);
+});

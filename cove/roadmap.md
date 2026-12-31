@@ -14,6 +14,8 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Limits: 30 posts and 120 replies an hour, 30 friend requests and 30 reports a day
 - [x] No means no: a request that was turned down can't be sent again, and the asker isn't told
 - [x] Download everything I wrote, and delete my account for real
+- [x] Edit a post, marked as edited
+- [x] News: a like, a reply, a yes, from friends only, read from rows that already exist
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
@@ -21,9 +23,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 ## Then
 - [ ] Photos on posts (R2, stripped of location data)
 - [ ] Profile pictures
-- [ ] Notifications from friends only: a like, a reply, a yes
 - [ ] Messages between two friends
-- [ ] Edit a post
 - [ ] Groups: a few friends, one shared feed
 - [ ] Events: a date, a place, who's coming (names, not a number)
 - [ ] Birthdays, only if you choose to share yours

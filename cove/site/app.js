@@ -145,13 +145,14 @@ function welcome() {
 
 // ---------- frame ----------
 function shell(here, ...content) {
-  const link = (href, label, key, dot) => h("a", { href, class: here === key ? "here" : "", ...(here === key && { "aria-current": "page" }) }, label, dot && h("span", { class: "dot", title: "A friend request is waiting" }));
+  const link = (href, label, key, dot, why = "A friend request is waiting") => h("a", { href, class: here === key ? "here" : "", ...(here === key && { "aria-current": "page" }) }, label, dot && h("span", { class: "dot", title: why }));
   return h("div", {},
     h("header", { class: "bar" }, h("div", { class: "bar-in" },
       h("a", { class: "brand", href: "#/" }, h("img", { src: "/mark.svg", alt: "" }), h("span", {}, "Cove")),
       me && h("nav", { "aria-label": "Main" },
         link("#/", "Home", "home"),
         link("#/friends", "Friends", "friends", shell.waiting),
+        link("#/news", "News", "news", shell.fresh, "Something new from a friend"),
         link("#/find", "Find", "find"),
         me.staff && link("#/reports", "Reports", "reports"),
         link(`#/u/${me.handle}`, "Me", "me")))),
@@ -161,17 +162,25 @@ function shell(here, ...content) {
 // ---------- posts ----------
 function postCard(p, redraw) {
   const slot = h("div", {});
+  const words = h("p", { class: "body" }, p.body);
+  const edit = () => {
+    const box = h("textarea", { maxlength: 2000, "aria-label": "Edit your post" }, p.body);
+    const form = h("form", { class: "stack edit", onsubmit: act(async () => { await api("PUT", `/posts/${p.id}`, { body: box.value }); redraw(); }) },
+      box, h("div", { class: "end" }, h("button", { class: "btn quiet", type: "button", onclick: () => form.replaceWith(words) }, "Cancel"), h("button", { class: "btn" }, "Save")));
+    words.replaceWith(form); box.focus();
+  };
   const replyBox = h("form", { class: "reply-box", onsubmit: act(async (e) => {
     const body = e.target.body.value.trim(); if (!body) return;
     await api("POST", `/posts/${p.id}/replies`, { body }); redraw();
   }) }, h("input", { name: "body", placeholder: "Write a reply", maxlength: 1000, "aria-label": `Reply to ${p.author.name}` }), h("button", { class: "btn quiet" }, "Reply"));
   return h("article", { class: "card post" },
     h("div", { class: "row" }, face(p.author),
-      h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at)))),
-    h("p", { class: "body" }, p.body),
+      h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited"))),
+    words,
     h("div", { class: "acts" },
       h("button", { class: `link ${p.liked ? "on" : ""}`, "aria-pressed": String(p.liked), onclick: act(async () => { await api(p.liked ? "DELETE" : "POST", `/posts/${p.id}/like`); redraw(); }) }, p.liked ? "Liked" : "Like"),
-      p.mine ? h("button", { class: "link push", onclick: act(async () => { if (confirm("Delete this post for good?")) { await api("DELETE", `/posts/${p.id}`); redraw(); } }) }, "Delete")
+      p.mine ? h("span", { class: "push acts" }, h("button", { class: "link", type: "button", onclick: edit }, "Edit"),
+          h("button", { class: "link", onclick: act(async () => { if (confirm("Delete this post for good?")) { await api("DELETE", `/posts/${p.id}`); redraw(); } }) }, "Delete"))
         : h("span", { class: "push" }, reportLink({ kind: "post", id: p.id }, slot))),
     slot,
     p.likedBy.length > 0 && h("p", { class: "likers" }, `${names(p.likedBy)} liked this`),
@@ -283,6 +292,17 @@ async function profile(handle) {
       : h("p", { class: "caught" }, `Only friends see what ${p.name.split(" ")[0]} posts.`));
 }
 
+// ---------- news ----------
+async function news() {
+  const { items } = await api("GET", "/news");
+  if (items.some((i) => i.fresh)) { api("POST", "/news/seen").catch(() => {}); shell.fresh = false; }
+  const line = { like: "liked your post", reply: "replied to your post", yes: "said yes. You're friends now." };
+  return shell("news", items.length
+    ? items.map((i) => h("a", { class: `card row news ${i.fresh ? "fresh" : ""}`, href: i.kind === "yes" ? `#/u/${i.who.handle}` : `#/u/${me.handle}` }, face(i.who),
+        h("div", { class: "grow" }, h("div", {}, h("span", { class: "who" }, i.who.name), ` ${line[i.kind]}`), i.words && h("div", { class: "at quote" }, i.words), h("div", { class: "at" }, ago(i.at)))))
+    : h("div", { class: "card empty" }, h("h3", {}, "Nothing new."), h("p", {}, "When a friend likes or replies to something you wrote, it shows up here.")));
+}
+
 // ---------- reading room (staff) ----------
 async function reports() {
   const { reports } = await api("GET", "/reports");
@@ -310,8 +330,9 @@ async function route() {
   if (!me) return;
   const [, page, arg] = location.hash.split("/");
   try {
-    shell.waiting = (await api("GET", "/friends")).incoming.length > 0;
-    const view = page === "friends" ? await friends() : page === "reports" && me.staff ? await reports() : page === "find" ? find() : page === "u" && arg ? await profile(arg) : await home();
+    const [asks, fresh] = await Promise.all([api("GET", "/friends"), api("GET", "/news")]);
+    shell.waiting = asks.incoming.length > 0; shell.fresh = fresh.fresh;
+    const view = page === "friends" ? await friends() : page === "news" ? await news() : page === "reports" && me.staff ? await reports() : page === "find" ? find() : page === "u" && arg ? await profile(arg) : await home();
     const y = scrollY;
     app.replaceChildren(view);
     scrollTo(0, route.last === location.hash ? y : 0);

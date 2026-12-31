@@ -16,7 +16,7 @@ const env = {
   ASSETS: { async fetch(req) {
     const path = normalize(new URL(req.url).pathname).replace(/^(\.\.[/\\])+/, "");
     const file = join(root, path === "/" ? "index.html" : path);
-    try { return new Response(await readFile(file), { headers: { "content-type": types[extname(file)] ?? "application/octet-stream" } }); }
+    try { return new Response(await readFile(file), { headers: { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" } }); }
     catch { return new Response("Not found", { status: 404 }); }
   } },
 };

@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS members (
   name TEXT NOT NULL,
   bio TEXT NOT NULL DEFAULT '',
   paused_until INTEGER NOT NULL DEFAULT 0,
+  seen_at INTEGER NOT NULL DEFAULT 0, -- when they last opened News
   created_at INTEGER NOT NULL
 );
 -- One row per pair, a < b. state is 'pending' or 'friends'.
@@ -14,6 +15,7 @@ CREATE TABLE IF NOT EXISTS friendships (
   state TEXT NOT NULL,
   requested_by TEXT NOT NULL,
   created_at INTEGER NOT NULL,
+  since INTEGER, -- when the second yes came
   PRIMARY KEY (a, b)
 );
 CREATE INDEX IF NOT EXISTS friendships_b ON friendships(b);
@@ -21,7 +23,8 @@ CREATE TABLE IF NOT EXISTS posts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   author TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   body TEXT NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  edited_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS posts_author ON posts(author, id);
 CREATE TABLE IF NOT EXISTS likes (

@@ -81,14 +81,14 @@ async function dress(db, me, rows, hidden = new Set()) {
   const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
   const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
   return rows.map((r) => ({
-    id: r.id, body: r.body, at: r.created_at, author: card(r), mine: r.author === me,
+    id: r.id, body: r.body, at: r.created_at, ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
     replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, author: card(c), mine: c.author === me })),
   }));
 }
 
-const POSTS = "SELECT p.id, p.author, p.body, p.created_at, m.handle, m.name FROM posts p JOIN members m ON m.id = p.author";
+const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, m.handle, m.name FROM posts p JOIN members m ON m.id = p.author";
 const FRIENDS_OF = "SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friendships WHERE state = 'friends' AND (a = ?1 OR b = ?1)";
 
 async function route(req, env, url) {
@@ -155,6 +155,11 @@ async function route(req, env, url) {
       ]);
       return { ok: true };
     }
+    if (!sub && method === "PUT") {
+      if (post.author !== me) throw new HttpError(403, "Only the person who wrote it can change it.");
+      await run(db, "UPDATE posts SET body = ?, edited_at = ? WHERE id = ?", text(body.body, MAX_POST, "A post"), Date.now(), post.id);
+      return (await dress(db, me, await all(db, `${POSTS} WHERE p.id = ?`, post.id), hidden))[0];
+    }
     if (sub === "like" && method === "POST") { await run(db, "INSERT OR IGNORE INTO likes (post_id, member_id, created_at) VALUES (?, ?, ?)", post.id, me, Date.now()); return { ok: true }; }
     if (sub === "like" && method === "DELETE") { await run(db, "DELETE FROM likes WHERE post_id = ? AND member_id = ?", post.id, me); return { ok: true }; }
     if (sub === "replies" && !subId && method === "POST") {
@@ -203,7 +208,7 @@ async function route(req, env, url) {
     if (other.id === me) throw new HttpError(400, "That's you.");
     const [a, b] = pair(me, other.id);
     const row = await first(db, "SELECT state, requested_by FROM friendships WHERE a = ? AND b = ?", a, b);
-    const set = (state, by = row.requested_by) => run(db, "UPDATE friendships SET state = ?, requested_by = ? WHERE a = ? AND b = ?", state, by, a, b);
+    const set = (state, by = row.requested_by) => run(db, "UPDATE friendships SET state = ?, requested_by = ?, since = ? WHERE a = ? AND b = ?", state, by, state === "friends" ? Date.now() : null, a, b);
     const asked = row?.requested_by === me, turnedDown = row?.state === "no" || row?.state === "no-quiet";
     if (method === "POST") { // ask, or say yes if they already asked
       if (!row) {
@@ -220,6 +225,20 @@ async function route(req, env, url) {
     }
     if (method === "POST" || method === "DELETE") return { relation: await relation(db, me, other.id) };
   }
+
+  // News: what friends did with your posts, and who said yes. Read from the rows that already exist, nothing extra is logged.
+  // Only friends can like or reply, so nothing here ever comes from a stranger (RULES.md, builders 6).
+  if (top === "news" && !arg && method === "GET") {
+    const since = Date.now() - 2 * WEEK, cut = (t) => (t.length > 80 ? `${t.slice(0, 80).trimEnd()}...` : t);
+    const likes = await all(db, "SELECT l.created_at AS at, l.member_id AS who, m.handle, m.name, p.id AS post_id, p.body FROM likes l JOIN posts p ON p.id = l.post_id JOIN members m ON m.id = l.member_id WHERE p.author = ?1 AND l.member_id != ?1 AND l.created_at > ?2 ORDER BY l.created_at DESC LIMIT 40", me, since);
+    const replies = await all(db, "SELECT c.created_at AS at, c.author AS who, m.handle, m.name, p.id AS post_id, c.body FROM comments c JOIN posts p ON p.id = c.post_id JOIN members m ON m.id = c.author WHERE p.author = ?1 AND c.author != ?1 AND c.created_at > ?2 ORDER BY c.id DESC LIMIT 40", me, since);
+    const yeses = await all(db, "SELECT f.since AS at, m.id AS who, m.handle, m.name FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.state = 'friends' AND f.requested_by = ?1 AND f.since > ?2 ORDER BY f.since DESC LIMIT 40", me, since);
+    const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r }))]
+      .filter((r) => !hidden.has(r.who)).sort((x, y) => y.at - x.at).slice(0, 40)
+      .map((r) => ({ kind: r.kind, at: r.at, who: card(r), fresh: r.at > profile.seen_at, ...(r.body && { words: cut(r.body) }), ...(r.post_id && { post: r.post_id }) }));
+    return { items, fresh: items.some((i) => i.fresh) };
+  }
+  if (top === "news" && arg === "seen" && method === "POST") { await run(db, "UPDATE members SET seen_at = ? WHERE id = ?", Date.now(), me); return { ok: true }; }
 
   if (top === "blocks" && !arg && method === "GET") {
     return { blocked: (await all(db, "SELECT m.handle, m.name FROM blocks b JOIN members m ON m.id = b.blocked WHERE b.blocker = ? ORDER BY m.name", me)).map(card) };
