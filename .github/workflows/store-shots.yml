@@ -43,7 +43,7 @@ jobs:
             dir="$(xcrun simctl get_app_container $u $id data)/Library/Application Support"; mkdir -p "$dir"
             printf '%s' '{"blockprint": 1, "cols": 28, "rows": 14, "elements": [{"id": "a", "template": ["┌──────────────────────────┐", "│ Coffee run               │", "├──────────────────────────┤", "│ [✓] Two flat whites      │", "│ [✓] One long black       │", "│ [ ] Something sweet      │", "│                          │", "│ Pickup  [ 9:15 ]         │", "│                          │", "│ [ Cancel ]   [ Order ]   │", "└──────────────────────────┘"], "col": 0, "row": 1}]}' > "$dir/project.json"
           fi
-          case $app in plain) set -- -rows "$files" -summary "3 files" ;; *) set -- ;; esac
+          case $app in plain) set -- -rows "$files" ;; *) set -- ;; esac
           xcrun simctl launch $u $id "$@" || exit 1
           for n in 1 2 3 4; do sleep 8; xcrun simctl io $u screenshot "out/$app-watch-$n.png"; done
       - name: iPhone and iPad
