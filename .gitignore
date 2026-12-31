@@ -34,7 +34,7 @@ scripts/*
 !scripts/progress-svg.pk
 !scripts/doc-digest.py
 !scripts/invoice.py
-!scripts/store-header.sh
+!scripts/store-covers/
 capu/
 byo-bot/
 byo-kv-database/

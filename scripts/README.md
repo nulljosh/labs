@@ -16,3 +16,5 @@ package, no install step. Run it.
 | `tf-health.sh` | TestFlight build/health check across all apps via `asc`. |
 
 The Python scrapers expect `requests` and `beautifulsoup4`.
+
+- `store-covers/`: App Store pages. `covers.py` draws each app's animated cover, `place.py` puts it on drafts, `words.py` fills in keywords and text, `shots.py` and `put.sh` dress and upload screenshots. None of them submits anything.
