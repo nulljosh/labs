@@ -303,9 +303,11 @@ async function route(req, env, url) {
 
   if (top === "people" && method === "GET") {
     const q = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/[%_\\]/g, "\\$&");
-    if (q.length < 2) return { people: [] };
+    if (q.length < 2) return { people: [], posts: [] };
+    // posts too, but only the ones already yours to see: your own, friends', your groups'
+    const found = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND lower(p.body) LIKE ?2 ESCAPE '\\' ORDER BY p.id DESC LIMIT 20`, me, `%${q}%`);
     const rows = await all(db, "SELECT id, handle, name, face FROM members WHERE (handle LIKE ?1 ESCAPE '\\' OR lower(name) LIKE ?1 ESCAPE '\\') AND id != ?2 ORDER BY handle LIMIT 20", `%${q}%`, me);
-    return { people: await Promise.all(rows.filter((r) => !hidden.has(r.id)).map(async (r) => ({ ...card(r), relation: await relation(db, me, r.id) }))) };
+    return { people: await Promise.all(rows.filter((r) => !hidden.has(r.id)).map(async (r) => ({ ...card(r), relation: await relation(db, me, r.id) }))), posts: await dress(db, me, found, hidden) };
   }
 
   if (top === "members" && arg && method === "GET") {

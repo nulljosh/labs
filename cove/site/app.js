@@ -332,14 +332,15 @@ async function friends() {
   const f = await api("GET", "/friends");
   const group = (title, list, relation) => list.length > 0 && [h("h2", {}, title), list.map((p) => personRow(p, [relation === "friends" && p.muted && h("span", { class: "at" }, "Muted"), relation === "friends" && closeButton(p), friendButton({ ...p, relation }, route)]))];
   const out = h("div", { class: "stack" });
-  const input = h("input", { type: "search", placeholder: "Find someone by name or handle", "aria-label": "Find people" });
+  const input = h("input", { type: "search", placeholder: "Find a person or a post", "aria-label": "Find people and posts" });
   let timer;
   const look = async () => {
     const q = input.value.trim();
     if (q.length < 2) return out.replaceChildren();
-    const { people } = await api("GET", `/people?q=${encodeURIComponent(q)}`);
+    const { people, posts } = await api("GET", `/people?q=${encodeURIComponent(q)}`);
     if (input.value.trim() !== q) return;
-    out.replaceChildren(...(people.length ? people.map((p) => personRow(p, friendButton(p, look))) : [h("p", { class: "caught" }, "Nobody by that name yet.")]));
+    out.replaceChildren(...(people.length || posts.length ? [...people.map((p) => personRow(p, friendButton(p, look))), ...(posts.length ? [h("h2", {}, "Posts"), ...posts.map((p) => postCard(p, look))] : [])]
+      : [h("p", { class: "caught" }, "Nothing by that name yet.")]));
   };
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => look().catch((e) => say(e.message)), 200); });
   const [g, ev, inv] = await Promise.all([api("GET", "/groups"), api("GET", "/events"), api("GET", "/invites")]);
