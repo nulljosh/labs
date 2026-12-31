@@ -11,25 +11,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [sockeye, gastown, hamurapi, davey, plain, blackcomb]
+        app: [sockeye, hamurapi, davey, plain, blackcomb]   # gastown: once 2.2.0 is on its main
     steps:
       - uses: actions/checkout@v4
         with: { repository: 'nulljosh/${{ matrix.app }}' }
       - name: Newest tools
         run: |
           echo "DEVELOPER_DIR=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer" >> "$GITHUB_ENV"
-          brew install --quiet xcodegen
+          cd "$RUNNER_TEMP"; curl -fsSL --retry 3 -o xg.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xg.zip" | shasum -a 256 -c -
+          unzip -q xg.zip; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       # The Watch app ships inside the iPhone app, and Apple wants a picture of it.
       - name: Watch
-        if: matrix.app == 'sockeye'
+        if: matrix.app != 'blackcomb'
+        continue-on-error: true
         run: |
-          mkdir -p out; (cd ios && xcodegen generate)
+          mkdir -p out; app=${{ matrix.app }}
+          case $app in
+            sockeye) d=ios; s=SockeyeWatch; id=com.heyitsmejosh.conway.watchos ;;
+            hamurapi) d=app; s=HamurapiWatch; id=com.nulljosh.hamurabi.watchkitapp ;;
+            davey) d=ios; s=DaveyWatch; id=com.nulljosh.wiretext.watchos ;;
+            plain) d=ios; s=PlainWatch; id=com.nulljosh.plain.watchkitapp ;;
+          esac
+          (cd $d && xcodegen generate)
           u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'watchOS' in r for x in d[r] if 'Ultra' in x['name']))")
           xcrun simctl bootstatus $u -b > /dev/null
-          xcodebuild build -project ios/*.xcodeproj -scheme SockeyeWatch -destination "platform=watchOS Simulator,id=$u" -derivedDataPath dd -quiet CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:" || true
-          xcrun simctl install $u "$(find dd/Build/Products/*-watchsimulator -maxdepth 1 -name '*.app' | head -1)"
-          xcrun simctl launch $u com.heyitsmejosh.conway.watchos
-          for n in 1 2 3 4; do sleep 8; xcrun simctl io $u screenshot "out/sockeye-watch-$n.png"; done
+          xcodebuild build -project $d/*.xcodeproj -scheme $s -destination "platform=watchOS Simulator,id=$u" -derivedDataPath ddw -quiet CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:" || true
+          xcrun simctl install $u "$(find ddw/Build/Products/*-watchsimulator -maxdepth 1 -name '*.app' | head -1)"
+          xcrun simctl launch $u $id || exit 1
+          for n in 1 2 3 4; do sleep 8; xcrun simctl io $u screenshot "out/$app-watch-$n.png"; done
       - name: iPhone and iPad
         if: matrix.app != 'sockeye'
         run: |
