@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What bots cost you</title>
+<style>
+/*fonts*/
+:root{--bg:#fff;--ink:#0b0d10;--mid:#5b6573;--line:#e4e8ee}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--ink:#f2f4f7;--mid:#8a94a3;--line:#222830}}
+body{margin:0;background:var(--bg);color:var(--ink);font:0.9375rem/1.5 "Chud Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 24px}
+h1{font-size:clamp(2.5rem,9vw,4.5rem);line-height:1;letter-spacing:-.012em;margin:0 0 16px}
+h2{font-size:0.8125rem;color:var(--mid);margin:48px 0 8px}
+p{color:var(--mid)}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:0.8125rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+td,th{padding:6px 0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;padding-right:16px}
+th{color:var(--mid);font-weight:500}
+td+td,th+th{padding-left:16px}
+.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Bots took <span class="nw">{{size .BotBytes}}</span>. They paid $0.</h1>
+<p>That is {{cost .BotBytes .PerGB}} of your {{cost .Bytes .PerGB}}, at ${{.PerGB}} a gigabyte, across {{.BotReq}} of {{.Req}} requests.</p>
+<p>Names below are what each visitor calls itself. That is a claim, not proof. A bot that lies is counted as unknown, so the real number is this or worse.</p>
+<h2>Who</h2>
+<div class="table"><table><tr><th>name claimed</th><th>requests</th><th>sent</th><th>cost</th></tr>
+{{range .Names}}<tr><td>{{.Name}}</td><td>{{.Req}}</td><td>{{size .Bytes}}</td><td>{{cost .Bytes $.PerGB}}</td></tr>
+{{end}}</table></div>
+<h2>From where</h2>
+<div class="table"><table><tr><th>network</th><th>requests</th><th>sent</th><th>cost</th></tr>
+{{range .Nets}}<tr><td>{{.Name}}</td><td>{{.Req}}</td><td>{{size .Bytes}}</td><td>{{cost .Bytes $.PerGB}}</td></tr>
+{{end}}</table></div>
+<h2>What they took</h2>
+<div class="table"><table><tr><th>path</th><th>requests</th><th>sent</th><th>cost</th></tr>
+{{range .Paths}}<tr><td>{{.Name}}</td><td>{{.Req}}</td><td>{{size .Bytes}}</td><td>{{cost .Bytes $.PerGB}}</td></tr>
+{{end}}</table></div>
+<p>{{if .Skipped}}{{.Skipped}} lines could not be read. {{end}}{{if .Dropped}}Some rare networks or paths were left out to save memory. {{end}}Made by chudflare on your own machine. Nothing was sent anywhere.</p>
+</main>
+</body>
+</html>

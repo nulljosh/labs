@@ -1,0 +1,9 @@
+/chudflare
+chudflare.json
+.chudflare.json.tmp
+dist/
+__pycache__/
+STRATEGY.md
+.wrangler
+.dev.vars*
+.env*
