@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS posts (
   body TEXT NOT NULL,
   created_at INTEGER NOT NULL,
   edited_at INTEGER,
-  group_id INTEGER REFERENCES groups(id) ON DELETE CASCADE -- set when it was posted to a group, not to friends
+  group_id INTEGER REFERENCES groups(id) ON DELETE CASCADE, -- set when it was posted to a group, not to friends
+  close INTEGER NOT NULL DEFAULT 0 -- 1 when it is only for the author's close friends
 );
 CREATE INDEX IF NOT EXISTS posts_author ON posts(author, id);
 CREATE INDEX IF NOT EXISTS posts_group ON posts(group_id, id);
@@ -136,3 +137,10 @@ CREATE TABLE IF NOT EXISTS event_guests (
   PRIMARY KEY (event_id, member_id)
 );
 CREATE INDEX IF NOT EXISTS event_guests_member ON event_guests(member_id);
+-- Close friends: the friends you picked for posts that aren't for everyone. Only the owner sees the list.
+CREATE TABLE IF NOT EXISTS close_friends (
+  owner TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  friend TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  PRIMARY KEY (owner, friend)
+);
+CREATE INDEX IF NOT EXISTS close_friends_friend ON close_friends(friend);

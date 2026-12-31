@@ -22,13 +22,13 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Profile pictures
 - [x] Groups: up to 50 people, one shared feed, joined by a friend's invite and your yes
 - [x] Events: a date, a place, who's coming by name, for invited friends or one group
+- [x] Close friends: mark a post for the friends you picked; they aren't told, and nobody sees the list
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
 
 ## Then
 - [ ] Birthdays, only if you choose to share yours
-- [ ] Close friends: post to some, not all
 - [ ] Invite a friend by link
 - [ ] Installable on a phone, then real iPhone and Android apps
 - [ ] Forgotten password and sign in with Apple, once jaybulb-api has them on the web

@@ -68,7 +68,7 @@ async function slowDown(db, what, table, col, me) {
 
 // The one place a post is checked for who may see it. Missing and hidden look the same.
 async function visiblePost(db, me, id) {
-  const post = await first(db, "SELECT id, author, group_id FROM posts WHERE id = ?", Number(id) || 0);
+  const post = await first(db, "SELECT id, author, group_id, close FROM posts WHERE id = ?", Number(id) || 0);
   if (!post) throw new HttpError(404, "That post isn't here.");
   if (post.group_id) { // a group's post is for the people in the group, minus anyone blocked either way
     const inside = await first(db, "SELECT 1 AS y FROM group_members WHERE group_id = ? AND member_id = ? AND state = 'in'", post.group_id, me);
@@ -78,6 +78,7 @@ async function visiblePost(db, me, id) {
   }
   const rel = await relation(db, me, post.author);
   if (rel !== "self" && rel !== "friends") throw new HttpError(404, "That post isn't here.");
+  if (post.close && rel !== "self" && !(await first(db, "SELECT 1 AS y FROM close_friends WHERE owner = ? AND friend = ?", post.author, me))) throw new HttpError(404, "That post isn't here.");
   return post;
 }
 
@@ -89,7 +90,7 @@ async function dress(db, me, rows, hidden = new Set()) {
   const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
   const photos = await all(db, `SELECT id, post_id FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
   return rows.map((r) => ({
-    id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
+    id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), ...(r.close && { close: true }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
     replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, author: card(c), mine: c.author === me })),
@@ -140,7 +141,8 @@ async function dropPhotos(env, where, ...args) {
   await run(env.DB, `DELETE FROM photos WHERE id IN (${ids.map(() => "?").join(",")})`, ...ids);
 }
 
-const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, p.group_id, g.name AS group_name, m.handle, m.name, m.face FROM posts p JOIN members m ON m.id = p.author LEFT JOIN groups g ON g.id = p.group_id";
+const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, p.group_id, p.close, g.name AS group_name, m.handle, m.name, m.face FROM posts p JOIN members m ON m.id = p.author LEFT JOIN groups g ON g.id = p.group_id";
+const CLOSE_OK = "(p.close = 0 OR p.author IN (SELECT owner FROM close_friends WHERE friend = ?1))"; // a close-friends post, only if its author picked you
 const MY_GROUPS = "SELECT group_id FROM group_members WHERE member_id = ?1 AND state = 'in'";
 const NOT_BLOCKED = "p.author NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1 UNION SELECT blocker FROM blocks WHERE blocked = ?1)";
 const FRIENDS_OF = "SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friendships WHERE state = 'friends' AND (a = ?1 OR b = ?1)";
@@ -201,7 +203,7 @@ async function route(req, env, url) {
 
   if (top === "feed" && method === "GET") {
     const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
-    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR p.author IN (${FRIENDS_OF}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
+    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
     return { posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
   }
 
@@ -216,7 +218,9 @@ async function route(req, env, url) {
     const words = picked.length && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A post"); // photos can stand alone
     const group = body.group == null ? null : Number(body.group) || 0;
     if (group !== null && !(await first(db, "SELECT 1 AS y FROM group_members WHERE group_id = ? AND member_id = ? AND state = 'in'", group, me))) throw new HttpError(404, "That group isn't here.");
-    const r = await run(db, "INSERT INTO posts (author, body, created_at, group_id) VALUES (?, ?, ?, ?)", me, words, Date.now(), group);
+    const close = group === null && body.close === true ? 1 : 0;
+    if (close && !(await first(db, `SELECT 1 AS y FROM close_friends WHERE owner = ?1 AND friend IN (${FRIENDS_OF})`, me))) throw new HttpError(400, "Pick your close friends first, on the Friends page.");
+    const r = await run(db, "INSERT INTO posts (author, body, created_at, group_id, close) VALUES (?, ?, ?, ?, ?)", me, words, Date.now(), group, close);
     if (picked.length) await db.batch(picked.map((id, i) => db.prepare("UPDATE photos SET post_id = ?, position = ? WHERE id = ?").bind(r.meta.last_row_id, i, id)));
     const rows = await all(db, `${POSTS} WHERE p.id = ?`, r.meta.last_row_id);
     return (await dress(db, me, rows, hidden))[0];
@@ -270,14 +274,21 @@ async function route(req, env, url) {
     if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
     const rel = await relation(db, me, m.id);
     const open = rel === "self" || rel === "friends";
-    const rows = open ? await all(db, `${POSTS} WHERE p.author = ? AND p.group_id IS NULL ORDER BY p.id DESC LIMIT ${PAGE}`, m.id) : [];
+    const rows = open ? await all(db, `${POSTS} WHERE p.author = ?2 AND p.group_id IS NULL AND (p.author = ?1 OR ${CLOSE_OK}) ORDER BY p.id DESC LIMIT ${PAGE}`, me, m.id) : [];
     return { ...card(m), bio: m.bio, relation: rel, posts: await dress(db, me, rows, hidden) };
   }
 
+  if (top === "close" && arg && (method === "PUT" || method === "DELETE")) { // pick, or unpick, a close friend. They aren't told either way.
+    const other = await first(db, "SELECT id FROM members WHERE handle = ?", arg.toLowerCase());
+    if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only pick from your friends.");
+    if (method === "PUT") await run(db, "INSERT OR IGNORE INTO close_friends (owner, friend) VALUES (?, ?)", me, other.id);
+    else await run(db, "DELETE FROM close_friends WHERE owner = ? AND friend = ?", me, other.id);
+    return { ok: true };
+  }
   if (top === "friends" && !arg && method === "GET") {
-    const rows = await all(db, "SELECT f.state, f.requested_by, m.id, m.handle, m.name, m.face FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR f.b = ?1 ORDER BY m.name", me);
+    const rows = await all(db, "SELECT f.state, f.requested_by, m.id, m.handle, m.name, m.face, EXISTS (SELECT 1 FROM close_friends c WHERE c.owner = ?1 AND c.friend = m.id) AS close FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR f.b = ?1 ORDER BY m.name", me);
     return {
-      friends: rows.filter((r) => r.state === "friends").map(card),
+      friends: rows.filter((r) => r.state === "friends").map((r) => ({ ...card(r), ...(r.close && { close: true }) })), // your own picks; nobody else is shown them
       incoming: rows.filter((r) => r.state === "pending" && r.requested_by !== me).map(card),
       requested: rows.filter((r) => (r.state === "pending" || r.state === "no") && r.requested_by === me).map(card),
     };
@@ -290,6 +301,7 @@ async function route(req, env, url) {
     const row = await first(db, "SELECT state, requested_by FROM friendships WHERE a = ? AND b = ?", a, b);
     const set = (state, by = row.requested_by) => run(db, "UPDATE friendships SET state = ?, requested_by = ?, since = ? WHERE a = ? AND b = ?", state, by, state === "friends" ? Date.now() : null, a, b);
     const asked = row?.requested_by === me, turnedDown = row?.state === "no" || row?.state === "no-quiet";
+    if (method === "DELETE" || row?.state !== "friends") await run(db, "DELETE FROM close_friends WHERE (owner = ?1 AND friend = ?2) OR (owner = ?2 AND friend = ?1)", me, other.id); // not friends, not close
     if (method === "POST") { // ask, or say yes if they already asked
       if (!row) {
         await slowDown(db, "asks", "friendships", "requested_by", me);
