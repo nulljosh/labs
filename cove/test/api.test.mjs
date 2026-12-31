@@ -915,3 +915,21 @@ test("on this day shows your own old posts from this date, to you alone", async 
   assert.equal((await ana("GET", "/memories")).status, 400);
   assert.equal((await ana("GET", "/memories?today=1999-01-01")).status, 400);
 });
+
+test("search finds posts, but only ones you could already see", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  await ana("POST", "/posts", { body: "Sourdough starter is alive again" });
+  await ana("PUT", "/close/ben"); await befriend(ana, cy, "ana", "cyrus");
+  await ana("POST", "/posts", { body: "Secret sourdough plans", close: true });
+  await ben("POST", "/posts", { body: "100% rye today" });
+  const find = async (who, q) => (await who("GET", `/people?q=${encodeURIComponent(q)}`)).posts.map((p) => p.body);
+  assert.deepEqual(await find(ben, "SOURDOUGH"), ["Secret sourdough plans", "Sourdough starter is alive again"]);
+  assert.deepEqual(await find(cy, "sourdough"), ["Sourdough starter is alive again"], "not a close friend");
+  assert.deepEqual(await find(cy, "rye"), [], "ben isn't cy's friend");
+  assert.deepEqual(await find(ben, "100%"), ["100% rye today"], "a percent sign is just a percent sign");
+  assert.deepEqual(await find(ben, "%%"), []);
+  assert.deepEqual(await find(ben, "s"), [], "too short");
+  await ana("POST", "/blocks/ben");
+  assert.deepEqual(await find(ben, "sourdough"), []);
+});
