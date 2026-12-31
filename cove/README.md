@@ -20,7 +20,7 @@ It starts with posts, likes, replies and friends. Photos, messages, groups and e
 
 ```sh
 node dev.mjs          # http://localhost:8788, sign in with any made-up name
-node --test test/     # the whole server, on Node's built-in SQLite
+node --test test/*.test.mjs     # the whole server, on Node's built-in SQLite
 ```
 
 Needs Node 24 or newer. No packages to install.

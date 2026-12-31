@@ -10,4 +10,4 @@ A friends-only social network. Read `SOUL.md` and `RULES.md` before changing any
 - `roadmap.md` is the queue. The loop does the top item each pass.
 - Not deployed. RULES.md builders 8: no public sign-up until block and report work.
 
-Done means `node --test test/` passes and the changed screen was looked at (`~/.claude/skills/ui/shot.swift` against `node dev.mjs`).
+Done means `node --test test/*.test.mjs` passes and the changed screen was looked at (`~/.claude/skills/ui/shot.swift` against `node dev.mjs`).

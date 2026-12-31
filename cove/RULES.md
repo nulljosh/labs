@@ -25,7 +25,7 @@ Break these and you get a warning, then a pause, then removal. Rule 4 skips stra
 6. **Nothing that nags.** No red badges for things that are not from a friend. No "people you may know" emails. No notifications designed to pull someone back.
 7. **Deleting deletes.** When someone removes a post or their account, the rows go. No soft delete, no keeping it "for safety".
 8. **No public sign-up until block and report work.** A network without them is not safe to open.
-9. **Every feature lands with a test.** `node --test test/` passes before any push. A privacy rule gets a test that tries to break it.
+9. **Every feature lands with a test.** `node --test test/*.test.mjs` passes before any push. A privacy rule gets a test that tries to break it.
 10. **Collect less.** Ask for nothing the feature does not need. No birthdays, phone numbers or contact uploads unless the person offers them for a feature they turned on.
 11. **Plain words.** Everything a person reads is short and plain. No jargon, no dark patterns, no button that says one thing and does another.
 12. **Never commit real people's data.** Tests and demos use made-up people.
