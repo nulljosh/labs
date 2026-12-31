@@ -12,3 +12,7 @@ Live at bagholder.jaybulb.com. Pages project `bagholder` (its pages.dev name is 
 - Open `/#qa` to get `window.qa` and jump to any screen.
 - It is an original game. Never add names, lines, scenes or looks from a film, or real people and companies.
 - The victims are the point. Every sale needs a reason and a line at the hearing.
+
+## The loop
+
+A `/loop until it is AAA Quality` is running on this game. Its handoff, with the restart prompt, is in `docs/LOOP-HANDOFF.md`. Read that first.
