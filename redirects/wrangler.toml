@@ -4,6 +4,7 @@ compatibility_date = "2026-09-01"
 workers_dev = false
 routes = [
   { pattern = "mixtape.jaybulb.com/*", zone_name = "jaybulb.com" },
+  { pattern = "matinee.jaybulb.com/*", zone_name = "jaybulb.com" },
   { pattern = "brick.jaybulb.com/*", zone_name = "jaybulb.com" },
   { pattern = "roost.jaybulb.com/*", zone_name = "jaybulb.com" },
   { pattern = "bible.jaybulb.com/*", zone_name = "jaybulb.com" },

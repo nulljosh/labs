@@ -6,7 +6,7 @@
 // them: melete, hagaki, siftbox, machaon, vancouvervice, tripwire, quotestreak,
 // wordroot, bookrank, lexly, hikko.
 const MOVED = {
-  mixtape: "studio",
+  mixtape: "studio", matinee: "studio",
   brick: "atlin", roost: "atlin",
   bible: "elah",
   madobe: "blackcomb",
@@ -45,6 +45,7 @@ export default {
     const old = url.hostname.split(".")[0];
     if (!Object.hasOwn(MOVED, old)) return new Response("Not found", { status: 404 });
     if (old === "evidna" && !url.pathname.startsWith("/biology")) url.pathname = "/biology" + url.pathname;
+    if (old === "matinee") url.pathname = "/making" + url.pathname;
     url.protocol = "https:";
     url.hostname = MOVED[old] + ".jaybulb.com";
     // 308 keeps the method and body.
