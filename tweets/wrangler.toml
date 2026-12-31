@@ -1,0 +1,4 @@
+name = "tweets"
+compatibility_date = "2026-10-01"
+assets = { directory = "site" }
+routes = [{ pattern = "tweets.jaybulb.com", custom_domain = true }]
