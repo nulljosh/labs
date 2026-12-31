@@ -60,6 +60,7 @@ jobs:
           (cd $d && xcodegen generate)
           for pair in "iphone|iPhone 17 Pro Max" "ipad|iPad Pro 13-inch"; do
             k=${pair%%|*}; name=${pair#*|}
+            [ $app-$k = hamurapi-ipad ] && continue   # iPhone only
             u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('$name')))")
             xcrun simctl bootstatus $u -b > /dev/null
             [ -d dd ] || xcodebuild build -project $d/*.xcodeproj -scheme $s -destination "generic/platform=iOS Simulator" ARCHS=x86_64 -derivedDataPath dd -quiet CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:" || true
