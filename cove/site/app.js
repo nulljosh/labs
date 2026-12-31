@@ -184,7 +184,7 @@ function welcome() {
 
 // ---------- frame ----------
 function shell(here, ...content) {
-  const link = (href, label, key, dot, why = "A friend request is waiting") => h("a", { href, class: here === key ? "here" : "", ...(here === key && { "aria-current": "page" }) }, label, dot && h("span", { class: "dot", title: why }));
+  const link = (href, label, key, dot, why = "A friend is asking you something") => h("a", { href, class: here === key ? "here" : "", ...(here === key && { "aria-current": "page" }) }, label, dot && h("span", { class: "dot", title: why }));
   return h("div", {},
     h("header", { class: "bar" }, h("div", { class: "bar-in" },
       h("a", { class: "brand", href: "#/" }, h("img", { src: "/mark.svg", alt: "" }), h("span", {}, "Cove")),
@@ -214,7 +214,7 @@ function postCard(p, redraw) {
   }) }, h("input", { name: "body", placeholder: "Write a reply", maxlength: 1000, "aria-label": `Reply to ${p.author.name}` }), h("button", { class: "btn quiet" }, "Reply"));
   return h("article", { class: "card post" },
     h("div", { class: "row" }, face(p.author),
-      h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited"))),
+      h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited", p.group && [" \u00b7 in ", h("a", { href: `#/g/${p.group.id}` }, p.group.name)]))),
     p.body ? words : null,
     p.photos.length > 0 && h("div", { class: `photos n${p.photos.length}` }, p.photos.map((id, n) =>
       h("button", { class: "photo", "aria-label": `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n) }, pic(id)))),
@@ -233,6 +233,29 @@ function postCard(p, redraw) {
       replyBox));
 }
 
+// The box you write in. With a group it posts there and nowhere else.
+function composer(group) {
+  const box = h("textarea", { name: "body", placeholder: group ? `Say something to ${group.name}` : `What's going on, ${me.name.split(" ")[0]}?`, maxlength: 2000, "aria-label": "Write a post" });
+  const picked = [], tray = h("div", { class: "tray" });
+  const drawTray = () => tray.replaceChildren(...picked.map((x, n) => h("div", { class: "thumb" }, h("img", { src: x.url, alt: `Photo ${n + 1}` }),
+    h("button", { class: "link", type: "button", "aria-label": `Take out photo ${n + 1}`, onclick: () => { URL.revokeObjectURL(x.url); picked.splice(n, 1); drawTray(); } }, "Remove"))));
+  const chooser = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, "aria-label": "Choose photos", onchange: async () => {
+    try {
+      const room = 4 - picked.length;
+      for (const file of [...chooser.files].slice(0, room)) { const blob = await shrink(file, 1600); picked.push({ blob, url: URL.createObjectURL(blob) }); }
+      if (chooser.files.length > room) say("A post holds up to four photos.");
+    } catch (e) { say(e.message); }
+    chooser.value = ""; drawTray();
+  } });
+  return h("form", { class: "card stack", onsubmit: act(async () => {
+    if (!box.value.trim() && !picked.length) return;
+    const photos = []; for (const x of picked) photos.push(await upload(x.blob));
+    await api("POST", "/posts", { body: box.value, photos, ...(group && { group: group.id }) }); route();
+  }) },
+    box, tray, chooser, h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => chooser.click() }, "Add photos"),
+      h("span", { class: "note grow" }, group ? "Only this group sees this." : "Only your friends see this."), h("button", { class: "btn" }, "Post")));
+}
+
 async function home() {
   const feed = await api("GET", "/feed");
   const list = h("div", { class: "stack" }, feed.posts.map((p) => postCard(p, route)));
@@ -245,25 +268,7 @@ async function home() {
       }) }, "Older posts")
     : "You're all caught up.");
   setTail(feed.more);
-  const box = h("textarea", { name: "body", placeholder: `What's going on, ${me.name.split(" ")[0]}?`, maxlength: 2000, "aria-label": "Write a post" });
-  const picked = [], tray = h("div", { class: "tray" });
-  const drawTray = () => tray.replaceChildren(...picked.map((x, n) => h("div", { class: "thumb" }, h("img", { src: x.url, alt: `Photo ${n + 1}` }),
-    h("button", { class: "link", type: "button", "aria-label": `Take out photo ${n + 1}`, onclick: () => { URL.revokeObjectURL(x.url); picked.splice(n, 1); drawTray(); } }, "Remove"))));
-  const chooser = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, "aria-label": "Choose photos", onchange: async () => {
-    try {
-      for (const file of [...chooser.files].slice(0, 4 - picked.length)) { const blob = await shrink(file, 1600); picked.push({ blob, url: URL.createObjectURL(blob) }); }
-      if (chooser.files.length + picked.length > 4 && picked.length === 4) say("A post holds up to four photos.");
-    } catch (e) { say(e.message); }
-    chooser.value = ""; drawTray();
-  } });
-  return shell("home",
-    h("form", { class: "card stack", onsubmit: act(async () => {
-      if (!box.value.trim() && !picked.length) return;
-      const photos = []; for (const x of picked) photos.push(await upload(x.blob));
-      await api("POST", "/posts", { body: box.value, photos }); route();
-    }) },
-      box, tray, chooser, h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => chooser.click() }, "Add photos"),
-        h("span", { class: "note grow" }, "Only your friends see this."), h("button", { class: "btn" }, "Post"))),
+  return shell("home", composer(),
     feed.posts.length ? [list, tail] : h("div", { class: "card empty" },
       h("h3", {}, "It's quiet in here."), h("p", {}, "Cove only shows posts from friends. Find someone you know."),
       h("a", { class: "btn", href: "#/friends" }, "Find friends")));
@@ -292,11 +297,47 @@ async function friends() {
     out.replaceChildren(...(people.length ? people.map((p) => personRow(p, friendButton(p, look))) : [h("p", { class: "caught" }, "Nobody by that name yet.")]));
   };
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => look().catch((e) => say(e.message)), 200); });
+  const g = await api("GET", "/groups");
+  const answer = (id, yes) => act(async () => { await api(yes ? "POST" : "DELETE", yes ? `/groups/${id}/join` : `/groups/${id}/members/${me.handle}`); yes ? (location.hash = `#/g/${id}`) : route(); });
+  const start = h("form", { class: "reply-box", onsubmit: act(async (e) => { const made = await api("POST", "/groups", { name: e.target.name.value }); location.hash = `#/g/${made.id}`; }) },
+    h("input", { name: "name", placeholder: "Start a group: name it", maxlength: 40, required: true, "aria-label": "Name a new group" }), h("button", { class: "btn quiet" }, "Start"));
   return shell("friends", h("div", { class: "card" }, input), out,
+    g.invites.length > 0 && [h("h2", {}, "You're invited"), g.invites.map((x) => h("div", { class: "card row" }, face(x.from),
+      h("div", { class: "grow" }, h("div", { class: "who" }, x.name), h("div", { class: "at" }, `${x.from.name} invited you`)),
+      h("div", { class: "end" }, h("button", { class: "btn", onclick: answer(x.id, true) }, "Join"), h("button", { class: "btn quiet", onclick: answer(x.id, false) }, "Not now"))))],
+    h("h2", {}, "Your groups"),
+    h("div", { class: "card stack" }, g.groups.map((x) => h("a", { class: "who grouplink", href: `#/g/${x.id}` }, x.name)), start),
     group("They asked to be friends", f.incoming, "incoming"),
     group("Your friends", f.friends, "friends"),
     group("You asked", f.requested, "requested"),
     !f.incoming.length && !f.friends.length && !f.requested.length && h("p", { class: "caught" }, "No friends here yet. Search for someone you know."));
+}
+
+// ---------- a group ----------
+async function groupPage(id) {
+  const g = await api("GET", `/groups/${id}`);
+  const pals = (await api("GET", "/friends")).friends.filter((p) => ![...g.members, ...g.invited].some((m) => m.handle === p.handle));
+  const pick = h("select", { "aria-label": "Invite a friend" }, h("option", { value: "" }, "Invite a friend"), pals.map((p) => h("option", { value: p.handle }, p.name)));
+  pick.addEventListener("change", act(async () => { if (pick.value) { await api("POST", `/groups/${id}/members/${pick.value}`); route(); } }));
+  const leave = act(async () => {
+    if (!confirm(g.mine && g.members.length > 1 ? `Leave ${g.name}? It passes to whoever has been in longest.` : g.members.length > 1 ? `Leave ${g.name}?` : `You're the last one here. Leaving closes ${g.name} and deletes its posts.`)) return;
+    await api("DELETE", `/groups/${id}/members/${me.handle}`); location.hash = "#/friends";
+  });
+  const rename = act(async () => { const name = prompt("New name for this group", g.name); if (name && name.trim() && name !== g.name) { await api("PUT", `/groups/${id}`, { name }); route(); } });
+  const close = act(async () => { if (confirm(`Close ${g.name}? Every post in it is deleted for everyone. This can't be undone.`)) { await api("DELETE", `/groups/${id}`); location.hash = "#/friends"; } });
+  const person = (p, state) => h("div", { class: "chip" }, face(p, "small"), h("a", { href: `#/u/${p.handle}` }, p.handle === me.handle ? "You" : p.name), state && h("span", { class: "at" }, state),
+    g.mine && p.handle !== me.handle && !state && h("button", { class: "link", "aria-label": `Take ${p.name} out of the group`, onclick: act(async () => { if (confirm(`Take ${p.name} out of ${g.name}?`)) { await api("DELETE", `/groups/${id}/members/${p.handle}`); route(); } }) }, "Remove"));
+  const list = h("div", { class: "stack" }, g.posts.map((p) => postCard(p, route)));
+  let last = g.posts.at(-1)?.id;
+  const older = g.more && h("button", { class: "btn quiet", onclick: act(async (e) => {
+    const next = await api("GET", `/groups/${id}?before=${last}`); list.append(...next.posts.map((p) => postCard(p, route))); last = next.posts.at(-1)?.id ?? last; if (!next.more) e.target.remove();
+  }) }, "Older posts");
+  return shell("friends",
+    h("section", { class: "card stack grouphead" }, h("h1", {}, g.name),
+      h("div", { class: "chips" }, g.members.map((p) => person(p, g.owner?.handle === p.handle && g.members.length > 1 ? "started it" : "")), g.invited.map((p) => person(p, "invited"))),
+      h("div", { class: "end wrap" }, pals.length > 0 && pick, g.mine && h("button", { class: "link", onclick: rename }, "Rename"), g.mine && h("button", { class: "link", onclick: close }, "Close group"), h("button", { class: "link", onclick: leave }, "Leave"))),
+    composer({ id: g.id, name: g.name }),
+    g.posts.length ? [list, older] : h("p", { class: "caught" }, "Nothing here yet. Say the first thing."));
 }
 
 // ---------- chat ----------
@@ -422,9 +463,9 @@ async function route() {
   if (!me) return;
   const [, page, arg] = location.hash.split("/");
   try {
-    const [asks, fresh, mail] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages")]);
-    shell.waiting = asks.incoming.length > 0; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
-    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? await profile(arg) : await home();
+    const [asks, fresh, mail, circles] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages"), api("GET", "/groups")]);
+    shell.waiting = asks.incoming.length > 0 || circles.invites.length > 0; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
+    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "g" && arg ? await groupPage(arg) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? await profile(arg) : await home();
     const y = scrollY;
     app.replaceChildren(view);
     scrollTo(0, page === "chat" && arg ? document.body.scrollHeight : route.last === location.hash ? y : 0);

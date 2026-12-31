@@ -529,3 +529,100 @@ test("staff removing a post or an account removes its photos", async () => {
   await mod("POST", "/reports/2", { action: "expel" });
   assert.deepEqual(env.PHOTOS.keys(), []);
 });
+
+// ---------- groups ----------
+
+async function withGroup() {
+  const c = await three();
+  await befriend(c.ana, c.ben, "ana", "ben");
+  await befriend(c.ben, c.cy, "ben", "cyrus"); // Ana and Cyrus are not friends
+  c.group = await c.ana("POST", "/groups", { name: "Saturday rowers" });
+  return c;
+}
+
+test("you join a group when a friend inside invites you and you say yes", async () => {
+  const { ana, ben, cy, group } = await withGroup();
+  assert.deepEqual((await ana("GET", "/groups")).groups, [{ id: group.id, name: "Saturday rowers" }]);
+  assert.equal((await ana("POST", "/groups", { name: " " })).status, 400);
+  assert.equal((await ana("POST", `/groups/${group.id}/members/cyrus`)).status, 404, "Cyrus isn't Ana's friend");
+  assert.equal((await ben("GET", `/groups/${group.id}`)).status, 404, "not invited, so it doesn't exist");
+  assert.equal((await ben("POST", `/groups/${group.id}/join`)).status, 404, "can't let yourself in");
+  assert.equal((await ana("POST", `/groups/${group.id}/members/ben`)).ok, true);
+  assert.deepEqual((await ben("GET", "/groups")).invites, [{ id: group.id, name: "Saturday rowers", from: { handle: "ana", name: "Ana Reyes" } }]);
+  assert.equal((await ben("GET", `/groups/${group.id}`)).status, 404, "invited isn't in");
+  assert.equal((await ben("POST", "/posts", { body: "early", group: group.id })).status, 404);
+  assert.equal((await ben("POST", `/groups/${group.id}/members/cyrus`)).status, 404, "invited people can't invite");
+  assert.equal((await ben("POST", `/groups/${group.id}/join`)).ok, true);
+  // now Ben is in, and can bring his own friend
+  assert.equal((await ben("POST", `/groups/${group.id}/members/cyrus`)).ok, true);
+  const seen = await ben("GET", `/groups/${group.id}`);
+  assert.deepEqual([seen.members.map((m) => m.handle), seen.invited.map((m) => m.handle), seen.mine, seen.owner.handle], [["ana", "ben"], ["cyrus"], false, "ana"]);
+  assert.doesNotMatch(JSON.stringify(seen), /count|total/i);
+  // Cyrus says no; nobody is told, and he isn't asked again
+  assert.equal((await cy("DELETE", `/groups/${group.id}/members/cyrus`)).ok, true);
+  assert.deepEqual((await cy("GET", "/groups")).invites, []);
+  await ben("POST", `/groups/${group.id}/members/cyrus`);
+  assert.deepEqual((await cy("GET", "/groups")).invites, []);
+  assert.deepEqual((await ben("GET", `/groups/${group.id}`)).invited.map((m) => m.handle), ["cyrus"], "to the group he still reads as invited");
+});
+
+test("a group's posts are for the group, and nowhere else", async () => {
+  const { as, ana, ben, cy, group } = await withGroup();
+  await ana("POST", `/groups/${group.id}/members/ben`); await ben("POST", `/groups/${group.id}/join`);
+  await ben("POST", `/groups/${group.id}/members/cyrus`); await cy("POST", `/groups/${group.id}/join`);
+  const deeAs = as("u-dee"); // a fourth person, friends with Ana, not in the group
+  await deeAs("PUT", "/me", { handle: "dee", name: "Dee Marchetti" });
+  await befriend(ana, deeAs, "ana", "dee");
+
+  const post = await ana("POST", "/posts", { body: "6am at the dock.", group: group.id });
+  assert.deepEqual(post.group, { id: group.id, name: "Saturday rowers" });
+  await ana("POST", "/posts", { body: "For all my friends." });
+  // Cyrus is in the group but not Ana's friend: he sees the group post only
+  assert.deepEqual((await cy("GET", "/feed")).posts.map((p) => p.body), ["6am at the dock."]);
+  assert.equal((await cy("POST", `/posts/${post.id}/like`)).ok, true);
+  assert.equal((await cy("POST", `/posts/${post.id}/replies`, { body: "I'll be there." })).mine, true);
+  // Dee is Ana's friend but not in the group: she sees the friends post only, anywhere she looks
+  assert.deepEqual((await deeAs("GET", "/feed")).posts.map((p) => p.body), ["For all my friends."]);
+  assert.deepEqual((await deeAs("GET", "/members/ana")).posts.map((p) => p.body), ["For all my friends."]);
+  assert.equal((await deeAs("POST", `/posts/${post.id}/like`)).status, 404);
+  assert.equal((await deeAs("GET", `/groups/${group.id}`)).status, 404);
+  assert.deepEqual((await ben("GET", `/groups/${group.id}`)).posts.map((p) => p.body), ["6am at the dock."]);
+  // a like from someone in the group who isn't your friend doesn't ping you
+  assert.deepEqual((await ana("GET", "/news")).items.filter((i) => i.who.handle === "cyrus"), []);
+  // people who blocked each other share the group without seeing each other
+  await cy("POST", "/blocks/ana");
+  assert.deepEqual((await cy("GET", "/feed")).posts, []);
+  assert.deepEqual((await cy("GET", `/groups/${group.id}`)).members.map((m) => m.handle), ["ben", "cyrus"]);
+  assert.equal((await cy("POST", `/posts/${post.id}/like`)).status, 404);
+  assert.deepEqual((await ana("GET", `/groups/${group.id}`)).posts[0].replies, []);
+  // leaving shuts the door
+  await ben("DELETE", `/groups/${group.id}/members/ben`);
+  assert.equal((await ben("GET", `/groups/${group.id}`)).status, 404);
+  assert.deepEqual((await ben("GET", "/feed")).posts.map((p) => p.body), ["For all my friends."]);
+});
+
+test("who runs a group: rename, remove, hand over, close", async () => {
+  const { env, ana, ben, cy, group } = await withGroup();
+  await ana("POST", `/groups/${group.id}/members/ben`); await ben("POST", `/groups/${group.id}/join`);
+  await ben("POST", `/groups/${group.id}/members/cyrus`); await cy("POST", `/groups/${group.id}/join`);
+  assert.equal((await ben("PUT", `/groups/${group.id}`, { name: "Ben's" })).status, 403);
+  assert.equal((await ben("DELETE", `/groups/${group.id}`)).status, 403);
+  assert.equal((await ben("DELETE", `/groups/${group.id}/members/cyrus`)).status, 403);
+  assert.equal((await ana("PUT", `/groups/${group.id}`, { name: "Sunday rowers" })).name, "Sunday rowers");
+  assert.equal((await ana("DELETE", `/groups/${group.id}/members/cyrus`)).ok, true);
+  assert.equal((await cy("GET", `/groups/${group.id}`)).status, 404);
+  // the owner leaves: Ben, in longest, takes over
+  await ben("POST", "/posts", { body: "Ben in the group.", group: group.id });
+  await ana("DELETE", `/groups/${group.id}/members/ana`);
+  assert.equal((await ben("GET", `/groups/${group.id}`)).mine, true);
+  // the owner deletes their account with a photo post in a group of one: the group and its photos go
+  const solo = await ana("POST", "/groups", { name: "Just me" });
+  const ph = await upload(env, "u-ana");
+  await ana("POST", "/posts", { photos: [ph.id], group: solo.id });
+  await ana("DELETE", "/me");
+  assert.deepEqual(env.PHOTOS.keys(), []);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM groups WHERE name = 'Just me'").first()).n, 0);
+  // the last person out closes it
+  assert.equal((await ben("DELETE", `/groups/${group.id}/members/ben`)).closed, true);
+  assert.equal((await env.DB.prepare("SELECT (SELECT COUNT(*) FROM groups) + (SELECT COUNT(*) FROM posts WHERE group_id IS NOT NULL) AS n").first()).n, 0);
+});

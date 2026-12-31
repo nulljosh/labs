@@ -20,12 +20,12 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Find folded into Friends, so the bar fits a phone
 - [x] Photos on posts, up to four, shrunk in the page so where they were taken is stripped; friends only
 - [x] Profile pictures
+- [x] Groups: up to 50 people, one shared feed, joined by a friend's invite and your yes
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
 
 ## Then
-- [ ] Groups: a few friends, one shared feed
 - [ ] Events: a date, a place, who's coming (names, not a number)
 - [ ] Birthdays, only if you choose to share yours
 - [ ] Close friends: post to some, not all

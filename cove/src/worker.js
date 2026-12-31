@@ -6,8 +6,8 @@ const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_NOT
 const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
-const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY] };
-const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4;
+const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY], groups: [10, DAY], invites: [60, DAY] };
+const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4, MAX_GROUP = 50, MAX_GROUP_NAME = 40;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -63,13 +63,19 @@ async function relation(db, me, other) {
 async function slowDown(db, what, table, col, me) {
   const [max, span] = LIMITS[what];
   const { n } = await first(db, `SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = ? AND created_at > ?`, me, Date.now() - span);
-  if (n >= max) throw new HttpError(429, `That's a lot of ${what === "asks" ? "friend requests" : what} for one ${span === HOUR ? "hour" : "day"}. Come back to it later.`);
+  if (n >= max) throw new HttpError(429, `That's a lot of ${what === "asks" ? "friend requests" : what === "groups" ? "new groups" : what} for one ${span === HOUR ? "hour" : "day"}. Come back to it later.`);
 }
 
 // The one place a post is checked for who may see it. Missing and hidden look the same.
 async function visiblePost(db, me, id) {
-  const post = await first(db, "SELECT id, author FROM posts WHERE id = ?", Number(id) || 0);
+  const post = await first(db, "SELECT id, author, group_id FROM posts WHERE id = ?", Number(id) || 0);
   if (!post) throw new HttpError(404, "That post isn't here.");
+  if (post.group_id) { // a group's post is for the people in the group, minus anyone blocked either way
+    const inside = await first(db, "SELECT 1 AS y FROM group_members WHERE group_id = ? AND member_id = ? AND state = 'in'", post.group_id, me);
+    const blocked = await first(db, "SELECT 1 AS y FROM blocks WHERE (blocker = ?1 AND blocked = ?2) OR (blocker = ?2 AND blocked = ?1)", me, post.author);
+    if (!inside || blocked) throw new HttpError(404, "That post isn't here.");
+    return post;
+  }
   const rel = await relation(db, me, post.author);
   if (rel !== "self" && rel !== "friends") throw new HttpError(404, "That post isn't here.");
   return post;
@@ -83,11 +89,24 @@ async function dress(db, me, rows, hidden = new Set()) {
   const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
   const photos = await all(db, `SELECT id, post_id FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
   return rows.map((r) => ({
-    id: r.id, body: r.body, at: r.created_at, photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
+    id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
     replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, author: card(c), mine: c.author === me })),
   }));
+}
+
+// Before an account goes, each group it owns passes to whoever has been in longest, or closes if nobody is left.
+async function handOver(env, who) {
+  for (const g of await all(env.DB, "SELECT id FROM groups WHERE owner = ?", who)) {
+    const next = await first(env.DB, "SELECT member_id FROM group_members WHERE group_id = ? AND state = 'in' AND member_id != ? ORDER BY created_at LIMIT 1", g.id, who);
+    if (next) await run(env.DB, "UPDATE groups SET owner = ? WHERE id = ?", next.member_id, g.id);
+    else await closeGroup(env, g.id);
+  }
+}
+async function closeGroup(env, id) {
+  await dropPhotos(env, "post_id IN (SELECT id FROM posts WHERE group_id = ?)", id);
+  await run(env.DB, "DELETE FROM groups WHERE id = ?", id); // its posts and member rows go with it
 }
 
 // Photos leave the bucket and the table together, so deleting really deletes.
@@ -98,7 +117,9 @@ async function dropPhotos(env, where, ...args) {
   await run(env.DB, `DELETE FROM photos WHERE id IN (${ids.map(() => "?").join(",")})`, ...ids);
 }
 
-const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, m.handle, m.name, m.face FROM posts p JOIN members m ON m.id = p.author";
+const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, p.group_id, g.name AS group_name, m.handle, m.name, m.face FROM posts p JOIN members m ON m.id = p.author LEFT JOIN groups g ON g.id = p.group_id";
+const MY_GROUPS = "SELECT group_id FROM group_members WHERE member_id = ?1 AND state = 'in'";
+const NOT_BLOCKED = "p.author NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1 UNION SELECT blocker FROM blocks WHERE blocked = ?1)";
 const FRIENDS_OF = "SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friendships WHERE state = 'friends' AND (a = ?1 OR b = ?1)";
 
 async function route(req, env, url) {
@@ -131,7 +152,7 @@ async function route(req, env, url) {
     return { handle, name, bio, ...(face && { face }) };
   }
   if (!profile) throw new HttpError(409, "Pick a handle first.");
-  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages"))
+  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages" || top === "groups"))
     throw new HttpError(403, `Your account is paused until ${new Date(profile.paused_until).toDateString()}. You can still read.`);
   // everyone I blocked or who blocked me: to each other, we are not here
   const hidden = new Set((await all(db, "SELECT CASE WHEN blocker = ?1 THEN blocked ELSE blocker END AS id FROM blocks WHERE blocker = ?1 OR blocked = ?1", me)).map((r) => r.id));
@@ -149,13 +170,14 @@ async function route(req, env, url) {
   // Leaving. The rows go, all of them (RULES.md, builders 7). Tables that point at members clear themselves.
   if (top === "me" && !arg && method === "DELETE") {
     await dropPhotos(env, "owner = ?", me);
+    await handOver(env, me);
     await run(db, "DELETE FROM members WHERE id = ?", me);
     return { ok: true };
   }
 
   if (top === "feed" && method === "GET") {
     const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
-    const rows = await all(db, `${POSTS} WHERE (p.author = ?1 OR p.author IN (${FRIENDS_OF})) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
+    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR p.author IN (${FRIENDS_OF}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
     return { posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
   }
 
@@ -168,7 +190,9 @@ async function route(req, env, url) {
       if (mine.length !== picked.length) throw new HttpError(400, "A photo didn't upload. Try again.");
     }
     const words = picked.length && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A post"); // photos can stand alone
-    const r = await run(db, "INSERT INTO posts (author, body, created_at) VALUES (?, ?, ?)", me, words, Date.now());
+    const group = body.group == null ? null : Number(body.group) || 0;
+    if (group !== null && !(await first(db, "SELECT 1 AS y FROM group_members WHERE group_id = ? AND member_id = ? AND state = 'in'", group, me))) throw new HttpError(404, "That group isn't here.");
+    const r = await run(db, "INSERT INTO posts (author, body, created_at, group_id) VALUES (?, ?, ?, ?)", me, words, Date.now(), group);
     if (picked.length) await db.batch(picked.map((id, i) => db.prepare("UPDATE photos SET post_id = ?, position = ? WHERE id = ?").bind(r.meta.last_row_id, i, id)));
     const rows = await all(db, `${POSTS} WHERE p.id = ?`, r.meta.last_row_id);
     return (await dress(db, me, rows, hidden))[0];
@@ -222,7 +246,7 @@ async function route(req, env, url) {
     if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
     const rel = await relation(db, me, m.id);
     const open = rel === "self" || rel === "friends";
-    const rows = open ? await all(db, `${POSTS} WHERE p.author = ? ORDER BY p.id DESC LIMIT ${PAGE}`, m.id) : [];
+    const rows = open ? await all(db, `${POSTS} WHERE p.author = ? AND p.group_id IS NULL ORDER BY p.id DESC LIMIT ${PAGE}`, m.id) : [];
     return { ...card(m), bio: m.bio, relation: rel, posts: await dress(db, me, rows, hidden) };
   }
 
@@ -258,6 +282,73 @@ async function route(req, env, url) {
     if (method === "POST" || method === "DELETE") return { relation: await relation(db, me, other.id) };
   }
 
+  // Groups. Small on purpose. You get in when someone inside who is your friend invites you and you say yes.
+  if (top === "groups" && !arg && method === "GET") {
+    const rows = await all(db, "SELECT g.id, g.name, x.state, m.handle, m.name AS by_name, m.face FROM group_members x JOIN groups g ON g.id = x.group_id JOIN members m ON m.id = x.invited_by WHERE x.member_id = ? AND x.state IN ('in', 'asked') ORDER BY g.name", me);
+    return {
+      groups: rows.filter((r) => r.state === "in").map((r) => ({ id: r.id, name: r.name })),
+      invites: rows.filter((r) => r.state === "asked").map((r) => ({ id: r.id, name: r.name, from: { handle: r.handle, name: r.by_name, ...(r.face && { face: r.face }) } })),
+    };
+  }
+  if (top === "groups" && !arg && method === "POST") {
+    await slowDown(db, "groups", "groups", "owner", me);
+    const name = text(body.name, MAX_GROUP_NAME, "A group name"), now = Date.now();
+    const r = await run(db, "INSERT INTO groups (name, owner, created_at) VALUES (?, ?, ?)", name, me, now);
+    await run(db, "INSERT INTO group_members (group_id, member_id, state, invited_by, created_at) VALUES (?, ?, 'in', ?, ?)", r.meta.last_row_id, me, me, now);
+    return { id: r.meta.last_row_id, name };
+  }
+  if (top === "groups" && arg) {
+    const g = await first(db, "SELECT g.id, g.name, g.owner, x.state FROM groups g JOIN group_members x ON x.group_id = g.id AND x.member_id = ? WHERE g.id = ?", me, Number(arg) || 0);
+    if (!g || g.state === "no") throw new HttpError(404, "That group isn't here.");
+    const inside = g.state === "in", gone = new HttpError(404, "That group isn't here.");
+    // an invited person can only say yes or no
+    if (sub === "join" && method === "POST") { if (g.state === "asked") await run(db, "UPDATE group_members SET state = 'in', created_at = ? WHERE group_id = ? AND member_id = ?", Date.now(), g.id, me); return { ok: true }; }
+    if (sub === "members" && subId && method === "DELETE") { // leave, say no, or (the owner) take someone out
+      const who = await first(db, "SELECT id FROM members WHERE handle = ?", subId.toLowerCase());
+      if (!who) throw new HttpError(404, "Nobody here by that name.");
+      if (who.id === me) {
+        if (!inside) { await run(db, "UPDATE group_members SET state = 'no' WHERE group_id = ? AND member_id = ?", g.id, me); return { ok: true }; }
+        if (g.owner === me) { // the owner leaving passes it on, or closes it if they were the last
+          const next = await first(db, "SELECT member_id FROM group_members WHERE group_id = ? AND state = 'in' AND member_id != ? ORDER BY created_at LIMIT 1", g.id, me);
+          if (!next) { await closeGroup(env, g.id); return { ok: true, closed: true }; }
+          await run(db, "UPDATE groups SET owner = ? WHERE id = ?", next.member_id, g.id);
+        }
+      } else if (!inside || g.owner !== me) throw new HttpError(403, "Only the person who started the group can take someone out.");
+      await run(db, "DELETE FROM group_members WHERE group_id = ? AND member_id = ?", g.id, who.id);
+      return { ok: true };
+    }
+    if (!inside) throw gone;
+    if (!sub && method === "GET") {
+      const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
+      const people = await all(db, "SELECT x.state, m.id, m.handle, m.name, m.face FROM group_members x JOIN members m ON m.id = x.member_id WHERE x.group_id = ? ORDER BY x.created_at", g.id);
+      const rows = await all(db, `${POSTS} WHERE p.group_id = ?2 AND ${NOT_BLOCKED} AND p.id < ?3 ORDER BY p.id DESC LIMIT ${PAGE}`, me, g.id, before);
+      const shown = people.filter((x) => !hidden.has(x.id));
+      return { id: g.id, name: g.name, mine: g.owner === me, owner: shown.filter((x) => x.id === g.owner).map(card)[0] ?? null,
+        members: shown.filter((x) => x.state === "in").map(card), invited: shown.filter((x) => x.state !== "in").map(card),
+        posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
+    }
+    if (!sub && method === "PUT") {
+      if (g.owner !== me) throw new HttpError(403, "Only the person who started the group can rename it.");
+      const name = text(body.name, MAX_GROUP_NAME, "A group name");
+      await run(db, "UPDATE groups SET name = ? WHERE id = ?", name, g.id);
+      return { id: g.id, name };
+    }
+    if (!sub && method === "DELETE") {
+      if (g.owner !== me) throw new HttpError(403, "Only the person who started the group can close it.");
+      await closeGroup(env, g.id);
+      return { ok: true };
+    }
+    if (sub === "members" && subId && method === "POST") { // invite one of your own friends
+      const who = await first(db, "SELECT id FROM members WHERE handle = ?", subId.toLowerCase());
+      if (!who || hidden.has(who.id) || (await relation(db, me, who.id)) !== "friends") throw new HttpError(404, "You can only invite your friends.");
+      const { n } = await first(db, "SELECT COUNT(*) AS n FROM group_members WHERE group_id = ? AND state != 'no'", g.id);
+      if (n >= MAX_GROUP) throw new HttpError(400, `A group holds up to ${MAX_GROUP} people. Cove is for small circles.`);
+      await slowDown(db, "invites", "group_members", "invited_by", me);
+      await run(db, "INSERT OR IGNORE INTO group_members (group_id, member_id, state, invited_by, created_at) VALUES (?, ?, 'asked', ?, ?)", g.id, who.id, me, Date.now()); // a 'no' row stays a no
+      return { ok: true };
+    }
+  }
+
   // Photos. The page shrinks them to JPEG first, which also strips where they were taken.
   if (top === "photos" && !arg && method === "POST") {
     await slowDown(db, "photos", "photos", "owner", me);
@@ -290,8 +381,9 @@ async function route(req, env, url) {
     const likes = await all(db, "SELECT l.created_at AS at, l.member_id AS who, m.handle, m.name, m.face, p.id AS post_id, p.body FROM likes l JOIN posts p ON p.id = l.post_id JOIN members m ON m.id = l.member_id WHERE p.author = ?1 AND l.member_id != ?1 AND l.created_at > ?2 ORDER BY l.created_at DESC LIMIT 40", me, since);
     const replies = await all(db, "SELECT c.created_at AS at, c.author AS who, m.handle, m.name, m.face, p.id AS post_id, c.body FROM comments c JOIN posts p ON p.id = c.post_id JOIN members m ON m.id = c.author WHERE p.author = ?1 AND c.author != ?1 AND c.created_at > ?2 ORDER BY c.id DESC LIMIT 40", me, since);
     const yeses = await all(db, "SELECT f.since AS at, m.id AS who, m.handle, m.name, m.face FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.state = 'friends' AND f.requested_by = ?1 AND f.since > ?2 ORDER BY f.since DESC LIMIT 40", me, since);
+    const pals = new Set((await all(db, FRIENDS_OF, me)).map((r) => Object.values(r)[0])); // someone in a group with you who isn't a friend doesn't ping you
     const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r }))]
-      .filter((r) => !hidden.has(r.who)).sort((x, y) => y.at - x.at).slice(0, 40)
+      .filter((r) => !hidden.has(r.who) && pals.has(r.who)).sort((x, y) => y.at - x.at).slice(0, 40)
       .map((r) => ({ kind: r.kind, at: r.at, who: card(r), fresh: r.at > profile.seen_at, ...(r.body && { words: cut(r.body) }), ...(r.post_id && { post: r.post_id }) }));
     return { items, fresh: items.some((i) => i.fresh) };
   }
@@ -395,7 +487,7 @@ async function route(req, env, url) {
         db.prepare("DELETE FROM messages WHERE id = ?").bind(Number(r.target_id)), close("kind = 'message' AND target_id = ?", r.target_id)]);
       else if (body.action === "pause") await db.batch([
         db.prepare("UPDATE members SET paused_until = ? WHERE id = ?").bind(Date.now() + WEEK, r.about), close("id = ?", r.id)]);
-      else if (body.action === "expel") await dropPhotos(env, "owner = ?", r.about).then(() => db.batch([ // the account and everything it wrote
+      else if (body.action === "expel") await dropPhotos(env, "owner = ?", r.about).then(() => handOver(env, r.about)).then(() => db.batch([ // the account and everything it wrote
         close("about = ?", r.about), db.prepare("DELETE FROM members WHERE id = ?").bind(r.about)]));
       else throw new HttpError(400, "Pick dismiss, remove, pause or expel.");
       return { ok: true };
