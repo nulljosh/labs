@@ -179,7 +179,7 @@ function friendButton(p, redraw) {
     friends: () => go("DELETE", "Unfriend", true), self: () => null }[p.relation]();
 }
 const personRow = (p, ...right) => h("div", { class: "card row" }, face(p),
-  h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.handle}` }, p.name), h("div", { class: "at" }, `@${p.handle}`)), right);
+  h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.handle}` }, p.name), h("div", { class: "at" }, `@${p.handle}`)), h("div", { class: "end" }, right));
 
 async function friends() {
   const f = await api("GET", "/friends");
