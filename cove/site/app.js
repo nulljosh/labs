@@ -342,14 +342,14 @@ async function friends() {
     g.invites.length > 0 && [h("h2", {}, "You're invited"), g.invites.map((x) => h("div", { class: "card row" }, face(x.from),
       h("div", { class: "grow" }, h("div", { class: "who" }, x.name), h("div", { class: "at" }, `${x.from.name} invited you`)),
       h("div", { class: "end" }, h("button", { class: "btn", onclick: answer(x.id, true) }, "Join"), h("button", { class: "btn quiet", onclick: answer(x.id, false) }, "Not now"))))],
-    h("h2", {}, "Invite someone"), inviteBox(), openLinks,
-    h("h2", {}, "Coming up"), ev.events.map(eventRow), h("div", {}, h("a", { class: "btn quiet", href: "#/e/new" }, "Plan something")),
-    h("h2", {}, "Your groups"),
-    h("div", { class: "card stack" }, g.groups.map((x) => h("a", { class: "who grouplink", href: `#/g/${x.id}` }, x.name)), start),
     group("They asked to be friends", f.incoming, "incoming"),
     group("Your friends", f.friends, "friends"),
     group("You asked", f.requested, "requested"),
-    !f.incoming.length && !f.friends.length && !f.requested.length && h("p", { class: "caught" }, "No friends here yet. Search for someone you know."));
+    !f.incoming.length && !f.friends.length && !f.requested.length && h("p", { class: "caught" }, "No friends here yet. Search for someone you know."),
+    h("h2", {}, "Your groups"),
+    h("div", { class: "card stack" }, g.groups.map((x) => h("a", { class: "who grouplink", href: `#/g/${x.id}` }, x.name)), start),
+    h("h2", {}, "Coming up"), ev.events.map(eventRow), h("div", {}, h("a", { class: "btn quiet", href: "#/e/new" }, "Plan something")),
+    h("h2", {}, "Invite someone"), inviteBox(), openLinks);
 }
 
 // ---------- events ----------
