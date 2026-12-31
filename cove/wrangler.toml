@@ -1,0 +1,17 @@
+name = "cove"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "site"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+AUTH_URL = "https://api.jaybulb.com"
+
+# Filled in on first deploy: wrangler d1 create cove
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "cove"
+# database_id = ""
