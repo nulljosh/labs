@@ -933,3 +933,18 @@ test("search finds posts, but only ones you could already see", async () => {
   await ana("POST", "/blocks/ben");
   assert.deepEqual(await find(ben, "sourdough"), []);
 });
+
+test("one pinned post sits at the top of your own page", async () => {
+  const { ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const a = await ana("POST", "/posts", { body: "Old but important" }), b = await ana("POST", "/posts", { body: "Middle" }), c = await ana("POST", "/posts", { body: "Newest" });
+  const page = async (who) => (await who("GET", "/members/ana")).posts.map((p) => [p.id, !!p.pinned]);
+  assert.equal((await ben("PUT", `/posts/${a.id}/pin`)).status, 404, "not his post");
+  assert.equal((await ana("PUT", `/posts/${a.id}/pin`)).status, 200);
+  assert.deepEqual(await page(ben), [[a.id, true], [c.id, false], [b.id, false]]);
+  await ana("PUT", `/posts/${b.id}/pin`);
+  assert.deepEqual(await page(ana), [[b.id, true], [c.id, false], [a.id, false]], "only one at a time");
+  assert.deepEqual((await ben("GET", "/feed")).posts.map((p) => p.id), [c.id, b.id, a.id], "the feed stays newest first");
+  await ana("DELETE", `/posts/${b.id}/pin`);
+  assert.deepEqual(await page(ben), [[c.id, false], [b.id, false], [a.id, false]]);
+});
