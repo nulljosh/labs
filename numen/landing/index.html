@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Numen. A calculator that keeps its work.</title>
+<meta name="description" content="A free-form calculator on an infinite canvas. Write expressions anywhere, link one result into another, and every dependent number recalculates as you edit.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Numen. A calculator that keeps its work.">
+<meta property="og:description" content="Write expressions anywhere on a canvas, link results together, and watch everything downstream recalculate.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://numen.jaybulb.com/">
+<link rel="canonical" href="https://numen.jaybulb.com/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="hero.css?v=2">
+<script src="landing.js" defer></script>
+</head>
+<body>
+
+<header class="nav" aria-label="Site">
+  <nav class="nav-links" aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#get">Get it</a>
+  </nav>
+  <a class="nav-brand" href="#top" aria-label="Numen home"><img src="icon.svg" alt="" width="28" height="28"><span>Numen</span></a>
+  <div class="nav-end">
+    <a class="nav-get" href="https://github.com/nulljosh/numen">Source</a>
+    <a class="btn btn-solid" href="/app">Open Numen</a>
+  </div>
+</header>
+
+<!-- Art, dithered to halftone dots by hand from public domain works via Wikimedia Commons: Albrecht Durer,
+     Melencolia I (engraving), Raphael, The School of Athens (Vatican), and the Portrait of Luca Pacioli
+     attributed to Jacopo de' Barbari (Capodimonte). -->
+<main id="top">
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true" inert><div class="nwall" id="nwall"></div></div>
+  <div class="wrap center hero-copy">
+    <p class="label">Numen, a calculator on a canvas</p>
+    <h1 class="hero-h1">A calculator that keeps its work.</h1>
+    <p class="lead">Link one result into the next and the whole chain recomputes.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="/app">Open Numen</a>
+      <a class="btn btn-ghost" href="#features">See what it does</a>
+    </div>
+    <p class="fine">Free in the browser. No account, nothing leaves your device.</p>
+  </div>
+
+</section>
+
+<section class="band" id="features">
+  <div class="band-head">
+    <div class="art band-art" style="--img: url(art/athens.png)" aria-hidden="true"></div>
+    <div class="band-copy reveal">
+      <p class="label">For the sums you do more than once</p>
+      <h2>Numbers that remember</h2>
+      <p>Write a sum anywhere. Point the next one at it. Change the first and everything after it follows.</p>
+    </div>
+  </div>
+  <div class="frows">
+    <article class="frow reveal"><div class="art" style="--img: url(art/euclid.png)" aria-hidden="true"></div><div><p class="label">Links</p><h3>Linked numbers</h3><p>Click any result to drop a live reference into what you are typing. Edit the source and the chain recomputes.</p></div></article>
+    <article class="frow reveal"><div class="art" style="--img: url(art/pacioli.png)" aria-hidden="true"></div><div><p class="label">Canvas</p><h3>An infinite canvas</h3><p>Click empty space to start a sum, then drag it where it belongs. Nothing scrolls off into history.</p></div></article>
+  </div>
+  <div class="cells">
+    <article class="cell reveal"><p class="label">Labels</p><h3>Name everything</h3><p>Give each number a name, so the page still makes sense next week.</p></article>
+    <article class="cell reveal"><p class="label">Graphs</p><h3>Plot any x</h3><p>Put an x in a sum and plot it. The curve redraws as its inputs change.</p></article>
+    <article class="cell reveal"><p class="label">Offline</p><h3>Yours alone</h3><p>Runs in the browser and saves on your device. No account, no network.</p></article>
+  </div>
+</section>
+
+<section class="sec" id="get">
+  <div class="wrap center">
+    <p class="label reveal">Get it</p>
+    <h2 class="reveal">Open it anywhere</h2>
+    <p class="body reveal">The web app installs to your dock, Start menu or home screen from the browser, and works offline.</p>
+    <div class="plat-row">
+      <div class="reveal"><small>Any browser</small><b>Web</b><p>An example is already on the canvas.</p><a class="btn btn-solid" href="/app">Open Numen</a></div>
+      <div class="reveal"><small>Windows, Linux, Android</small><b>Install</b><p>Open it in Chrome or Edge, then Install from the address bar or menu.</p><a class="btn btn-ghost" href="/app">Open and install</a></div>
+      <div class="reveal"><small>Free and open source</small><b>Source</b><p>Its own parser, a SwiftUI app and a Kotlin port.</p><a class="btn btn-ghost" href="https://github.com/nulljosh/numen">GitHub</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What is Numen?</summary><p>A free-form calculator on an infinite canvas. Write expressions anywhere.</p></details><details><summary>What does linking do?</summary><p>You can link one result into another, and every dependent number recalculates as you edit.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Numen?", "acceptedAnswer": {"@type": "Answer", "text": "A free-form calculator on an infinite canvas. Write expressions anywhere."}}, {"@type": "Question", "name": "What does linking do?", "acceptedAnswer": {"@type": "Answer", "text": "You can link one result into another, and every dependent number recalculates as you edit."}}]}</script></section>
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand"><img src="icon.svg" alt="" width="40" height="40"><b>Numen</b><p>A calculator that keeps its work.</p></div>
+    <nav class="foot-cols" aria-label="Footer">
+      <div><p class="label">Numen</p><a href="/app">Open Numen</a><a href="#features">Features</a><a href="#get">Get it</a></div>
+      <div><p class="label">Source</p><a href="https://github.com/nulljosh/numen">GitHub</a><a href="https://github.com/nulljosh/numen/blob/main/WHITEPAPER.md">Whitepaper</a><a href="/privacy">Privacy</a></div>
+      <div><p class="label">More</p><a href="mailto:info@jaybulb.com?subject=Numen">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
+    </nav>
+  </div>
+  <div class="word-band" aria-hidden="true"><canvas class="word-canvas"></canvas></div>
+  <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT License &middot; <a href="/privacy">Privacy</a></p>
+</footer>
+
+<script src="parse.js"></script>
+<script src="hero.js?v=2"></script>
+<script src="footer-band.js" defer></script>
+</body>
+</html>
