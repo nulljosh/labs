@@ -288,6 +288,28 @@ const personRow = (p, ...right) => h("div", { class: "card row" }, face(p),
 // Your own pick. The friend isn't told, and nobody else sees the list.
 const closeButton = (p) => h("button", { class: `link ${p.close ? "on" : ""}`, "aria-pressed": String(!!p.close), title: "Close friends see the posts you mark for them", onclick: act(async () => { await api(p.close ? "DELETE" : "PUT", `/close/${p.handle}`); route(); }) }, p.close ? "Close friend" : "Make close");
 
+// ---------- invite links ----------
+const inviteBox = () => {
+  const out = h("div", { class: "stack" });
+  return h("div", { class: "card stack" },
+    h("p", { class: "note" }, "A link works once, for a week. Whoever opens it and says yes becomes your friend, so send it to one person you know."),
+    out, h("div", {}, h("button", { class: "btn quiet", onclick: act(async () => {
+      const made = await api("POST", "/invites"), url = `${location.origin}/#/i/${made.token}`;
+      const field = h("input", { readonly: true, value: url, "aria-label": "Your invite link", onfocus: (e) => e.target.select() });
+      out.replaceChildren(h("div", { class: "reply-box" }, field, h("button", { class: "btn", type: "button", onclick: async (e) => { try { await navigator.clipboard.writeText(url); } catch { field.select(); document.execCommand("copy"); } e.target.textContent = "Copied"; } }, "Copy")),
+        h("p", { class: "note" }, "Copy it now. It isn't shown again."));
+    }) }, "Make an invite link")));
+};
+async function invitePage(tokenText) {
+  delete sessionStorage.coveInvite;
+  const inv = await api("GET", `/invites/${tokenText}`);
+  return shell("friends", h("section", { class: "card stack center invite" }, face(inv.from, "big"),
+    h("h1", {}, inv.already ? `You and ${inv.from.name} are already friends` : `${inv.from.name} wants to be friends`),
+    !inv.already && h("p", { class: "note" }, "Friends see each other's posts. Nobody else does."),
+    h("div", { class: "end center" }, inv.already ? h("a", { class: "btn", href: `#/u/${inv.from.handle}` }, "See their page")
+      : [h("button", { class: "btn", onclick: act(async () => { await api("POST", `/invites/${tokenText}`); location.hash = `#/u/${inv.from.handle}`; }) }, "Be friends"), h("a", { class: "btn quiet", href: "#/" }, "Not now")])));
+}
+
 async function friends() {
   const f = await api("GET", "/friends");
   const group = (title, list, relation) => list.length > 0 && [h("h2", {}, title), list.map((p) => personRow(p, [relation === "friends" && closeButton(p), friendButton({ ...p, relation }, route)]))];
@@ -302,7 +324,9 @@ async function friends() {
     out.replaceChildren(...(people.length ? people.map((p) => personRow(p, friendButton(p, look))) : [h("p", { class: "caught" }, "Nobody by that name yet.")]));
   };
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => look().catch((e) => say(e.message)), 200); });
-  const [g, ev] = await Promise.all([api("GET", "/groups"), api("GET", "/events")]);
+  const [g, ev, inv] = await Promise.all([api("GET", "/groups"), api("GET", "/events"), api("GET", "/invites")]);
+  const openLinks = inv.links.map((l) => h("div", { class: "card row" }, h("div", { class: "grow" }, h("div", { class: "who" }, "Invite link"), h("div", { class: "at" }, `Made ${ago(l.at)}, not used yet`)),
+    h("button", { class: "link", onclick: act(async () => { await api("DELETE", `/invites/${l.id}`); route(); }) }, "Cancel link")));
   const answer = (id, yes) => act(async () => { await api(yes ? "POST" : "DELETE", yes ? `/groups/${id}/join` : `/groups/${id}/members/${me.handle}`); yes ? (location.hash = `#/g/${id}`) : route(); });
   const start = h("form", { class: "reply-box", onsubmit: act(async (e) => { const made = await api("POST", "/groups", { name: e.target.name.value }); location.hash = `#/g/${made.id}`; }) },
     h("input", { name: "name", placeholder: "Start a group: name it", maxlength: 40, required: true, "aria-label": "Name a new group" }), h("button", { class: "btn quiet" }, "Start"));
@@ -310,6 +334,7 @@ async function friends() {
     g.invites.length > 0 && [h("h2", {}, "You're invited"), g.invites.map((x) => h("div", { class: "card row" }, face(x.from),
       h("div", { class: "grow" }, h("div", { class: "who" }, x.name), h("div", { class: "at" }, `${x.from.name} invited you`)),
       h("div", { class: "end" }, h("button", { class: "btn", onclick: answer(x.id, true) }, "Join"), h("button", { class: "btn quiet", onclick: answer(x.id, false) }, "Not now"))))],
+    h("h2", {}, "Invite someone"), inviteBox(), openLinks,
     h("h2", {}, "Coming up"), ev.events.map(eventRow), h("div", {}, h("a", { class: "btn quiet", href: "#/e/new" }, "Plan something")),
     h("h2", {}, "Your groups"),
     h("div", { class: "card stack" }, g.groups.map((x) => h("a", { class: "who grouplink", href: `#/g/${x.id}` }, x.name)), start),
@@ -521,7 +546,7 @@ async function route() {
   try {
     const [asks, fresh, mail, circles, plans] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages"), api("GET", "/groups"), api("GET", "/events")]);
     shell.waiting = asks.incoming.length > 0 || circles.invites.length > 0 || plans.asking; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
-    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? await profile(arg) : await home();
+    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? await profile(arg) : await home();
     const y = scrollY;
     app.replaceChildren(view);
     scrollTo(0, page === "chat" && arg ? document.body.scrollHeight : route.last === location.hash ? y : 0);
@@ -537,8 +562,11 @@ async function start() {
   try {
     const who = await api("GET", "/me");
     if (who.new) { me = null; return welcome(); }
-    me = who; route();
+    me = who;
+    if (sessionStorage.coveInvite && !location.hash.startsWith("#/i/")) location.hash = `#/i/${sessionStorage.coveInvite}`; // came in by a link, then signed up
+    route();
   } catch (e) { if (e.status === 401) { delete localStorage.coveDev; await sb.auth.signOut?.(); } door(); }
 }
+if (/^#\/i\/[0-9a-f]{32}$/.test(location.hash)) sessionStorage.coveInvite = location.hash.slice(4); // keep it through sign-in
 addEventListener("hashchange", route);
 start();

@@ -6,7 +6,7 @@ const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_NOT
 const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
-const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY], groups: [10, DAY], invites: [60, DAY], events: [10, DAY] };
+const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY], groups: [10, DAY], invites: [60, DAY], events: [10, DAY], links: [10, DAY] };
 const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4, MAX_GROUP = 50, MAX_GROUP_NAME = 40, MAX_TITLE = 80, MAX_PLACE = 120;
 
 class HttpError extends Error {
@@ -37,6 +37,7 @@ async function whoami(req, env) {
   return String(user.id);
 }
 
+const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t))))].map((x) => x.toString(16).padStart(2, "0")).join("");
 const pair = (x, y) => (x < y ? [x, y] : [y, x]);
 const text = (v, max, what) => {
   const s = typeof v === "string" ? v.trim() : "";
@@ -63,7 +64,7 @@ async function relation(db, me, other) {
 async function slowDown(db, what, table, col, me) {
   const [max, span] = LIMITS[what];
   const { n } = await first(db, `SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = ? AND created_at > ?`, me, Date.now() - span);
-  if (n >= max) throw new HttpError(429, `That's a lot of ${what === "asks" ? "friend requests" : what === "groups" ? "new groups" : what === "events" ? "new events" : what} for one ${span === HOUR ? "hour" : "day"}. Come back to it later.`);
+  if (n >= max) throw new HttpError(429, `That's a lot of ${what === "asks" ? "friend requests" : what === "groups" ? "new groups" : what === "events" ? "new events" : what === "links" ? "invite links" : what} for one ${span === HOUR ? "hour" : "day"}. Come back to it later.`);
 }
 
 // The one place a post is checked for who may see it. Missing and hidden look the same.
@@ -177,7 +178,7 @@ async function route(req, env, url) {
     return { handle, name, bio, ...(face && { face }) };
   }
   if (!profile) throw new HttpError(409, "Pick a handle first.");
-  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages" || top === "groups" || (top === "events" && !sub)))
+  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages" || top === "groups" || top === "invites" || (top === "events" && !sub)))
     throw new HttpError(403, `Your account is paused until ${new Date(profile.paused_until).toDateString()}. You can still read.`);
   // everyone I blocked or who blocked me: to each other, we are not here
   const hidden = new Set((await all(db, "SELECT CASE WHEN blocker = ?1 THEN blocked ELSE blocker END AS id FROM blocks WHERE blocker = ?1 OR blocked = ?1", me)).map((r) => r.id));
@@ -278,6 +279,35 @@ async function route(req, env, url) {
     return { ...card(m), bio: m.bio, relation: rel, posts: await dress(db, me, rows, hidden) };
   }
 
+  // Invite links. Handing someone your link is your yes; opening it and agreeing is theirs. One use, one week.
+  if (top === "invites" && !arg && method === "GET") {
+    return { links: (await all(db, "SELECT id, created_at, expires_at FROM invite_links WHERE owner = ? AND expires_at > ? ORDER BY id DESC", me, Date.now())).map((r) => ({ id: r.id, at: r.created_at, until: r.expires_at })) };
+  }
+  if (top === "invites" && !arg && method === "POST") {
+    await run(db, "DELETE FROM invite_links WHERE expires_at <= ?", Date.now());
+    await slowDown(db, "links", "invite_links", "owner", me);
+    const token = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""), now = Date.now();
+    const r = await run(db, "INSERT INTO invite_links (hash, owner, created_at, expires_at) VALUES (?, ?, ?, ?)", await sha(token), me, now, now + 7 * DAY);
+    return { id: r.meta.last_row_id, token, at: now, until: now + 7 * DAY }; // the only time the link itself is shown
+  }
+  if (top === "invites" && arg && method === "DELETE") {
+    await run(db, "DELETE FROM invite_links WHERE id = ? AND owner = ?", Number(arg) || 0, me);
+    return { ok: true };
+  }
+  if (top === "invites" && arg && (method === "GET" || method === "POST")) {
+    const shut = new HttpError(404, "This invite isn't open any more.");
+    const link = await first(db, "SELECT l.id, l.owner, m.handle, m.name, m.face FROM invite_links l JOIN members m ON m.id = l.owner WHERE l.hash = ? AND l.expires_at > ?", await sha(arg), Date.now());
+    if (!link || hidden.has(link.owner)) throw shut;
+    if (link.owner === me) throw new HttpError(400, "That's your own link. Send it to a friend.");
+    const [a, b] = pair(me, link.owner);
+    const row = await first(db, "SELECT state, requested_by FROM friendships WHERE a = ? AND b = ?", a, b);
+    if ((row?.state === "no" || row?.state === "no-quiet") && row.requested_by === me) throw shut; // they already said no to you; a passed-along link doesn't undo that
+    if (method === "GET") return { from: card(link), already: row?.state === "friends" };
+    if (!row) await run(db, "INSERT INTO friendships (a, b, state, requested_by, created_at, since) VALUES (?, ?, 'friends', ?, ?, ?)", a, b, link.owner, Date.now(), Date.now());
+    else if (row.state !== "friends") await run(db, "UPDATE friendships SET state = 'friends', since = ? WHERE a = ? AND b = ?", Date.now(), a, b);
+    await run(db, "DELETE FROM invite_links WHERE id = ?", link.id); // used up
+    return { ok: true, friend: card(link) };
+  }
   if (top === "close" && arg && (method === "PUT" || method === "DELETE")) { // pick, or unpick, a close friend. They aren't told either way.
     const other = await first(db, "SELECT id FROM members WHERE handle = ?", arg.toLowerCase());
     if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only pick from your friends.");
