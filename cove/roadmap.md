@@ -9,10 +9,10 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Posts, likes shown as names, replies
 - [x] Friends-only feed, newest first, "all caught up"
 - [x] Find people by name or handle
+- [x] Block a person: neither can find, ask or see the other
+- [x] Report a post, reply or person, and a reading room where staff dismiss, remove, pause or remove the account
 
 ## Before anyone real signs up
-- [ ] Block a person (they can't find you, ask you, or see you)
-- [ ] Report a post, reply or person, and a page for the person who reads reports
 - [ ] Limits on how fast one account can post, reply and send requests
 - [ ] Delete my account and take my posts with me (one file)
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live

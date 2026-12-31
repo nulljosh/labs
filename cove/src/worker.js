@@ -2,7 +2,9 @@
 // RULES.md binds this file: only friends see posts, no counts of people, newest first.
 
 const HANDLE = /^[a-z0-9_]{3,20}$/;
-const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, PAGE = 30;
+const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_NOTE = 500, PAGE = 30;
+const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
+const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -61,11 +63,11 @@ async function visiblePost(db, me, id) {
 }
 
 // Posts with the names of who liked them and their replies. Names, never numbers.
-async function dress(db, me, rows) {
+async function dress(db, me, rows, hidden = new Set()) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id), marks = ids.map(() => "?").join(",");
-  const likes = await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids);
-  const replies = await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids);
+  const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
+  const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
   return rows.map((r) => ({
     id: r.id, body: r.body, at: r.created_at, author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me),
@@ -84,7 +86,8 @@ async function route(req, env, url) {
   const body = method === "POST" || method === "PUT" ? await req.json().catch(() => ({})) : {};
   const profile = await first(db, "SELECT * FROM members WHERE id = ?", me);
 
-  if (top === "me" && method === "GET") return profile ? { ...card(profile), bio: profile.bio } : { new: true };
+  const staff = (env.STAFF || "").split(",").map((x) => x.trim()).filter(Boolean).includes(me);
+  if (top === "me" && method === "GET") return profile ? { ...card(profile), bio: profile.bio, ...(staff && { staff: true }) } : { new: true };
   if (top === "me" && method === "PUT") {
     const handle = String(body.handle ?? profile?.handle ?? "").trim().toLowerCase();
     if (!HANDLE.test(handle)) throw new HttpError(400, "A handle is 3 to 20 letters, numbers or underscores.");
@@ -97,17 +100,21 @@ async function route(req, env, url) {
     return { handle, name, bio };
   }
   if (!profile) throw new HttpError(409, "Pick a handle first.");
+  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends"))
+    throw new HttpError(403, `Your account is paused until ${new Date(profile.paused_until).toDateString()}. You can still read.`);
+  // everyone I blocked or who blocked me: to each other, we are not here
+  const hidden = new Set((await all(db, "SELECT CASE WHEN blocker = ?1 THEN blocked ELSE blocker END AS id FROM blocks WHERE blocker = ?1 OR blocked = ?1", me)).map((r) => r.id));
 
   if (top === "feed" && method === "GET") {
     const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
     const rows = await all(db, `${POSTS} WHERE (p.author = ?1 OR p.author IN (${FRIENDS_OF})) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
-    return { posts: await dress(db, me, rows), more: rows.length === PAGE };
+    return { posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
   }
 
   if (top === "posts" && !arg && method === "POST") {
     const r = await run(db, "INSERT INTO posts (author, body, created_at) VALUES (?, ?, ?)", me, text(body.body, MAX_POST, "A post"), Date.now());
     const rows = await all(db, `${POSTS} WHERE p.id = ?`, r.meta.last_row_id);
-    return (await dress(db, me, rows))[0];
+    return (await dress(db, me, rows, hidden))[0];
   }
   if (top === "posts" && arg) {
     const post = await visiblePost(db, me, arg);
@@ -141,16 +148,16 @@ async function route(req, env, url) {
     const q = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/[%_\\]/g, "\\$&");
     if (q.length < 2) return { people: [] };
     const rows = await all(db, "SELECT id, handle, name FROM members WHERE (handle LIKE ?1 ESCAPE '\\' OR lower(name) LIKE ?1 ESCAPE '\\') AND id != ?2 ORDER BY handle LIMIT 20", `%${q}%`, me);
-    return { people: await Promise.all(rows.map(async (r) => ({ ...card(r), relation: await relation(db, me, r.id) }))) };
+    return { people: await Promise.all(rows.filter((r) => !hidden.has(r.id)).map(async (r) => ({ ...card(r), relation: await relation(db, me, r.id) }))) };
   }
 
   if (top === "members" && arg && method === "GET") {
     const m = await first(db, "SELECT * FROM members WHERE handle = ?", arg.toLowerCase());
-    if (!m) throw new HttpError(404, "Nobody here by that name.");
+    if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
     const rel = await relation(db, me, m.id);
     const open = rel === "self" || rel === "friends";
     const rows = open ? await all(db, `${POSTS} WHERE p.author = ? ORDER BY p.id DESC LIMIT ${PAGE}`, m.id) : [];
-    return { ...card(m), bio: m.bio, relation: rel, posts: await dress(db, me, rows) };
+    return { ...card(m), bio: m.bio, relation: rel, posts: await dress(db, me, rows, hidden) };
   }
 
   if (top === "friends" && !arg && method === "GET") {
@@ -163,7 +170,7 @@ async function route(req, env, url) {
   }
   if (top === "friends" && arg) {
     const other = await first(db, "SELECT id FROM members WHERE handle = ?", arg.toLowerCase());
-    if (!other) throw new HttpError(404, "Nobody here by that name.");
+    if (!other || hidden.has(other.id)) throw new HttpError(404, "Nobody here by that name.");
     if (other.id === me) throw new HttpError(400, "That's you.");
     const [a, b] = pair(me, other.id);
     if (method === "POST") { // ask, or say yes if they already asked
@@ -175,6 +182,72 @@ async function route(req, env, url) {
     if (method === "DELETE") { // unfriend, take back a request, or say no
       await run(db, "DELETE FROM friendships WHERE a = ? AND b = ?", a, b);
       return { relation: "none" };
+    }
+  }
+
+  if (top === "blocks" && !arg && method === "GET") {
+    return { blocked: (await all(db, "SELECT m.handle, m.name FROM blocks b JOIN members m ON m.id = b.blocked WHERE b.blocker = ? ORDER BY m.name", me)).map(card) };
+  }
+  if (top === "blocks" && arg) {
+    const other = await first(db, "SELECT id FROM members WHERE handle = ?", arg.toLowerCase());
+    const mine = other && (await first(db, "SELECT 1 AS y FROM blocks WHERE blocker = ? AND blocked = ?", me, other.id));
+    if (!other || (hidden.has(other.id) && !mine)) throw new HttpError(404, "Nobody here by that name.");
+    if (other.id === me) throw new HttpError(400, "That's you.");
+    const [a, b] = pair(me, other.id);
+    if (method === "POST") { // blocking also ends the friendship and any request
+      await db.batch([
+        db.prepare("INSERT OR IGNORE INTO blocks (blocker, blocked, created_at) VALUES (?, ?, ?)").bind(me, other.id, Date.now()),
+        db.prepare("DELETE FROM friendships WHERE a = ? AND b = ?").bind(a, b),
+      ]);
+      return { ok: true };
+    }
+    if (method === "DELETE") { await run(db, "DELETE FROM blocks WHERE blocker = ? AND blocked = ?", me, other.id); return { ok: true }; }
+  }
+
+  if (top === "reports" && !arg && method === "POST") {
+    if (!REASONS.includes(body.reason)) throw new HttpError(400, "Pick a reason.");
+    const note = typeof body.note === "string" ? body.note.trim() : "";
+    if (note.length > MAX_NOTE) throw new HttpError(400, `Keep the note under ${MAX_NOTE} characters.`);
+    let target, about; // you can only report what you can see
+    if (body.kind === "post") { const p = await visiblePost(db, me, body.id); target = p.id; about = p.author; }
+    else if (body.kind === "reply") {
+      const c = await first(db, "SELECT id, post_id, author FROM comments WHERE id = ?", Number(body.id) || 0);
+      if (!c || hidden.has(c.author)) throw new HttpError(404, "That reply isn't here.");
+      await visiblePost(db, me, c.post_id); target = c.id; about = c.author;
+    } else if (body.kind === "member") {
+      const m = await first(db, "SELECT id FROM members WHERE handle = ?", String(body.handle || "").toLowerCase());
+      if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
+      target = m.id; about = m.id;
+    } else throw new HttpError(400, "Report a post, a reply or a person.");
+    if (about === me) throw new HttpError(400, "That's yours. You can just delete it.");
+    await run(db, "INSERT OR IGNORE INTO reports (reporter, kind, target_id, about, reason, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", me, body.kind, String(target), about, body.reason, note, Date.now());
+    return { ok: true };
+  }
+  // The reading room. Only the people named in STAFF get in; to everyone else it does not exist.
+  if (top === "reports" && staff) {
+    if (!arg && method === "GET") {
+      const rows = await all(db, `SELECT r.id, r.kind, r.target_id, r.reason, r.note, r.created_at, rm.handle AS r_handle, rm.name AS r_name, am.handle AS a_handle, am.name AS a_name,
+        CASE r.kind WHEN 'post' THEN (SELECT body FROM posts WHERE id = r.target_id) WHEN 'reply' THEN (SELECT body FROM comments WHERE id = r.target_id) END AS words
+        FROM reports r JOIN members rm ON rm.id = r.reporter LEFT JOIN members am ON am.id = r.about WHERE r.state = 'open' ORDER BY r.id LIMIT 100`);
+      return { reports: rows.map((r) => ({ id: r.id, kind: r.kind, reason: r.reason, note: r.note, at: r.created_at, from: { handle: r.r_handle, name: r.r_name },
+        about: r.a_handle ? { handle: r.a_handle, name: r.a_name } : null, words: r.words ?? null })) };
+    }
+    if (arg && method === "POST") {
+      const r = await first(db, "SELECT * FROM reports WHERE id = ? AND state = 'open'", Number(arg) || 0);
+      if (!r) throw new HttpError(404, "That report isn't open.");
+      const close = (where, ...args) => db.prepare(`UPDATE reports SET state = 'closed', resolution = ?, closed_at = ? WHERE state = 'open' AND ${where}`).bind(body.action, Date.now(), ...args);
+      if (body.action === "dismiss") await close("id = ?", r.id).run();
+      else if (body.action === "remove" && r.kind === "post") await db.batch([
+        db.prepare("DELETE FROM likes WHERE post_id = ?").bind(Number(r.target_id)), db.prepare("DELETE FROM comments WHERE post_id = ?").bind(Number(r.target_id)),
+        db.prepare("DELETE FROM posts WHERE id = ?").bind(Number(r.target_id)), close("kind = 'post' AND target_id = ?", r.target_id)]);
+      else if (body.action === "remove" && r.kind === "reply") await db.batch([
+        db.prepare("DELETE FROM comments WHERE id = ?").bind(Number(r.target_id)), close("kind = 'reply' AND target_id = ?", r.target_id)]);
+      else if (body.action === "pause") await db.batch([
+        db.prepare("UPDATE members SET paused_until = ? WHERE id = ?").bind(Date.now() + WEEK, r.about), close("id = ?", r.id)]);
+      else if (body.action === "expel") await db.batch([ // the account and everything it wrote
+        close("about = ?", r.about), db.prepare("DELETE FROM members WHERE id = ?").bind(r.about)]);
+      else throw new HttpError(400, "Pick dismiss, remove, pause or expel.");
+      return { ok: true };
     }
   }
 

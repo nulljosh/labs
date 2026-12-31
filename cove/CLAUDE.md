@@ -8,6 +8,8 @@ A friends-only social network. Read `SOUL.md` and `RULES.md` before changing any
 - Every post, like and reply goes through `visiblePost` or the friends-only feed query. Add new reads there, not beside it.
 - No counts of people in the API or the page. A test greps for them.
 - `roadmap.md` is the queue. The loop does the top item each pass.
-- Not deployed. RULES.md builders 8: no public sign-up until block and report work.
+- Blocks hide two people from each other both ways through the `hidden` set in `route`; any new place a person can show up has to check it.
+- Reports keep no copy of what was written (deleting deletes). Staff are the member ids in the `STAFF` var; locally, come in as `mod`.
+- Not deployed yet. Block and report work; limits and account deletion come first (see roadmap).
 
 Done means `node --test test/*.test.mjs` passes and the changed screen was looked at (`~/.claude/skills/ui/shot.swift` against `node dev.mjs`).

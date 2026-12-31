@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS members (
   handle TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   bio TEXT NOT NULL DEFAULT '',
+  paused_until INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL
 );
 -- One row per pair, a < b. state is 'pending' or 'friends'.
@@ -37,3 +38,27 @@ CREATE TABLE IF NOT EXISTS comments (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id, id);
+-- A block hides two people from each other, both ways.
+CREATE TABLE IF NOT EXISTS blocks (
+  blocker TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  blocked TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (blocker, blocked)
+);
+CREATE INDEX IF NOT EXISTS blocks_blocked ON blocks(blocked);
+-- kind is 'post', 'reply' or 'member'. No copy of what was written is kept here: if its author deletes it, it is gone.
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reporter TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  about TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  state TEXT NOT NULL DEFAULT 'open',
+  resolution TEXT,
+  created_at INTEGER NOT NULL,
+  closed_at INTEGER,
+  UNIQUE (reporter, kind, target_id)
+);
+CREATE INDEX IF NOT EXISTS reports_open ON reports(state, id);

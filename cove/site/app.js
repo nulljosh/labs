@@ -63,6 +63,33 @@ function say(msg) {
   setTimeout(() => t.remove(), 5000);
 }
 
+const REASONS = [["cruelty", "Threats, harassment or hate"], ["minors", "Sexual content involving a minor"], ["private", "Someone's private information"],
+  ["spam", "Spam or selling"], ["pretending", "Pretending to be someone else"], ["other", "Something else"]];
+// A small form that opens under whatever is being reported. A real person reads every one.
+function reportForm(target, close) {
+  const err = h("p", { class: "error", role: "alert" });
+  const form = h("form", { class: "report stack", onsubmit: act(async (e) => {
+    try {
+      await api("POST", "/reports", { ...target, reason: e.target.reason.value, note: e.target.note.value });
+      form.replaceChildren(h("p", { class: "note", role: "status" }, "Thanks. A real person will read this."));
+      setTimeout(close, 2500);
+    } catch (x) { err.textContent = x.message; }
+  }) },
+    h("label", {}, "What's wrong?", h("select", { name: "reason", required: true }, REASONS.map(([v, t]) => h("option", { value: v }, t)))),
+    h("label", {}, "Anything to add? (optional)", h("input", { name: "note", maxlength: 500 })),
+    err,
+    h("div", { class: "end" }, h("button", { class: "btn quiet", type: "button", onclick: close }, "Cancel"), h("button", { class: "btn" }, "Send report")));
+  return form;
+}
+// a "Report" link that opens and closes that form inside `slot`
+function reportLink(target, slot, label = "Report") {
+  return h("button", { class: "link", type: "button", onclick: () => {
+    if (slot.firstChild) return slot.replaceChildren();
+    slot.replaceChildren(reportForm(target, () => slot.replaceChildren()));
+    slot.querySelector("select").focus();
+  } }, label);
+}
+
 // ---------- front door ----------
 function door() {
   const err = h("p", { class: "error", role: "alert" });
@@ -126,12 +153,14 @@ function shell(here, ...content) {
         link("#/", "Home", "home"),
         link("#/friends", "Friends", "friends", shell.waiting),
         link("#/find", "Find", "find"),
+        me.staff && link("#/reports", "Reports", "reports"),
         link(`#/u/${me.handle}`, "Me", "me")))),
     h("main", {}, content));
 }
 
 // ---------- posts ----------
 function postCard(p, redraw) {
+  const slot = h("div", {});
   const replyBox = h("form", { class: "reply-box", onsubmit: act(async (e) => {
     const body = e.target.body.value.trim(); if (!body) return;
     await api("POST", `/posts/${p.id}/replies`, { body }); redraw();
@@ -142,12 +171,15 @@ function postCard(p, redraw) {
     h("p", { class: "body" }, p.body),
     h("div", { class: "acts" },
       h("button", { class: `link ${p.liked ? "on" : ""}`, "aria-pressed": String(p.liked), onclick: act(async () => { await api(p.liked ? "DELETE" : "POST", `/posts/${p.id}/like`); redraw(); }) }, p.liked ? "Liked" : "Like"),
-      p.mine && h("button", { class: "link push", onclick: act(async () => { if (confirm("Delete this post for good?")) { await api("DELETE", `/posts/${p.id}`); redraw(); } }) }, "Delete")),
+      p.mine ? h("button", { class: "link push", onclick: act(async () => { if (confirm("Delete this post for good?")) { await api("DELETE", `/posts/${p.id}`); redraw(); } }) }, "Delete")
+        : h("span", { class: "push" }, reportLink({ kind: "post", id: p.id }, slot))),
+    slot,
     p.likedBy.length > 0 && h("p", { class: "likers" }, `${names(p.likedBy)} liked this`),
     h("div", { class: "replies" },
       p.replies.map((r) => h("div", { class: "reply" }, face(r.author, "small"),
         h("div", { class: "bubble" }, h("a", { class: "who", href: `#/u/${r.author.handle}` }, r.author.name), r.body),
-        (r.mine || p.mine) && h("button", { class: "link", "aria-label": "Delete reply", onclick: act(async () => { await api("DELETE", `/posts/${p.id}/replies/${r.id}`); redraw(); }) }, "Delete"))),
+        (r.mine || p.mine) && h("button", { class: "link", "aria-label": "Delete reply", onclick: act(async () => { await api("DELETE", `/posts/${p.id}/replies/${r.id}`); redraw(); }) }, "Delete"),
+        !r.mine && reportLink({ kind: "reply", id: r.id }, slot))),
       replyBox));
 }
 
@@ -219,15 +251,46 @@ async function profile(handle) {
       h("label", {}, "About you", h("textarea", { name: "bio", maxlength: 300 }, p.bio)),
       err, h("div", { class: "end" }, h("button", { class: "btn quiet", type: "button", onclick: route }, "Cancel"), h("button", { class: "btn" }, "Save"))));
   };
+  const slot = h("div", {});
+  const block = act(async () => {
+    if (!confirm(`Block ${p.name}? You won't see each other here at all, and you'll stop being friends.`)) return;
+    await api("POST", `/blocks/${p.handle}`); location.hash = "#/";
+  });
+  const blocked = mine ? (await api("GET", "/blocks")).blocked : [];
   const head = h("section", { class: "card profile" }, face(p, "big"), h("h1", {}, p.name), h("div", { class: "at" }, `@${p.handle}`),
     p.bio && h("p", { class: "bio" }, p.bio),
     h("div", { class: "end" }, mine
       ? [h("button", { class: "btn quiet", onclick: edit }, "Edit profile"), h("button", { class: "btn quiet", onclick: leave }, "Sign out")]
-      : friendButton(p, route)));
+      : friendButton(p, route)),
+    !mine && h("div", { class: "end" }, h("button", { class: "link", onclick: block }, "Block"), reportLink({ kind: "member", handle: p.handle }, slot)),
+    slot);
   const open = mine || p.relation === "friends";
   return shell(mine ? "me" : null, head,
+    blocked.length > 0 && [h("h2", {}, "People you blocked"), blocked.map((b) => h("div", { class: "card row" }, face(b),
+      h("div", { class: "grow" }, h("span", { class: "who" }, b.name), h("div", { class: "at" }, `@${b.handle}`)),
+      h("div", { class: "end" }, h("button", { class: "btn quiet", onclick: act(async () => { await api("DELETE", `/blocks/${b.handle}`); route(); }) }, "Unblock"))))],
     open ? (p.posts.length ? p.posts.map((x) => postCard(x, route)) : h("p", { class: "caught" }, mine ? "You haven't posted yet." : `${p.name} hasn't posted yet.`))
       : h("p", { class: "caught" }, `Only friends see what ${p.name.split(" ")[0]} posts.`));
+}
+
+// ---------- reading room (staff) ----------
+async function reports() {
+  const { reports } = await api("GET", "/reports");
+  const why = Object.fromEntries(REASONS);
+  const decide = (r, action, label, ask) => h("button", { class: `btn ${action === "dismiss" ? "quiet" : action === "expel" ? "danger" : ""}`, onclick: act(async () => {
+    if (ask && !confirm(ask)) return;
+    await api("POST", `/reports/${r.id}`, { action }); route();
+  }) }, label);
+  return shell("reports", h("h2", {}, "Reports waiting for you"),
+    reports.length ? reports.map((r) => h("article", { class: "card stack" },
+      h("div", {}, h("span", { class: "who" }, why[r.reason]), h("div", { class: "at" }, `${r.from.name} reported ${r.kind === "member" ? "" : `a ${r.kind} by `}${r.about ? r.about.name : "someone who has left"} · ${ago(r.at)}`)),
+      r.note && h("p", { class: "note" }, `"${r.note}"`),
+      r.kind !== "member" && h("p", { class: "bubble" }, r.words ?? "Its author already deleted it."),
+      h("div", { class: "end wrap" }, decide(r, "dismiss", "Nothing wrong"),
+        r.kind !== "member" && r.words != null && decide(r, "remove", `Remove the ${r.kind}`),
+        r.about && decide(r, "pause", "Pause a week"),
+        r.about && decide(r, "expel", "Remove account", `Remove ${r.about.name}'s account and everything they wrote? This can't be undone.`))))
+      : h("p", { class: "caught" }, "Nothing waiting."));
 }
 
 async function leave() { delete localStorage.coveDev; await sb.auth.signOut?.(); me = null; door(); }
@@ -238,7 +301,7 @@ async function route() {
   const [, page, arg] = location.hash.split("/");
   try {
     shell.waiting = (await api("GET", "/friends")).incoming.length > 0;
-    const view = page === "friends" ? await friends() : page === "find" ? find() : page === "u" && arg ? await profile(arg) : await home();
+    const view = page === "friends" ? await friends() : page === "reports" && me.staff ? await reports() : page === "find" ? find() : page === "u" && arg ? await profile(arg) : await home();
     const y = scrollY;
     app.replaceChildren(view);
     scrollTo(0, route.last === location.hash ? y : 0);

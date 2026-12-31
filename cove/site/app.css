@@ -96,3 +96,13 @@ h2 { font-size: 15px; color: var(--soft); font-weight: 700; padding: 6px 4px 0; 
 @media (max-width: 820px) { .door { grid-template-columns: 1fr; } .door .sea { padding: 44px 24px; } }
 @media (max-width: 480px) { .bar nav a { padding: 8px 9px; font-size: 14px; } .brand span { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .card { animation: rise .25s ease-out; } @keyframes rise { from { opacity: 0; transform: translateY(6px); } } }
+
+select { -webkit-appearance: none; appearance: none; min-height: 46px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235a6b7b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 12px !important; width: 100%; padding: 11px 38px 11px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); font: inherit; color: inherit; }
+.report { margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--bg); text-align: left; }
+.end.wrap { flex-wrap: wrap; }
+.profile .end .link { margin: 0; }
+.profile > div:empty { display: none; }
+.profile .report { width: min(420px, 100%); }
+.btn.danger { background: transparent; color: var(--coral); box-shadow: inset 0 0 0 1.5px var(--coral); }
+.btn.danger:hover { background: var(--coral); color: #fff; }
+.report .error:empty { display: none; }

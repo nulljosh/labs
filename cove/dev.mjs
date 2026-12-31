@@ -11,6 +11,7 @@ const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 const env = {
   DB: openDb(process.env.COVE_DB ?? new URL("./.dev.db", import.meta.url).pathname),
   DEV_AUTH: "1",
+  STAFF: process.env.COVE_STAFF ?? "u-mod", // come in locally as "mod" to read reports
   AUTH_URL: "https://api.jaybulb.com",
   ASSETS: { async fetch(req) {
     const path = normalize(new URL(req.url).pathname).replace(/^(\.\.[/\\])+/, "");

@@ -160,3 +160,112 @@ test("real tokens are checked with the sign-in service, dev tokens only work in 
   assert.equal((await call("dev:u-ana")).status, 401);
   assert.doesNotMatch(readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8"), /DEV_AUTH/);
 });
+
+// ---------- block and report ----------
+
+test("a block hides two people from each other, both ways", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  await befriend(ana, cy, "ana", "cyrus");
+  await befriend(ben, cy, "ben", "cyrus");
+  const post = await cy("POST", "/posts", { body: "Potluck Friday." });
+  await ben("POST", `/posts/${post.id}/like`);
+  await ben("POST", `/posts/${post.id}/replies`, { body: "Bringing bread." });
+  await ana("POST", "/posts", { body: "Ana's own post." });
+
+  assert.equal((await ana("POST", "/blocks/ben")).ok, true);
+  assert.deepEqual((await ana("GET", "/blocks")).blocked, [{ handle: "ben", name: "Ben Okafor" }]);
+  // the friendship is gone, so are each other's posts
+  assert.deepEqual((await ana("GET", "/friends")).friends.map((f) => f.handle), ["cyrus"]);
+  assert.deepEqual((await ben("GET", "/feed")).posts.map((p) => p.author.handle), ["cyrus"]);
+  // neither can find, open or ask the other
+  for (const [x, other] of [[ana, "ben"], [ben, "ana"]]) {
+    assert.deepEqual((await x("GET", `/people?q=${other}`)).people, []);
+    assert.equal((await x("GET", `/members/${other}`)).status, 404);
+    assert.equal((await x("POST", `/friends/${other}`)).status, 404);
+    assert.equal((await x("POST", "/reports", { kind: "member", handle: other, reason: "other" })).status, 404);
+  }
+  assert.equal((await ben("POST", "/blocks/ana")).status, 404, "the blocked person can't tell they were blocked");
+  // on a shared friend's post they don't see each other's likes or replies
+  const seen = (await ana("GET", "/feed")).posts.find((p) => p.id === post.id);
+  assert.deepEqual(seen.likedBy, []);
+  assert.deepEqual(seen.replies, []);
+  assert.equal((await cy("GET", "/feed")).posts.find((p) => p.id === post.id).replies.length, 1, "the friend still sees it");
+  // unblocking opens the door but does not bring the friendship back
+  assert.equal((await ana("DELETE", "/blocks/ben")).ok, true);
+  assert.equal((await ben("GET", "/members/ana")).relation, "none");
+});
+
+test("you can only report what you can see, and never yourself", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const post = await ana("POST", "/posts", { body: "A post." });
+  const reply = await ben("POST", `/posts/${post.id}/replies`, { body: "A reply." });
+  assert.equal((await cy("POST", "/reports", { kind: "post", id: post.id, reason: "spam" })).status, 404);
+  assert.equal((await cy("POST", "/reports", { kind: "reply", id: reply.id, reason: "spam" })).status, 404);
+  assert.equal((await ana("POST", "/reports", { kind: "post", id: post.id, reason: "spam" })).status, 400);
+  assert.equal((await ben("POST", "/reports", { kind: "post", id: post.id, reason: "because" })).status, 400);
+  assert.equal((await ben("POST", "/reports", { kind: "post", id: post.id, reason: "spam", note: "x".repeat(501) })).status, 400);
+  assert.equal((await ben("POST", "/reports", { kind: "post", id: post.id, reason: "spam", note: "Selling again." })).ok, true);
+  assert.equal((await ana("POST", "/reports", { kind: "reply", id: reply.id, reason: "cruelty" })).ok, true);
+  assert.equal((await cy("POST", "/reports", { kind: "member", handle: "ana", reason: "pretending" })).ok, true);
+});
+
+async function withStaff() {
+  const c = await three();
+  c.env.STAFF = "u-mod";
+  c.mod = c.as("u-mod");
+  await c.mod("PUT", "/me", { handle: "mod", name: "Mo Dalton" });
+  await befriend(c.ana, c.ben, "ana", "ben");
+  return c;
+}
+
+test("only staff can read reports", async () => {
+  const { ana, ben, mod } = await withStaff();
+  const post = await ana("POST", "/posts", { body: "Buy my course." });
+  await ben("POST", "/reports", { kind: "post", id: post.id, reason: "spam", note: "Third time today." });
+  await ben("POST", "/reports", { kind: "post", id: post.id, reason: "spam" });
+  assert.equal((await ben("GET", "/reports")).status, 404);
+  assert.equal((await ben("POST", "/reports/1", { action: "dismiss" })).status, 404);
+  assert.equal((await ben("GET", "/me")).staff, undefined);
+  assert.equal((await mod("GET", "/me")).staff, true);
+  const { reports } = await mod("GET", "/reports");
+  assert.equal(reports.length, 1, "the same report twice is one report");
+  assert.deepEqual({ ...reports[0], at: 0 }, { id: 1, kind: "post", reason: "spam", note: "Third time today.", at: 0,
+    from: { handle: "ben", name: "Ben Okafor" }, about: { handle: "ana", name: "Ana Reyes" }, words: "Buy my course." });
+  assert.equal((await mod("POST", "/reports/1", { action: "dismiss" })).ok, true);
+  assert.deepEqual((await mod("GET", "/reports")).reports, []);
+  assert.equal((await ben("GET", "/feed")).posts.length, 1, "dismissing leaves the post alone");
+});
+
+test("staff can remove what was reported, pause a person, or remove them", async () => {
+  const { env, ana, ben, cy, mod } = await withStaff();
+  await befriend(ana, cy, "ana", "cyrus");
+  const post = await ana("POST", "/posts", { body: "Something cruel." });
+  const reply = await ana("POST", `/posts/${post.id}/replies`, { body: "And more." });
+  await ben("POST", "/reports", { kind: "reply", id: reply.id, reason: "cruelty" });
+  await ben("POST", "/reports", { kind: "post", id: post.id, reason: "cruelty" });
+  await cy("POST", "/reports", { kind: "post", id: post.id, reason: "cruelty" });
+  await ben("POST", "/reports", { kind: "member", handle: "ana", reason: "cruelty" });
+
+  assert.equal((await mod("POST", "/reports/1", { action: "remove" })).ok, true);
+  assert.deepEqual((await ben("GET", "/feed")).posts[0].replies, []);
+  assert.equal((await mod("POST", "/reports/2", { action: "remove" })).ok, true);
+  assert.deepEqual((await ben("GET", "/feed")).posts, []);
+  assert.deepEqual((await mod("GET", "/reports")).reports.map((r) => r.kind), ["member"], "both reports of the post closed together");
+
+  assert.equal((await mod("POST", "/reports/4", { action: "pause" })).ok, true);
+  const paused = await ana("POST", "/posts", { body: "Still here." });
+  assert.equal(paused.status, 403);
+  assert.match(paused.error, /paused until/);
+  assert.equal((await ana("GET", "/feed")).status, 200, "a paused person can still read");
+
+  await ben("POST", "/reports", { kind: "member", handle: "cyrus", reason: "minors" });
+  await cy("POST", "/posts", { body: "x" });
+  assert.equal((await mod("POST", "/reports/5", { action: "expel" })).ok, true);
+  assert.equal((await ben("GET", "/members/cyrus")).status, 404);
+  for (const t of ["posts", "friendships"]) {
+    assert.equal((await env.DB.prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${t === "posts" ? "author = 'u-cy'" : "a = 'u-cy' OR b = 'u-cy'"}`).first()).n, 0, `their ${t} are gone`);
+  }
+  assert.equal((await mod("POST", "/reports/5", { action: "expel" })).status, 404, "a closed report stays closed");
+});
