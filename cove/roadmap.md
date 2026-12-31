@@ -25,12 +25,13 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Close friends: mark a post for the friends you picked; they aren't told, and nobody sees the list
 - [x] Invite a friend by link: one use, one week, and they still have to say yes
 - [x] Birthdays: the day only, never the year, shown to friends if you choose to share it
+- [x] Installable on a phone: add to home screen, opens with no signal, keeps nothing private on the device
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
 
 ## Then
-- [ ] Installable on a phone, then real iPhone and Android apps
+- [ ] Real iPhone and Android apps
 - [ ] Forgotten password and sign in with Apple, once jaybulb-api has them on the web
 
 ## Never

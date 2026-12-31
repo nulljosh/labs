@@ -589,3 +589,4 @@ async function start() {
 if (/^#\/i\/[0-9a-f]{32}$/.test(location.hash)) sessionStorage.coveInvite = location.hash.slice(4); // keep it through sign-in
 addEventListener("hashchange", route);
 start();
+if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(() => {}); // not in dev, where a kept copy only gets in the way

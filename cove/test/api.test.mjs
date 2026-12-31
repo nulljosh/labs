@@ -800,3 +800,24 @@ test("a birthday is the day only, for friends only, and only if you share it", a
   assert.deepEqual((await ben("GET", `/birthdays?today=${today}`)).people, []);
   assert.equal((await ana("GET", "/me/export")).birthday, null);
 });
+
+// ---------- installable ----------
+
+test("the page can be added to a home screen, and keeps nothing private offline", async () => {
+  const { readFile, access } = await import("node:fs/promises");
+  const site = new URL("../site/", import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL("manifest.webmanifest", site), "utf8"));
+  assert.deepEqual([manifest.name, manifest.display, manifest.start_url], ["Cove", "standalone", "/"]);
+  for (const icon of manifest.icons) await access(new URL(icon.src.slice(1), site));
+  const html = await readFile(new URL("index.html", site), "utf8");
+  assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
+  await access(new URL("apple-touch-icon.png", site));
+  // run the service worker's fetch handler by hand: api calls and photos must never be answered from a cache
+  const handlers = {}, sw = await readFile(new URL("sw.js", site), "utf8");
+  new Function("self", "location", "caches", "fetch", sw)({ addEventListener: (k, f) => (handlers[k] = f) }, { origin: "https://cove.test" }, {}, () => new Promise(() => {}));
+  const kept = (path, method = "GET", mode = "cors") => { let took = false; handlers.fetch({ request: { url: `https://cove.test${path}`, method, mode }, respondWith: () => (took = true) }); return took; };
+  assert.equal(kept("/app.js"), true);
+  assert.equal(kept("/", "GET", "navigate"), true);
+  for (const path of ["/api/feed", "/api/photos/abc", "/api/messages/ben", "/api/me"]) assert.equal(kept(path), false, path);
+  assert.equal(kept("/app.js", "POST"), false);
+});
