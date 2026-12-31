@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.89"
 license = "Apache-2.0"
 description = "A small document database you talk to in plain English"
-repository = "https://github.com/nulljosh/yoho"
+repository = "https://github.com/nulljosh/labs/tree/main/yoho"
 
 [workspace]
 members = ["bench"]

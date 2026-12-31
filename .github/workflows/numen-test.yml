@@ -1,10 +1,17 @@
-name: numen Tests
+name: numen test
 on:
   push:
     branches: [main]
+    paths: ["numen/**", ".github/workflows/numen-test.yml"]
   pull_request:
     branches: [main]
+    paths: ["numen/**", ".github/workflows/numen-test.yml"]
   workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: numen
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

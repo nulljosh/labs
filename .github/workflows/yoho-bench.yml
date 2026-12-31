@@ -1,11 +1,19 @@
 ---
-name: bench
+name: yoho bench
 # Yoho against SQLite and MongoDB on one clean machine. The table is on the run's summary page.
 on:
   push:
     branches: [main]
-    paths: [src/**, bench/**, .github/workflows/bench.yml]
+    paths: ["yoho/src/**", "yoho/bench/**", ".github/workflows/yoho-bench.yml"]
   workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: yoho
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   bench:

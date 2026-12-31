@@ -123,9 +123,9 @@ with sync_playwright() as p:
     for href in page.eval_on_selector_all("a[href]", "a => [...new Set(a.map(x => x.href))]"):
         if href.startswith("mailto:") or "#" in href:
             continue
-        ours = "https://github.com/nulljosh/yoho/"
-        if href.startswith((ours + "blob/main/", ours + "tree/main/")):  # GitHub limits robots, so look in the repo
-            check(f"file {href}", (pathlib.Path(SITE).parent / href.split("/main/")[1]).exists())
+        ours = "https://github.com/nulljosh/labs/"
+        if href.startswith((ours + "blob/main/yoho/", ours + "tree/main/yoho/")):  # GitHub limits robots, so look in the repo
+            check(f"file {href}", (pathlib.Path(SITE).parent / href.split("/main/yoho/")[1]).exists())
             continue
         status = page.request.get(href).status
         check(f"link {href}", status == 200, status)

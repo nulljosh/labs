@@ -1,10 +1,14 @@
-name: Benchmarks
+name: chudflare bench
 on:
   push:
     branches: [main]
-    paths: ["cmd/**", "test/bench.sh", ".github/workflows/bench.yml"]
+    paths: ["chudflare/cmd/**", "chudflare/test/bench.sh", ".github/workflows/chudflare-bench.yml"]
   workflow_dispatch:
-permissions: { contents: read }
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: chudflare
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

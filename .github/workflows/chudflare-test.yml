@@ -1,11 +1,17 @@
-name: Tests
+name: chudflare test
 on:
   push:
     branches: [main]
+    paths: ["chudflare/**", ".github/workflows/chudflare-test.yml"]
   pull_request:
     branches: [main]
+    paths: ["chudflare/**", ".github/workflows/chudflare-test.yml"]
   workflow_dispatch:
-permissions: { contents: read }
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: chudflare
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

@@ -10,11 +10,11 @@
 <style>main{max-width:720px}h1{text-align:left;font-size:48px}h2{margin-top:52px;font-size:30px}h3{margin-bottom:4px;color:var(--brand)}h1{color:var(--brand)}pre{background:var(--card)}</style>
 </head>
 <body>
-<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="/brand/">Brand</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
+<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="/brand/">Brand</a><a href="https://github.com/nulljosh/labs/tree/main/yoho">GitHub</a></nav>
 <main class="wrap">
 <h1>Docs</h1>
 <p>Install the command, or add the <code>yoho</code> crate to your Rust code. Mac and Linux.</p>
-<pre>cargo install --git https://github.com/nulljosh/yoho yoho</pre>
+<pre>cargo install --git https://github.com/nulljosh/labs yoho</pre>
 
 <h2>Say it</h2>
 <pre>save pan with kind ios and stars 5
@@ -29,7 +29,7 @@ tidy up</pre>
 <li><code>follow field</code> goes to the documents a field names. <code>linked by field</code> goes to the ones that name these.</li>
 <li><code>sort by field</code>, <code>first 5</code>, <code>show a, b</code>, <code>count</code>.</li>
 </ul>
-<p>The <a href="https://github.com/nulljosh/yoho/blob/main/docs/LANGUAGE.md">full page</a> has every word.</p>
+<p>The <a href="https://github.com/nulljosh/labs/blob/main/yoho/docs/LANGUAGE.md">full page</a> has every word.</p>
 
 <h2>In Rust</h2>
 <h3><code>DB::open(path)</code> and <code>DB::open_with(path, indexes)</code></h3>
@@ -51,7 +51,7 @@ c04d9e18  ["2",null]</pre>
 <p>A write that returned survives a crash. An unfinished last line is cut off on the next open. Damage anywhere else stops the open with an error and changes nothing. A crash during compaction leaves the old log or the new one. If a write fails, the database closes, and you open it again.</p>
 
 <h2>What it does not do</h2>
-<p>One process at a time, though its threads can share. No server or access control. Keys and indexes must fit in memory. After a crash, opening takes longer as the log grows. See the <a href="https://github.com/nulljosh/yoho/blob/main/docs/ROADMAP.md">roadmap</a>.</p>
+<p>One process at a time, though its threads can share. No server or access control. Keys and indexes must fit in memory. After a crash, opening takes longer as the log grows. See the <a href="https://github.com/nulljosh/labs/blob/main/yoho/docs/ROADMAP.md">roadmap</a>.</p>
 <p class="fine">Apache License 2.0 · © 2026 Joshua Trommel</p>
 </main>
 </body>

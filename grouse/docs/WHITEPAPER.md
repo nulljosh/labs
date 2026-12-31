@@ -24,4 +24,4 @@ The original plan said "no v1, it's a dojo, dojos don't need a business model." 
 
 ## Rules
 
-Repo: nulljosh/grouse, Apache 2.0. The rules are simple and non-negotiable: only attack Juice Shop on localhost, the crackmes in this repo, machines you own, and training platforms inside the targets they hand you — never anything you don't own or hold written permission to test. The full rules of engagement are in [RULES.md](RULES.md), and the guard enforces them.
+Repo: `grouse/` in nulljosh/labs, Apache 2.0. The rules are simple and non-negotiable: only attack Juice Shop on localhost, the crackmes in this repo, machines you own, and training platforms inside the targets they hand you — never anything you don't own or hold written permission to test. The full rules of engagement are in [RULES.md](RULES.md), and the guard enforces them.

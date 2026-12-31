@@ -28,7 +28,7 @@ A write is on disk before it returns, on a Mac too. Every line has a checksum, a
 ## Install
 
 ```sh
-cargo install --git https://github.com/nulljosh/yoho yoho
+cargo install --git https://github.com/nulljosh/labs yoho
 ```
 
 In Rust code:

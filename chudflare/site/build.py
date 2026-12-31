@@ -334,7 +334,8 @@ def wall(start, n):
     return '<div class="wall reveal" role="group" aria-label="Mood wall. Arrow keys move, Enter flips a face.">'+"".join(one(start+i,"tile") for i in range(n))+'</div>'
 def peek(i, side): return one(i, "peek "+side)
 
-GH = 'https://github.com/nulljosh/chudflare'
+GH = 'https://github.com/nulljosh/labs/tree/main/chudflare'
+GH_FILE = GH.replace('/tree/', '/blob/')
 PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="play" d="M7 4l13 8-13 8z"/></svg>'
 STILL = f'<button class="still" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion">{PAUSE}</button>'
 STILL_ROW = f'<button class="still" type="button" aria-pressed="false">{PAUSE}Pause motion</button>'
@@ -387,7 +388,7 @@ page = f'''<!doctype html>
 <section><div class="meme reveal">{face('emo','bob')}<div><h2>It can't do everything.</h2><p class="sub">One machine, not a global network. A big flood still takes you down.</p><div class="bubble">we know. it's so over.</div></div>{face('doom','bob')}</div></section>
 {march(41,14,True)}
 <section id="use"><h2 class="reveal">Use it.</h2><p class="sub reveal">Go 1.26.</p>
-{step_('Build it','One binary.','git clone https://github.com/nulljosh/chudflare\ncd chudflare\ngo build ./cmd/chudflare')}
+{step_('Build it','One binary.','git clone https://github.com/nulljosh/labs\ncd labs/chudflare\ngo build ./cmd/chudflare')}
 {step_('Put it in front','Site :8080, dashboard :9090.','./chudflare quick localhost:3000')}
 {step_('Keep the settings','Optional.','./chudflare init\n./chudflare run')}
 {step_('See the bill','Optional.','./chudflare report /var/log/nginx/access.log')}
@@ -405,7 +406,7 @@ page = f'''<!doctype html>
 <button type="button" class="c giant"><b id="giantsay">we're so back</b><svg class="face" aria-hidden="true"><use id="giantface" href="#back"/></svg><span class="sr">, poke the giant</span></button>
 {"".join(one(60+i,"walker",False,f"--t:{26+i*3}s;--w:-{i*5.5}s;--x:{2+i*14}%") for i in range(7))}</div><div class="wrap"><div><a class="brand" href="#top" style="color:var(--ink)">{LOGO}chudflare</a><p class="sub">It's so over. We're so back.<br>Not affiliated with Cloudflare.</p></div>
 <div><h2>Product</h2><a href="#demo">Demo</a><a href="demo.html">Dashboard</a><a href="#price">Pricing</a><a href="brand.html">Brand kit</a></div>
-<div><h2>Code</h2><a href="{GH}">GitHub</a><a href="{GH}#run-it">Run it</a><a href="{GH}/blob/main/docs/BENCHMARKS.md">Benchmarks</a></div>
+<div><h2>Code</h2><a href="{GH}">GitHub</a><a href="{GH}#run-it">Run it</a><a href="{GH_FILE}/docs/BENCHMARKS.md">Benchmarks</a></div>
 <div><h2>Elsewhere</h2><a href="https://jaybulb.com">jaybulb.com</a></div></div></footer>
 <dialog id="binder" aria-labelledby="bt"><div class="sheet"><div class="bhead"><h2 id="bt">Your cards</h2><button class="btn" id="bclose" type="button">Close</button></div><div id="cards"></div></div></dialog>
 <div id="toast" role="status"></div><div class="sr" id="say" role="status"></div>

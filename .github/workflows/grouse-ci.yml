@@ -1,8 +1,20 @@
-name: ci
+name: grouse ci
 on:
   push:
     branches: [main]
+    paths: ["grouse/**", ".github/workflows/grouse-ci.yml"]
   pull_request:
+    branches: [main]
+    paths: ["grouse/**", ".github/workflows/grouse-ci.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: grouse
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # The pentest track needs a running Juice Shop, so CI runs the two tracks that are
 # self-contained: the crackmes (compiled here) and the algorithms. It also checks the

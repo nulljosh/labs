@@ -9,8 +9,8 @@ The picture uses made-up sample tweets.
 ## Install
 
 ```sh
-git clone https://github.com/nulljosh/tweets
-cd tweets && sh scripts/install.sh
+git clone https://github.com/nulljosh/labs
+cd labs/tweets && sh scripts/install.sh
 ```
 
 Needs macOS 13 or later, Node and Apple's command line tools.

@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/nulljosh/chudflare/site/fonts"
+	"github.com/nulljosh/labs/chudflare/site/fonts"
 )
 
 //go:embed web/*

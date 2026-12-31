@@ -15,7 +15,7 @@ import html, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 OUT = "web/book/index.html"
-REPO = "https://github.com/nulljosh/grouse/blob/main"
+REPO = "https://github.com/nulljosh/labs/blob/main/grouse"
 
 # The reading order: (file, clean title, part). The guide files keep their own longer H1s.
 ORDER = [

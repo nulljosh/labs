@@ -3,8 +3,8 @@
 ## Setup
 
 ```
-git clone https://github.com/nulljosh/grouse.git
-cd grouse
+git clone https://github.com/nulljosh/labs
+cd labs/grouse
 ```
 
 ## Test

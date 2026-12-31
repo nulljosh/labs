@@ -15,6 +15,12 @@
 !fieldbook/
 !dream/
 !homeqi/
+!numen/
+!tweets/
+!things/
+!yoho/
+!chudflare/
+!grouse/
 !authmail/
 !redirects/
 !bank/
@@ -59,4 +65,3 @@ jmux/
 # local only: retired experiments and old logs
 _attic/
 __pycache__/
-chudflare/

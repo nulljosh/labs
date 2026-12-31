@@ -4,7 +4,7 @@
 
 ```
 git clone https://github.com/nulljosh/labs.git
-cd numen
+cd labs/numen
 npm install
 ```
 
