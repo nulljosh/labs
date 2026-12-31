@@ -224,7 +224,7 @@ async function route(req, env, url) {
 
   if (top === "feed" && method === "GET") {
     const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
-    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
+    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.author NOT IN (SELECT muted FROM mutes WHERE owner = ?1) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
     return { posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
   }
 
@@ -296,7 +296,8 @@ async function route(req, env, url) {
     const rel = await relation(db, me, m.id);
     const open = rel === "self" || rel === "friends";
     const rows = open ? await all(db, `${POSTS} WHERE p.author = ?2 AND p.group_id IS NULL AND (p.author = ?1 OR ${CLOSE_OK}) ORDER BY p.id DESC LIMIT ${PAGE}`, me, m.id) : [];
-    return { ...card(m), bio: m.bio, ...(open && m.birthday && { birthday: m.birthday }), relation: rel, posts: await dress(db, me, rows, hidden) };
+    const muted = rel === "friends" && !!(await first(db, "SELECT 1 AS y FROM mutes WHERE owner = ? AND muted = ?", me, m.id));
+    return { ...card(m), bio: m.bio, ...(open && m.birthday && { birthday: m.birthday }), ...(muted && { muted: true }), relation: rel, posts: await dress(db, me, rows, hidden) };
   }
 
   // Invite links. Handing someone your link is your yes; opening it and agreeing is theirs. One use, one week.
@@ -328,6 +329,13 @@ async function route(req, env, url) {
     await run(db, "DELETE FROM invite_links WHERE id = ?", link.id); // used up
     return { ok: true, friend: card(link) };
   }
+  if (top === "mutes" && arg && (method === "PUT" || method === "DELETE")) { // keep a friend, skip their posts in your feed. They aren't told.
+    const other = await first(db, "SELECT id FROM members WHERE handle = ?", arg.toLowerCase());
+    if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only mute a friend.");
+    if (method === "PUT") await run(db, "INSERT OR IGNORE INTO mutes (owner, muted) VALUES (?, ?)", me, other.id);
+    else await run(db, "DELETE FROM mutes WHERE owner = ? AND muted = ?", me, other.id);
+    return { ok: true };
+  }
   if (top === "close" && arg && (method === "PUT" || method === "DELETE")) { // pick, or unpick, a close friend. They aren't told either way.
     const other = await first(db, "SELECT id FROM members WHERE handle = ?", arg.toLowerCase());
     if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only pick from your friends.");
@@ -336,9 +344,9 @@ async function route(req, env, url) {
     return { ok: true };
   }
   if (top === "friends" && !arg && method === "GET") {
-    const rows = await all(db, "SELECT f.state, f.requested_by, m.id, m.handle, m.name, m.face, EXISTS (SELECT 1 FROM close_friends c WHERE c.owner = ?1 AND c.friend = m.id) AS close FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR f.b = ?1 ORDER BY m.name", me);
+    const rows = await all(db, "SELECT f.state, f.requested_by, m.id, m.handle, m.name, m.face, EXISTS (SELECT 1 FROM close_friends c WHERE c.owner = ?1 AND c.friend = m.id) AS close, EXISTS (SELECT 1 FROM mutes x WHERE x.owner = ?1 AND x.muted = m.id) AS muted FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR f.b = ?1 ORDER BY m.name", me);
     return {
-      friends: rows.filter((r) => r.state === "friends").map((r) => ({ ...card(r), ...(r.close && { close: true }) })), // your own picks; nobody else is shown them
+      friends: rows.filter((r) => r.state === "friends").map((r) => ({ ...card(r), ...(r.close && { close: true }), ...(r.muted && { muted: true }) })), // your own picks; nobody else is shown them
       incoming: rows.filter((r) => r.state === "pending" && r.requested_by !== me).map(card),
       requested: rows.filter((r) => (r.state === "pending" || r.state === "no") && r.requested_by === me).map(card),
     };
@@ -351,7 +359,8 @@ async function route(req, env, url) {
     const row = await first(db, "SELECT state, requested_by FROM friendships WHERE a = ? AND b = ?", a, b);
     const set = (state, by = row.requested_by) => run(db, "UPDATE friendships SET state = ?, requested_by = ?, since = ? WHERE a = ? AND b = ?", state, by, state === "friends" ? Date.now() : null, a, b);
     const asked = row?.requested_by === me, turnedDown = row?.state === "no" || row?.state === "no-quiet";
-    if (method === "DELETE" || row?.state !== "friends") await run(db, "DELETE FROM close_friends WHERE (owner = ?1 AND friend = ?2) OR (owner = ?2 AND friend = ?1)", me, other.id); // not friends, not close
+    if (method === "DELETE" || row?.state !== "friends") await db.batch([db.prepare("DELETE FROM close_friends WHERE (owner = ?1 AND friend = ?2) OR (owner = ?2 AND friend = ?1)").bind(me, other.id),
+      db.prepare("DELETE FROM mutes WHERE (owner = ?1 AND muted = ?2) OR (owner = ?2 AND muted = ?1)").bind(me, other.id)]); // not friends: no close pick, no mute
     if (method === "POST") { // ask, or say yes if they already asked
       if (!row) {
         await slowDown(db, "asks", "friendships", "requested_by", me);

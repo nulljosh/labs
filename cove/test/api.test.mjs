@@ -821,3 +821,26 @@ test("the page can be added to a home screen, and keeps nothing private offline"
   for (const path of ["/api/feed", "/api/photos/abc", "/api/messages/ben", "/api/me"]) assert.equal(kept(path), false, path);
   assert.equal(kept("/app.js", "POST"), false);
 });
+
+// ---------- mute ----------
+
+test("muting a friend clears them from your feed and tells them nothing", async () => {
+  const { env, ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  await ben("POST", "/posts", { body: "Ben again." });
+  assert.equal((await ana("PUT", "/mutes/cyrus")).status, 404, "not a friend");
+  assert.equal((await ana("PUT", "/mutes/ben")).ok, true);
+  assert.deepEqual((await ana("GET", "/feed")).posts, []);
+  // still friends: his page still shows his posts, and says he's muted only to her
+  const page = await ana("GET", "/members/ben");
+  assert.deepEqual([page.relation, page.muted, page.posts.map((p) => p.body)], ["friends", true, ["Ben again."]]);
+  assert.equal((await ana("GET", "/friends")).friends[0].muted, true);
+  assert.doesNotMatch(JSON.stringify([await ben("GET", "/members/ana"), await ben("GET", "/friends"), await ben("GET", "/news"), await cy("GET", "/members/ana")]), /mute/);
+  await ana("POST", "/posts", { body: "Ana here." });
+  assert.deepEqual((await ben("GET", "/feed")).posts.map((p) => p.body), ["Ana here.", "Ben again."], "it only goes one way");
+  await ana("DELETE", "/mutes/ben");
+  assert.deepEqual((await ana("GET", "/feed")).posts.map((p) => p.body), ["Ana here.", "Ben again."]);
+  // unfriending forgets the mute
+  await ana("PUT", "/mutes/ben"); await ana("DELETE", "/friends/ben");
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM mutes").first()).n, 0);
+});
