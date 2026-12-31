@@ -1,0 +1,318 @@
+[
+ {
+  "shelf": "Computer",
+  "items": [
+   {
+    "name": "Mac mini M4",
+    "by": "Apple",
+    "img": "images/icons/mac-mini-m4.webp"
+   },
+   {
+    "name": "iPhone 18 Pro Max",
+    "by": "Apple",
+    "img": "images/icons/iphone-18-pro-max.webp"
+   },
+   {
+    "name": "VA279HG, 27 inch",
+    "by": "ASUS",
+    "img": "images/icons/va279hg-27-inch.webp"
+   },
+   {
+    "name": "Second display",
+    "by": "Samsung",
+    "img": "images/icons/second-display.webp"
+   },
+   {
+    "name": "Air96 V2",
+    "by": "NuPhy",
+    "img": "images/icons/air96-v2.webp"
+   },
+   {
+    "name": "Magic Mouse",
+    "by": "Apple",
+    "img": "images/icons/magic-mouse.webp"
+   },
+   {
+    "name": "Joshua Tree",
+    "by": "Raspberry Pi 4, Blue Yeti, Incase mouse, spare keyboard",
+    "img": "images/icons/joshua-tree.webp",
+    "url": "https://joshuatree.jaybulb.com",
+    "scale": 1.4
+   },
+   {
+    "name": "Apple Watch Ultra",
+    "by": "Apple",
+    "img": "images/icons/apple-watch-ultra.webp"
+   },
+   {
+    "name": "Power bank",
+    "by": "Amazon",
+    "img": "images/icons/power-bank.webp"
+   }
+  ]
+ },
+ {
+  "shelf": "Sound",
+  "items": [
+   {
+    "name": "MR3",
+    "by": "Edifier",
+    "img": "images/icons/mr3.webp"
+   },
+   {
+    "name": "Go",
+    "by": "JBL",
+    "img": "images/icons/go.webp"
+   },
+   {
+    "name": "Studio3",
+    "by": "Beats",
+    "img": "images/icons/studio3.webp"
+   }
+  ]
+ },
+ {
+  "shelf": "Paper",
+  "items": [
+   {
+    "name": "Notebook",
+    "by": "Moleskine",
+    "img": "images/icons/notebook.webp"
+   },
+   {
+    "name": "Classic pencils",
+    "by": "Paper Mate",
+    "img": "images/icons/classic-pencils.webp"
+   },
+   {
+    "name": "Vision Needle",
+    "by": "uni-ball",
+    "img": "images/icons/vision-needle.webp"
+   }
+  ]
+ },
+ {
+  "shelf": "Wear",
+  "items": [
+   {
+    "name": "Tortoise shell rounds",
+    "by": "Giorgio Armani",
+    "img": "images/icons/tortoise-shell-rounds.webp"
+   },
+   {
+    "name": "992",
+    "by": "New Balance",
+    "img": "images/icons/992.webp"
+   },
+   {
+    "name": "Polo Bear hoodie",
+    "by": "Polo Ralph Lauren",
+    "img": "images/icons/polo-bear-hoodie.webp"
+   },
+   {
+    "name": "1977 sweater",
+    "by": "Essentials",
+    "img": "images/icons/1977-sweater.webp"
+   },
+   {
+    "name": "Jeans",
+    "by": "Polo Ralph Lauren",
+    "img": "images/icons/jeans-polo-ralph-lauren.webp"
+   },
+   {
+    "name": "Yankees cap",
+    "by": "'47",
+    "img": "images/icons/yankees-cap.webp"
+   },
+   {
+    "name": "Dodgers cap",
+    "img": "images/icons/dodgers-cap.webp"
+   },
+   {
+    "name": "Bag",
+    "by": "Herschel",
+    "img": "images/icons/bag.webp"
+   }
+  ]
+ },
+ {
+  "shelf": "Books",
+  "items": [
+   {
+    "name": "Computer Science From Scratch",
+    "by": "David Kopec",
+    "img": "images/computer-science-from-scratch.jpg",
+    "goodreads": "229116401",
+    "reading": true
+   },
+   {
+    "name": "Co-Intelligence",
+    "by": "Ethan Mollick",
+    "img": "images/co-intelligence.jpg",
+    "goodreads": "198678736",
+    "reading": true
+   },
+   {
+    "name": "The Art of Clean Code",
+    "by": "Christian Mayer",
+    "img": "images/the-art-of-clean-code.jpg",
+    "goodreads": "58680289",
+    "reading": true
+   },
+   {
+    "name": "Learning Modern C++ for Finance",
+    "by": "Daniel Hanson",
+    "img": "images/learning-modern-c-for-finance.jpg",
+    "goodreads": "78183635",
+    "reading": true
+   },
+   {
+    "name": "Dive Into Algorithms",
+    "by": "Bradford Tuckfield",
+    "img": "images/dive-into-algorithms.jpg",
+    "goodreads": "57893312",
+    "reading": true
+   },
+   {
+    "name": "Math for Programming",
+    "by": "Ronald T. Kneusel",
+    "img": "images/math-for-programming.jpg",
+    "goodreads": "198139902",
+    "reading": true
+   },
+   {
+    "name": "Designing Data-Intensive Applications",
+    "by": "Martin Kleppmann",
+    "img": "images/designing-data-intensive-applications.jpg",
+    "goodreads": "23463279"
+   },
+   {
+    "name": "Math for Security",
+    "by": "Daniel Reilly",
+    "img": "images/math-for-security.jpg",
+    "goodreads": "61907887"
+   },
+   {
+    "name": "Modern C",
+    "by": "Jens Gustedt",
+    "img": "images/modern-c.jpg",
+    "goodreads": "25097722"
+   },
+   {
+    "name": "Cybersecurity for Small Networks",
+    "by": "Seth Enoka",
+    "img": "images/cybersecurity-for-small-networks.jpg",
+    "goodreads": "62849933"
+   },
+   {
+    "name": "iOS Development at Scale",
+    "by": "Eric Vennaro",
+    "img": "images/ios-development-at-scale.jpg",
+    "goodreads": "125872848"
+   },
+   {
+    "name": "Face with Tears of Joy",
+    "by": "Keith Houston",
+    "img": "images/face-with-tears-of-joy.jpg",
+    "goodreads": "218569802"
+   },
+   {
+    "name": "Spooky Canada",
+    "by": "S.E. Schlosser",
+    "img": "images/spooky-canada.jpg",
+    "goodreads": "2186510"
+   },
+   {
+    "name": "The Contrarian",
+    "by": "Max Chafkin",
+    "img": "images/the-contrarian.jpg"
+   },
+   {
+    "name": "Writing a C Compiler",
+    "by": "Nora Sandler",
+    "img": "images/writing-a-c-compiler.jpg"
+   },
+   {
+    "name": "Hackers & Painters",
+    "by": "Paul Graham",
+    "img": "images/hackers-painters.jpg"
+   },
+   {
+    "name": "Effective C",
+    "by": "Robert C. Seacord",
+    "img": "images/effective-c.jpg"
+   },
+   {
+    "name": "Boomerang",
+    "by": "Michael Lewis",
+    "img": "images/boomerang.jpg"
+   },
+   {
+    "name": "Fiend",
+    "by": "Peter Stenson",
+    "img": "images/fiend.jpg"
+   },
+   {
+    "name": "The Ultimate Hitchhiker's Guide to the Galaxy",
+    "by": "Douglas Adams",
+    "img": "images/the-ultimate-hitchhiker-s-guide-to-the-galaxy.jpg"
+   },
+   {
+    "name": "The New New Thing",
+    "by": "Michael Lewis",
+    "img": "images/the-new-new-thing.jpg"
+   },
+   {
+    "name": "Accidentally Wes Anderson",
+    "by": "Wally Koval",
+    "img": "images/accidentally-wes-anderson.jpg"
+   },
+   {
+    "name": "Calculus For Dummies",
+    "by": "Mark Ryan",
+    "img": "images/calculus-for-dummies.jpg"
+   },
+   {
+    "name": "Pre-Calculus For Dummies",
+    "by": "Mary Jane Sterling",
+    "img": "images/pre-calculus-for-dummies.jpg"
+   }
+  ]
+ },
+ {
+  "shelf": "The rest",
+  "items": [
+   {
+    "name": "Massage gun",
+    "img": "images/icons/massage-gun.webp"
+   },
+   {
+    "name": "Nord 6",
+    "by": "SMOK",
+    "img": "images/icons/nord-6.webp"
+   },
+   {
+    "name": "Acoustic guitar",
+    "by": "Taylor",
+    "img": "images/icons/acoustic-guitar.webp"
+   },
+   {
+    "name": "Longboard",
+    "img": "images/icons/longboard.webp"
+   },
+   {
+    "name": "Pinocchio puppet",
+    "img": "images/icons/pinocchio-puppet.webp"
+   },
+   {
+    "name": "Sunflowers print",
+    "by": "Vincent van Gogh",
+    "img": "images/icons/sunflowers-print.webp"
+   },
+   {
+    "name": "Bowl of oranges print",
+    "img": "images/icons/bowl-of-oranges-print.webp"
+   }
+  ]
+ }
+]
