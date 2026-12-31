@@ -8,7 +8,7 @@ import { openDb } from "./test/d1.mjs";
 import { openBucket } from "./test/r2.mjs";
 
 const root = new URL("./site/", import.meta.url).pathname;
-const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const dbFile = process.env.COVE_DB ?? new URL("./.dev.db", import.meta.url).pathname;
 const env = {
   DB: openDb(dbFile),
