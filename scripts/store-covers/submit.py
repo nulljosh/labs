@@ -23,6 +23,9 @@ def one(app, plat):
         new = lambda r: [x['id'] for x in r.get('data', []) if x['attributes']['state'] == 'PREPARE_FOR_SUBMISSION']
         items += [('subscriptionGroupVersions', x) for x in new(asc('subscriptions', 'groups', 'versions', 'list', '--group-id', g['id']))]
         for s in asc('subscriptions', 'list', '--group-id', g['id']).get('data', []): items += [('subscriptionVersions', x) for x in new(asc('subscriptions', 'versions', 'list', '--subscription-id', s['id']))]
+    if len(items) > 1:      # Apple turns a subscription app down without this link in every language
+        for l in asc('localizations', 'list', '--version', v['id'])['data']:
+            if 'stdeula' not in (l['attributes'].get('description') or ''): sys.exit(f"{app} {plat}: no Terms of Use link in {l['attributes']['locale']}")
     subs = [s for s in asc('review', 'submissions-list', '--app', i, '--paginate').get('data', []) if s['attributes']['platform'] == plat and s['attributes']['state'] == 'READY_FOR_REVIEW']
     s = subs[0]['id'] if subs else asc('review', 'submissions-create', '--app', i, '--platform', plat)['data']['id']
     for t, x in items: asc('review', 'items-add', '--submission', s, '--item-type', t, '--item-id', x, '--if-exists', 'skip')
