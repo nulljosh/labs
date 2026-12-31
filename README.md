@@ -8,6 +8,7 @@ On the Mac Mini, `~/Documents/Code` is this repo, and the other repos sit inside
 
 **Small web apps**
 
+- [cove](./cove): a small social network for people you know. Friends only, newest first, nothing keeps score
 - [dream](./dream): write down a dream, get back what it might mean
 - [fieldbook](./fieldbook): every field of science and math, explained plainly on one page
 - [homeqi](./homeqi): is your home any good? 24 questions, answered from *Good Fengshui*

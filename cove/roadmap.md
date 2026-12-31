@@ -1,0 +1,37 @@
+# Cove roadmap
+
+The road to "Facebook level", in order. Each pass takes the top unchecked item, lands it with a test, and checks it off. Anything that fails the test in SOUL.md gets crossed out, not built.
+
+## Done
+- [x] Soul and rules
+- [x] Profiles, handles, bios
+- [x] Friend requests, two yeses
+- [x] Posts, likes shown as names, replies
+- [x] Friends-only feed, newest first, "all caught up"
+- [x] Find people by name or handle
+- [x] Block a person: neither can find, ask or see the other
+- [x] Report a post, reply or person, and a reading room where staff dismiss, remove, pause or remove the account
+- [x] Limits: 30 posts and 120 replies an hour, 30 friend requests and 30 reports a day
+- [x] No means no: a request that was turned down can't be sent again, and the asker isn't told
+- [x] Download everything I wrote, and delete my account for real
+- [x] Edit a post, marked as edited
+- [x] News: a like, a reply, a yes, from friends only, read from rows that already exist
+- [x] Messages between two friends, reportable by the person who got them
+- [x] Find folded into Friends, so the bar fits a phone
+
+## Before anyone real signs up
+- [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
+
+## Then
+- [ ] Photos on posts (R2, stripped of location data)
+- [ ] Profile pictures
+- [ ] Groups: a few friends, one shared feed
+- [ ] Events: a date, a place, who's coming (names, not a number)
+- [ ] Birthdays, only if you choose to share yours
+- [ ] Close friends: post to some, not all
+- [ ] Invite a friend by link
+- [ ] Installable on a phone, then real iPhone and Android apps
+- [ ] Forgotten password and sign in with Apple, once jaybulb-api has them on the web
+
+## Never
+- ~~Ranked feed~~, ~~ads~~, ~~follower counts~~, ~~people you may know~~, ~~streaks~~, ~~public pages for brands~~, ~~a marketplace~~

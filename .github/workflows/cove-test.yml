@@ -1,0 +1,28 @@
+name: cove test
+on:
+  push:
+    branches: [main]
+    paths: ["cove/**", ".github/workflows/cove-test.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["cove/**", ".github/workflows/cove-test.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: cove
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test test/*.test.mjs

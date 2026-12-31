@@ -1,0 +1,84 @@
+-- Cove. Ids of members come from the sign-in service. Times are ms since 1970.
+CREATE TABLE IF NOT EXISTS members (
+  id TEXT PRIMARY KEY,
+  handle TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  bio TEXT NOT NULL DEFAULT '',
+  paused_until INTEGER NOT NULL DEFAULT 0,
+  seen_at INTEGER NOT NULL DEFAULT 0, -- when they last opened News
+  created_at INTEGER NOT NULL
+);
+-- One row per pair, a < b. state is 'pending' or 'friends'.
+CREATE TABLE IF NOT EXISTS friendships (
+  a TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  b TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  state TEXT NOT NULL,
+  requested_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  since INTEGER, -- when the second yes came
+  PRIMARY KEY (a, b)
+);
+CREATE INDEX IF NOT EXISTS friendships_b ON friendships(b);
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  author TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  edited_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS posts_author ON posts(author, id);
+CREATE TABLE IF NOT EXISTS likes (
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (post_id, member_id)
+);
+CREATE TABLE IF NOT EXISTS comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  author TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id, id);
+-- A block hides two people from each other, both ways.
+CREATE TABLE IF NOT EXISTS blocks (
+  blocker TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  blocked TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (blocker, blocked)
+);
+CREATE INDEX IF NOT EXISTS blocks_blocked ON blocks(blocked);
+-- kind is 'post', 'reply', 'message' or 'member'. No copy of what was written is kept here: if its author deletes it, it is gone.
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reporter TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  about TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  state TEXT NOT NULL DEFAULT 'open',
+  resolution TEXT,
+  created_at INTEGER NOT NULL,
+  closed_at INTEGER,
+  UNIQUE (reporter, kind, target_id)
+);
+CREATE INDEX IF NOT EXISTS reports_open ON reports(state, id);
+-- Messages between two friends. Shown only while they are friends.
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  from_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  to_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS messages_to ON messages(to_id, from_id, id);
+CREATE INDEX IF NOT EXISTS messages_from ON messages(from_id, to_id, id);
+-- When a member last opened their thread with someone.
+CREATE TABLE IF NOT EXISTS thread_reads (
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  other_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  seen_at INTEGER NOT NULL,
+  PRIMARY KEY (member_id, other_id)
+);
