@@ -320,7 +320,7 @@ async function invitePage(tokenText) {
 
 async function friends() {
   const f = await api("GET", "/friends");
-  const group = (title, list, relation) => list.length > 0 && [h("h2", {}, title), list.map((p) => personRow(p, [relation === "friends" && closeButton(p), friendButton({ ...p, relation }, route)]))];
+  const group = (title, list, relation) => list.length > 0 && [h("h2", {}, title), list.map((p) => personRow(p, [relation === "friends" && p.muted && h("span", { class: "at" }, "Muted"), relation === "friends" && closeButton(p), friendButton({ ...p, relation }, route)]))];
   const out = h("div", { class: "stack" });
   const input = h("input", { type: "search", placeholder: "Find someone by name or handle", "aria-label": "Find people" });
   let timer;
@@ -503,7 +503,8 @@ async function profile(handle) {
     p.birthday && h("p", { class: "at" }, `Birthday: ${dayName(p.birthday)}`),
     h("div", { class: "end" }, mine
       ? [h("button", { class: "btn quiet", onclick: edit }, "Edit profile"), h("button", { class: "btn quiet", onclick: leave }, "Sign out")]
-      : [p.relation === "friends" && h("a", { class: "btn", href: `#/chat/${p.handle}` }, "Message"), friendButton(p, route)]),
+      : [p.relation === "friends" && h("a", { class: "btn", href: `#/chat/${p.handle}` }, "Message"), friendButton(p, route),
+          p.relation === "friends" && h("button", { class: "link", "aria-pressed": String(!!p.muted), title: "Muted friends stay friends. Their posts just stay out of your feed, and they aren't told.", onclick: act(async () => { await api(p.muted ? "DELETE" : "PUT", `/mutes/${p.handle}`); route(); }) }, p.muted ? "Unmute" : "Mute")]),
     !mine && h("div", { class: "end" }, h("button", { class: "link", onclick: block }, "Block"), reportLink({ kind: "member", handle: p.handle }, slot)),
     mine && h("div", { class: "end" },
       h("button", { class: "link", onclick: act(async () => {

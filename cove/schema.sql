@@ -154,3 +154,9 @@ CREATE TABLE IF NOT EXISTS invite_links (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS invite_links_owner ON invite_links(owner, created_at);
+-- Mutes: still friends, but their posts stay out of your feed. They aren't told.
+CREATE TABLE IF NOT EXISTS mutes (
+  owner TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  muted TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  PRIMARY KEY (owner, muted)
+);

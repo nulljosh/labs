@@ -26,6 +26,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Invite a friend by link: one use, one week, and they still have to say yes
 - [x] Birthdays: the day only, never the year, shown to friends if you choose to share it
 - [x] Installable on a phone: add to home screen, opens with no signal, keeps nothing private on the device
+- [x] Mute: keep a friend, keep their posts out of your feed; they aren't told
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
