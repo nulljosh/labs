@@ -1,0 +1,16 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+      - name: The root stays clean
+        run: test "$(git ls-files | grep -v / | LC_ALL=C sort | tr '\n' ' ')" = ".gitignore CLAUDE.md Cargo.lock Cargo.toml LICENSE README.md "

@@ -1,0 +1,12 @@
+target/
+*.log*
+__pycache__/
+web/yoho.wasm
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+.venv/

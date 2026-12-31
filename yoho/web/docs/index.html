@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoho docs</title>
+<meta name="description" content="Every word and method, the file format and what Yoho promises.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<style>main{max-width:720px}h1{text-align:left;font-size:48px}h2{margin-top:52px;font-size:30px}h3{margin-bottom:4px;color:var(--brand)}h1{color:var(--brand)}pre{background:var(--card)}</style>
+</head>
+<body>
+<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="/brand/">Brand</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
+<main class="wrap">
+<h1>Docs</h1>
+<p>Install the command, or add the <code>yoho</code> crate to your Rust code. Mac and Linux.</p>
+<pre>cargo install --git https://github.com/nulljosh/yoho yoho</pre>
+
+<h2>Say it</h2>
+<pre>save pan with kind ios and stars 5
+change pan with stars 4
+where kind is ios sort by stars highest first
+count where stars over 3
+forget pan
+tidy up</pre>
+<ul>
+<li><code>save</code>, <code>change</code>, <code>forget</code> and <code>tidy up</code> change things.</li>
+<li><code>where field is value</code> keeps what passes. Also <code>is not</code>, <code>over</code>, <code>under</code>, <code>at least</code>, <code>at most</code>, <code>has</code>, <code>is one of</code>, joined by <code>and</code>, <code>or</code>.</li>
+<li><code>follow field</code> goes to the documents a field names. <code>linked by field</code> goes to the ones that name these.</li>
+<li><code>sort by field</code>, <code>first 5</code>, <code>show a, b</code>, <code>count</code>.</li>
+</ul>
+<p>The <a href="https://github.com/nulljosh/yoho/blob/main/docs/LANGUAGE.md">full page</a> has every word.</p>
+
+<h2>In Rust</h2>
+<h3><code>DB::open(path)</code> and <code>DB::open_with(path, indexes)</code></h3>
+<p>Opens the file, or starts a new one. Only one open <code>DB</code> may hold it. Name fields in <code>indexes</code> to search them fast.</p>
+<h3><code>db.tell(sentence)</code> and <code>db.ask(sentence)</code></h3>
+<p><code>tell</code> changes things and says how many. <code>ask</code> never changes anything. With text from other people, use <code>ask_with</code> and <code>$name</code>, so it is only ever a value.</p>
+<h3><code>db.put(name, doc)</code>, <code>db.put_all(docs)</code>, <code>db.get(name)</code>, <code>db.forget(name)</code></h3>
+<p>The same without words. <code>put_all</code> saves all or none. A write is on disk when it returns.</p>
+<h3><code>db.compact()</code></h3>
+<p>Rewrites the file with only the live documents.</p>
+
+<h2>The file</h2>
+<p>One line per write: a checksum, then each key with its document as JSON, a tab apart. A delete has <code>null</code>.</p>
+<pre>9a1c33d0  ["1",{"app":"nimble"}]
+51fe02b7  ["2",{"app":"pan"}]
+c04d9e18  ["2",null]</pre>
+
+<h2>What it promises</h2>
+<p>A write that returned survives a crash. An unfinished last line is cut off on the next open. Damage anywhere else stops the open with an error and changes nothing. A crash during compaction leaves the old log or the new one. If a write fails, the database closes, and you open it again.</p>
+
+<h2>What it does not do</h2>
+<p>One process at a time, though its threads can share. No server or access control. Keys and indexes must fit in memory. After a crash, opening takes longer as the log grows. See the <a href="https://github.com/nulljosh/yoho/blob/main/docs/ROADMAP.md">roadmap</a>.</p>
+<p class="fine">Apache License 2.0 · © 2026 Joshua Trommel</p>
+</main>
+</body>
+</html>

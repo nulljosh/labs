@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoho. A database you can talk to.</title>
+<meta name="description" content="A small document database in Rust that you talk to in plain English. Try it in your browser.">
+<meta property="og:title" content="Yoho. A database you can talk to.">
+<meta property="og:description" content="A small database you talk to in plain English.">
+<meta property="og:url" content="https://yoho.jaybulb.com/">
+<meta property="og:image" content="https://yoho.jaybulb.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<style>
+.hero{background:var(--field) linear-gradient(#0a1f55,#1a52b8 70%,#2f72d6);color:var(--on-field);border-radius:28px;padding:32px 16px 16px;margin-top:8px;display:grid;gap:24px}
+.hero h1 em{display:block;font-style:normal;color:var(--peach)}
+.hero .words{padding:0 8px;min-width:0}
+.hero h1{text-align:left;margin:0 0 16px;font-size:clamp(40px,10vw,64px)}
+.hero .lead{text-align:left;margin:0 0 24px;color:var(--soft-field)}
+.hero .cta{justify-content:flex-start;margin:0}
+.hero .cta .btn.solid{background:#fff;color:#0a1f55}
+.hero .cta .btn:not(.solid){background:none;color:var(--on-field);box-shadow:inset 0 0 0 2px var(--soft-field)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;padding:24px 24px 24px 32px;gap:32px}.hero .words{padding:0}.hero h1{font-size:clamp(40px,4.8vw,52px)}}
+.window{border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);overflow:hidden;min-width:0}
+.window .bar{display:flex;gap:6px;align-items:center;background:var(--card);padding:4px 8px 4px 16px;font-size:13px;color:var(--ink)}
+.window .bar i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--stop)}
+.window .bar i:nth-child(2){background:var(--sun)}.window .bar i:nth-child(3){background:var(--mongo)}
+.window .bar span{margin:0 auto 0 8px;min-width:0;line-height:18px}
+#tour{flex:none;height:44px;padding:0 16px;font-size:13px;background:var(--bg)}
+#log div{border-radius:8px;padding:0 8px}
+#log .live{background:var(--tint)}#log div+div{margin-top:2px}
+#log .torn{background:var(--stop);color:var(--bg)}
+#say.loading::after{content:"\25CF\25CF\25CF";margin-left:8px;letter-spacing:4px;color:var(--brand)}
+@media(prefers-reduced-motion:no-preference){
+#say.loading::after{animation:pulse 1.2s ease-in-out infinite}
+#log .new{animation:drop .45s cubic-bezier(.2,.9,.3,1.4)}
+#log .died{animation:die .7s ease-out}
+#log .torn{animation:shake .4s 2}
+#log .gone{animation:gone .38s ease-in forwards}
+}
+@keyframes pulse{50%{opacity:.2}}
+@keyframes drop{from{opacity:0;transform:translateY(-20px) scale(1.04)}}
+@keyframes die{from{background:var(--tint);color:var(--ink)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes gone{to{opacity:0;transform:translateX(48px)}}
+@keyframes hit{0%,55%{background:var(--press);color:var(--on-press)}}
+#try form{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 72px;padding:16px 16px 0}
+input{font:16px ui-monospace,Menlo,monospace;min-width:0;height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#say{font:700 17px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px 20px;min-height:104px;color:var(--brand)}
+#say.failed{color:var(--stop)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 16px}
+.chips button{flex:auto;padding:0 14px;font-size:14px}
+#crash:not(:disabled){background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--stop)}
+.panes{padding:0 16px 16px}
+.panes h3{margin:0;font-size:13px;color:var(--brand)}
+.panes pre{height:184px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dead{color:var(--soft);text-decoration:line-through}
+.three{display:grid;gap:12px}
+@media(min-width:900px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.three>div{--c:var(--sqlite);border:1px solid var(--line);background:var(--card);border-radius:28px;padding:16px;display:flex;flex-direction:column}
+.three>div:nth-child(2){--c:var(--mongo)}.three h3{color:var(--c)}.three pre{background:var(--bg)}
+.three h3{margin:0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.three small,.note{color:var(--soft);font-size:13px;font-weight:400}
+.three pre{flex:1;margin:12px 0 0;white-space:pre-wrap}
+.three .ours{--c:var(--brand);background:var(--tint);border-color:var(--brand)}
+.note{color:var(--soft);font-size:13px}
+.cards.tiles{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.tiles h3{margin-bottom:4px}.tiles p{margin:0}.tiles code{font-size:14px}
+.cards>div:nth-child(odd){background:var(--tint)}
+.race{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.race th,.race td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right}
+.race th:first-child,.race td:first-child{text-align:left}
+.race .best{font-weight:700;color:var(--brand)}
+@media(max-width:499px){.race{font-size:13px}.race th,.race td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<nav class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">Yoho</a><a href="/book/">Book</a><a href="/docs/">Docs</a><a href="/brand/">Brand</a><a href="https://github.com/nulljosh/yoho">GitHub</a></nav>
+<main class="wrap">
+<section class="hero">
+<div class="words">
+<h1>A database <em>you can talk to.</em></h1>
+<p class="lead">Yoho keeps documents in layers: every write goes on top. You talk to it in plain English.</p>
+<p class="cta"><a class="btn solid" href="/book/">Read the book</a><a class="btn" href="https://github.com/nulljosh/yoho">Get the code</a></p>
+</div>
+<section class="window" id="try" aria-label="Try Yoho">
+  <div class="bar"><i></i><i></i><i></i><span>Yoho, running in your browser</span><button type="button" id="tour" disabled>&#9654; Watch</button></div>
+  <form id="f">
+    <input id="q" value="where kind is web" aria-label="Say something to Yoho" autocapitalize="off" spellcheck="false">
+    <button class="solid" id="go" disabled>Go</button>
+  </form>
+  <p id="say" class="loading" role="status">Loading Yoho.</p>
+  <div class="chips">
+    <button type="button" data-say="save bugle with kind web" disabled>save</button>
+    <button type="button" data-say="change pan with stars 1" disabled>change</button>
+    <button type="button" data-say="where stars over 3" disabled>ask</button>
+    <button type="button" data-say="forget nimble" disabled>forget</button>
+    <button type="button" data-say="tidy up" disabled>tidy up</button>
+    <button type="button" id="crash" disabled>pull the plug</button>
+  </div>
+  <div class="panes">
+    <h3>The file it writes</h3>
+    <pre id="log" tabindex="0" aria-label="The file on disk"></pre>
+    <p class="note">Crossed-out lines are old. Nothing is ever edited.</p>
+  </div>
+</section>
+</section>
+
+<h2>Just say it.</h2>
+<p>Ada's poems with more than three stars, best first.</p>
+<div class="three">
+  <div><h3>SQL</h3><pre id="sql">SELECT p.title, p.stars
+FROM poems p
+JOIN people a ON p.author = a.id
+WHERE a.name = 'Ada' AND p.stars > 3
+ORDER BY p.stars DESC</pre></div>
+  <div><h3>MongoDB</h3><pre id="mongo">db.people.aggregate([
+  {$match: {name: "Ada"}},
+  {$lookup: {from: "poems",
+    localField: "_id",
+    foreignField: "author", as: "p"}},
+  {$unwind: "$p"},
+  {$match: {"p.stars": {$gt: 3}}},
+  {$sort: {"p.stars": -1}},
+  {$project: {_id: 0,
+    title: "$p.title",
+    stars: "$p.stars"}}
+])</pre></div>
+  <div class="ours"><h3>Yoho</h3><pre id="yoho">where name is Ada,
+linked by author,
+where stars over 3,
+sort by stars highest first,
+show title, stars</pre></div>
+</div>
+<p class="note" style="text-align:center">All three give the same two poems.</p>
+
+<h2>Fast.</h2>
+<p>Per second, more is better. Every engine waits for the drive on each save.</p>
+<table class="race">
+  <tr><th></th><th>Yoho</th><th>SQLite</th><th>MongoDB</th></tr>
+  <tr><td>Load, 1,000 at a time</td><td class="best">713,410</td><td>521,152</td><td>117,066</td></tr>
+  <tr><td>Save one at a time</td><td>2,487</td><td class="best">2,663</td><td>1,697</td></tr>
+  <tr><td>Save, 8 at once</td><td class="best">25,805</td><td>3,848</td><td>5,440</td></tr>
+  <tr><td>Read by name</td><td class="best">1,485,637</td><td>276,008</td><td>6,355</td></tr>
+  <tr><td>Count matches</td><td class="best">63,541,285</td><td>4,678,297</td><td>6,284,337</td></tr>
+  <tr><td>Open (ms, less is better)</td><td class="best">0.04</td><td>0.32</td><td>2.26</td></tr>
+</table>
+<p class="note">From <a href="https://github.com/nulljosh/yoho/actions/runs/52547310271">one GitHub machine</a>, 20,000 small documents, middle of five rounds. SQLite and MongoDB do far more than Yoho.</p>
+
+<h2>What it does.</h2>
+<div class="cards tiles">
+  <div><h3>Talk to it.</h3><p><code>save pan with stars 5</code></p></div>
+  <div><h3>Ask it.</h3><p><code>where stars over 3</code></p></div>
+  <div><h3>Follow links.</h3><p><code>get ada, linked by author</code></p></div>
+  <div><h3>Survive crashes.</h3><p>A saved write stays saved.</p></div>
+  <div><h3>All or nothing.</h3><p>Writes made together land together.</p></div>
+  <div><h3>Tidy up.</h3><p>Old lines go, safely.</p></div>
+</div>
+
+<h2>Use it.</h2>
+<pre>cargo install --git https://github.com/nulljosh/yoho yoho
+yoho apps.log save pan with kind ios and stars 5
+yoho apps.log count where stars over 3</pre>
+<p>Or use it as a <a href="/docs/">Rust library</a>. Mac and Linux. It is young, so keep your real data somewhere else.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2 style="text-align:center">Lay it down.</h2>
+    <p class="lead">Tap the rock to write a layer. A newer layer with the same letter makes the old one pale. Compact to squeeze the pale ones out.</p>
+    <p class="dig"><button type="button" id="write" class="solid">Write a layer</button><button type="button" id="squeeze">Compact</button><span id="count" role="status"></span></p>
+  </div>
+  <canvas id="rock" aria-label="Layers of rock. Tap to add one."></canvas>
+  <div class="wrap">
+    <div class="dir">
+      <div><h3>Yoho</h3><a href="#try">Try it</a><a href="https://github.com/nulljosh/yoho">Source</a></div>
+      <div><h3>Learn</h3><a href="/book/">The book</a><a href="/docs/">Docs</a><a href="https://github.com/nulljosh/yoho/blob/main/docs/LANGUAGE.md">Language</a><a href="https://github.com/nulljosh/yoho/blob/main/docs/WHITEPAPER.md">Whitepaper</a></div>
+      <div><h3>Next</h3><a href="https://github.com/nulljosh/yoho/blob/main/docs/ROADMAP.md">Roadmap</a><a href="https://github.com/nulljosh/yoho/issues">Issues</a></div>
+      <div><h3>More</h3><a href="https://jaybulb.com">jaybulb.com</a><a href="mailto:info@jaybulb.com?subject=Yoho">Feedback</a></div>
+    </div>
+    <p class="fine">Apache License 2.0 · © 2026 Joshua Trommel · Made with ♥ in Vancouver, BC</p>
+  </div>
+</footer>
+<script src="/demo.js" defer></script>
+<script src="/footer.js" defer></script>
+</body>
+</html>
