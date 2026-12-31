@@ -91,9 +91,10 @@ async function dress(db, me, rows, hidden = new Set()) {
   const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name, m.face FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
   const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
   const photos = await all(db, `SELECT id, post_id FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
+  const kept = new Set((await all(db, `SELECT post_id FROM saves WHERE member_id = ? AND post_id IN (${marks})`, me, ...ids)).map((x) => x.post_id));
   return rows.map((r) => ({
     id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), ...(r.close && { close: true }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
-    liked: likes.some((l) => l.post_id === r.id && l.member_id === me),
+    liked: likes.some((l) => l.post_id === r.id && l.member_id === me), saved: kept.has(r.id),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
     replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, author: card(c), mine: c.author === me })),
   }));
@@ -228,6 +229,12 @@ async function route(req, env, url) {
     return { posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
   }
 
+  // What you saved, last saved first. Only posts you can still see.
+  if (top === "saved" && !arg && method === "GET") {
+    const rows = await all(db, `${POSTS} JOIN saves s ON s.post_id = p.id AND s.member_id = ?1 WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) ORDER BY s.created_at DESC, p.id DESC LIMIT 200`, me);
+    return { posts: await dress(db, me, rows, hidden) };
+  }
+
   if (top === "posts" && !arg && method === "POST") {
     await slowDown(db, "posts", "posts", "author", me);
     const picked = Array.isArray(body.photos) ? [...new Set(body.photos.map(String))] : [];
@@ -266,6 +273,9 @@ async function route(req, env, url) {
       return (await dress(db, me, await all(db, `${POSTS} WHERE p.id = ?`, post.id), hidden))[0];
     }
     if (sub === "like" && method === "POST") { await run(db, "INSERT OR IGNORE INTO likes (post_id, member_id, created_at) VALUES (?, ?, ?)", post.id, me, Date.now()); return { ok: true }; }
+    // Saving is private: the author isn't told and nobody else can see it.
+    if (sub === "save" && method === "POST") { await run(db, "INSERT OR IGNORE INTO saves (member_id, post_id, created_at) VALUES (?, ?, ?)", me, post.id, Date.now()); return { ok: true }; }
+    if (sub === "save" && method === "DELETE") { await run(db, "DELETE FROM saves WHERE member_id = ? AND post_id = ?", me, post.id); return { ok: true }; }
     if (sub === "like" && method === "DELETE") { await run(db, "DELETE FROM likes WHERE post_id = ? AND member_id = ?", post.id, me); return { ok: true }; }
     if (sub === "replies" && !subId && method === "POST") {
       await slowDown(db, "replies", "comments", "author", me);

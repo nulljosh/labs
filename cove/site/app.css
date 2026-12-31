@@ -180,3 +180,5 @@ a.link { display: inline-block; }
 .send .tray { flex-basis: 100%; }
 .send input[name=body] { flex: 1 1 0; min-width: 0; width: auto; }
 .send .btn { flex: none; }
+.end { flex-wrap: wrap; }
+.btn { white-space: nowrap; }
