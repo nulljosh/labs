@@ -153,7 +153,7 @@ function shell(here, ...content) {
         link("#/", "Home", "home"),
         link("#/friends", "Friends", "friends", shell.waiting),
         link("#/news", "News", "news", shell.fresh, "Something new from a friend"),
-        link("#/find", "Find", "find"),
+        link("#/chat", "Chat", "chat", shell.unread, "A friend wrote to you"),
         me.staff && link("#/reports", "Reports", "reports"),
         link(`#/u/${me.handle}`, "Me", "me")))),
     h("main", {}, content));
@@ -210,7 +210,7 @@ async function home() {
       box, h("div", { class: "end" }, h("span", { class: "note" }, "Only your friends see this."), h("button", { class: "btn" }, "Post"))),
     feed.posts.length ? [list, tail] : h("div", { class: "card empty" },
       h("h3", {}, "It's quiet in here."), h("p", {}, "Cove only shows posts from friends. Find someone you know."),
-      h("a", { class: "btn", href: "#/find" }, "Find friends")));
+      h("a", { class: "btn", href: "#/friends" }, "Find friends")));
 }
 
 // ---------- people ----------
@@ -225,17 +225,8 @@ const personRow = (p, ...right) => h("div", { class: "card row" }, face(p),
 async function friends() {
   const f = await api("GET", "/friends");
   const group = (title, list, relation) => list.length > 0 && [h("h2", {}, title), list.map((p) => personRow(p, friendButton({ ...p, relation }, route)))];
-  return shell("friends",
-    group("They asked to be friends", f.incoming, "incoming"),
-    group("Your friends", f.friends, "friends"),
-    group("You asked", f.requested, "requested"),
-    !f.incoming.length && !f.friends.length && !f.requested.length && h("div", { class: "card empty" },
-      h("h3", {}, "No friends here yet."), h("p", {}, "Search for someone by name or handle."), h("a", { class: "btn", href: "#/find" }, "Find friends")));
-}
-
-function find() {
   const out = h("div", { class: "stack" });
-  const input = h("input", { type: "search", placeholder: "A name or handle", "aria-label": "Find people", autofocus: true });
+  const input = h("input", { type: "search", placeholder: "Find someone by name or handle", "aria-label": "Find people" });
   let timer;
   const look = async () => {
     const q = input.value.trim();
@@ -245,7 +236,47 @@ function find() {
     out.replaceChildren(...(people.length ? people.map((p) => personRow(p, friendButton(p, look))) : [h("p", { class: "caught" }, "Nobody by that name yet.")]));
   };
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => look().catch((e) => say(e.message)), 200); });
-  return shell("find", h("div", { class: "card" }, input), out);
+  return shell("friends", h("div", { class: "card" }, input), out,
+    group("They asked to be friends", f.incoming, "incoming"),
+    group("Your friends", f.friends, "friends"),
+    group("You asked", f.requested, "requested"),
+    !f.incoming.length && !f.friends.length && !f.requested.length && h("p", { class: "caught" }, "No friends here yet. Search for someone you know."));
+}
+
+// ---------- chat ----------
+async function chats() {
+  const { threads } = await api("GET", "/messages");
+  return shell("chat", threads.length
+    ? threads.map((t) => h("a", { class: `card row news ${t.fresh ? "fresh" : ""}`, href: `#/chat/${t.with.handle}` }, face(t.with),
+        h("div", { class: "grow" }, h("div", { class: "who" }, t.with.name), h("div", { class: "at quote" }, `${t.mine ? "You: " : ""}${t.words}`)), h("div", { class: "at" }, ago(t.at))))
+    : h("div", { class: "card empty" }, h("h3", {}, "No messages yet."), h("p", {}, "Open a friend's page and press Message."), h("a", { class: "btn", href: "#/friends" }, "Your friends")));
+}
+async function chat(handle) {
+  const t = await api("GET", `/messages/${encodeURIComponent(handle)}`);
+  const slot = h("div", {});
+  const bubble = (m) => h("div", { class: `msg ${m.mine ? "mine" : ""}` }, h("div", { class: "bubble", title: new Date(m.at).toLocaleString() }, m.body),
+    m.mine ? h("button", { class: "link", "aria-label": "Delete message", onclick: act(async () => { await api("DELETE", `/messages/${handle}/${m.id}`); route(); }) }, "Delete")
+      : reportLink({ kind: "message", id: m.id }, slot));
+  const list = h("div", { class: "msgs" }, t.messages.length ? t.messages.map(bubble) : h("p", { class: "caught" }, `Say hello to ${t.with.name.split(" ")[0]}.`));
+  let oldest = t.messages[0]?.id;
+  const older = t.more && h("button", { class: "btn quiet", onclick: act(async (e) => {
+    const next = await api("GET", `/messages/${handle}?before=${oldest}`);
+    list.prepend(...next.messages.map(bubble)); oldest = next.messages[0]?.id ?? oldest; if (!next.more) e.target.remove();
+  }) }, "Older messages");
+  const box = h("input", { name: "body", placeholder: `Message ${t.with.name.split(" ")[0]}`, maxlength: 2000, autocomplete: "off", "aria-label": "Write a message" });
+  const view = shell("chat",
+    h("div", { class: "card row" }, face(t.with), h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${t.with.handle}` }, t.with.name), h("div", { class: "at" }, "Only the two of you see this."))),
+    older, list, slot,
+    h("form", { class: "reply-box send", onsubmit: act(async () => { if (!box.value.trim()) return; await api("POST", `/messages/${handle}`, { body: box.value }); chat.keep = true; route(); }) }, box, h("button", { class: "btn" }, "Send")));
+  // while this thread is open, look for new messages now and then
+  clearInterval(chat.timer);
+  chat.timer = setInterval(async () => {
+    if (location.hash !== `#/chat/${handle}`) return clearInterval(chat.timer);
+    if (document.hidden || document.activeElement === box && box.value || slot.firstChild) return;
+    const now = await api("GET", `/messages/${encodeURIComponent(handle)}`).catch(() => null);
+    if (now && now.messages.at(-1)?.id !== t.messages.at(-1)?.id) { chat.keep = true; route(); }
+  }, 8000);
+  return view;
 }
 
 async function profile(handle) {
@@ -270,7 +301,7 @@ async function profile(handle) {
     p.bio && h("p", { class: "bio" }, p.bio),
     h("div", { class: "end" }, mine
       ? [h("button", { class: "btn quiet", onclick: edit }, "Edit profile"), h("button", { class: "btn quiet", onclick: leave }, "Sign out")]
-      : friendButton(p, route)),
+      : [p.relation === "friends" && h("a", { class: "btn", href: `#/chat/${p.handle}` }, "Message"), friendButton(p, route)]),
     !mine && h("div", { class: "end" }, h("button", { class: "link", onclick: block }, "Block"), reportLink({ kind: "member", handle: p.handle }, slot)),
     mine && h("div", { class: "end" },
       h("button", { class: "link", onclick: act(async () => {
@@ -330,12 +361,13 @@ async function route() {
   if (!me) return;
   const [, page, arg] = location.hash.split("/");
   try {
-    const [asks, fresh] = await Promise.all([api("GET", "/friends"), api("GET", "/news")]);
-    shell.waiting = asks.incoming.length > 0; shell.fresh = fresh.fresh;
-    const view = page === "friends" ? await friends() : page === "news" ? await news() : page === "reports" && me.staff ? await reports() : page === "find" ? find() : page === "u" && arg ? await profile(arg) : await home();
+    const [asks, fresh, mail] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages")]);
+    shell.waiting = asks.incoming.length > 0; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
+    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? await profile(arg) : await home();
     const y = scrollY;
     app.replaceChildren(view);
-    scrollTo(0, route.last === location.hash ? y : 0);
+    scrollTo(0, page === "chat" && arg ? document.body.scrollHeight : route.last === location.hash ? y : 0);
+    if (page === "chat" && arg) document.querySelector(".send input")?.focus();
     route.last = location.hash;
   } catch (e) {
     if (e.status === 401) return leave();

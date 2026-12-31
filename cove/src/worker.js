@@ -6,7 +6,7 @@ const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_NOT
 const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
-const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], asks: [30, DAY], reports: [30, DAY] };
+const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], asks: [30, DAY], reports: [30, DAY] };
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -112,7 +112,7 @@ async function route(req, env, url) {
     return { handle, name, bio };
   }
   if (!profile) throw new HttpError(409, "Pick a handle first.");
-  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends"))
+  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages"))
     throw new HttpError(403, `Your account is paused until ${new Date(profile.paused_until).toDateString()}. You can still read.`);
   // everyone I blocked or who blocked me: to each other, we are not here
   const hidden = new Set((await all(db, "SELECT CASE WHEN blocker = ?1 THEN blocked ELSE blocker END AS id FROM blocks WHERE blocker = ?1 OR blocked = ?1", me)).map((r) => r.id));
@@ -123,6 +123,7 @@ async function route(req, env, url) {
       you: { handle: profile.handle, name: profile.name, bio: profile.bio, joined: profile.created_at },
       posts: (await all(db, "SELECT body, created_at FROM posts WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
       replies: (await all(db, "SELECT body, created_at FROM comments WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
+      messages: (await all(db, "SELECT x.body, x.created_at, m.handle FROM messages x JOIN members m ON m.id = x.to_id WHERE x.from_id = ? ORDER BY x.id", me)).map((r) => ({ at: r.created_at, to: r.handle, body: r.body })),
       friends: (await all(db, `SELECT handle, name FROM members WHERE id IN (${FRIENDS_OF}) ORDER BY name`, me)).map(card),
     };
   }
@@ -240,6 +241,38 @@ async function route(req, env, url) {
   }
   if (top === "news" && arg === "seen" && method === "POST") { await run(db, "UPDATE members SET seen_at = ? WHERE id = ?", Date.now(), me); return { ok: true }; }
 
+  // Messages. Two friends, nobody else. The thread is only there while they are friends.
+  if (top === "messages" && !arg && method === "GET") {
+    const rows = await all(db, `SELECT x.id, x.body, x.created_at, x.from_id, m.id AS other, m.handle, m.name, COALESCE(r.seen_at, 0) AS seen
+      FROM messages x JOIN members m ON m.id = CASE WHEN x.from_id = ?1 THEN x.to_id ELSE x.from_id END
+      LEFT JOIN thread_reads r ON r.member_id = ?1 AND r.other_id = m.id
+      WHERE x.id IN (SELECT MAX(id) FROM messages WHERE from_id = ?1 OR to_id = ?1 GROUP BY CASE WHEN from_id = ?1 THEN to_id ELSE from_id END)
+        AND m.id IN (${FRIENDS_OF}) ORDER BY x.id DESC`, me);
+    const threads = rows.map((r) => ({ with: card(r), at: r.created_at, mine: r.from_id === me, words: r.body.length > 80 ? `${r.body.slice(0, 80).trimEnd()}...` : r.body, fresh: r.from_id !== me && r.created_at > r.seen }));
+    return { threads, fresh: threads.some((t) => t.fresh) };
+  }
+  if (top === "messages" && arg) {
+    const other = await first(db, "SELECT id, handle, name FROM members WHERE handle = ?", arg.toLowerCase());
+    if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only message friends.");
+    if (!sub && method === "GET") {
+      const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
+      const rows = await all(db, `SELECT id, from_id, body, created_at FROM messages WHERE ((from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)) AND id < ?3 ORDER BY id DESC LIMIT ${PAGE}`, me, other.id, before);
+      await run(db, "INSERT INTO thread_reads (member_id, other_id, seen_at) VALUES (?, ?, ?) ON CONFLICT(member_id, other_id) DO UPDATE SET seen_at = excluded.seen_at", me, other.id, Date.now());
+      return { with: card(other), messages: rows.reverse().map((r) => ({ id: r.id, body: r.body, at: r.created_at, mine: r.from_id === me })), more: rows.length === PAGE };
+    }
+    if (!sub && method === "POST") {
+      await slowDown(db, "messages", "messages", "from_id", me);
+      const b = text(body.body, MAX_POST, "A message"), at = Date.now();
+      const r = await run(db, "INSERT INTO messages (from_id, to_id, body, created_at) VALUES (?, ?, ?, ?)", me, other.id, b, at);
+      return { id: r.meta.last_row_id, body: b, at, mine: true };
+    }
+    if (sub && method === "DELETE") { // only what you sent
+      const r = await run(db, "DELETE FROM messages WHERE id = ? AND from_id = ? AND to_id = ?", Number(sub) || 0, me, other.id);
+      if (!r.meta.changes) throw new HttpError(404, "That message isn't yours to delete.");
+      return { ok: true };
+    }
+  }
+
   if (top === "blocks" && !arg && method === "GET") {
     return { blocked: (await all(db, "SELECT m.handle, m.name FROM blocks b JOIN members m ON m.id = b.blocked WHERE b.blocker = ? ORDER BY m.name", me)).map(card) };
   }
@@ -269,11 +302,15 @@ async function route(req, env, url) {
       const c = await first(db, "SELECT id, post_id, author FROM comments WHERE id = ?", Number(body.id) || 0);
       if (!c || hidden.has(c.author)) throw new HttpError(404, "That reply isn't here.");
       await visiblePost(db, me, c.post_id); target = c.id; about = c.author;
+    } else if (body.kind === "message") { // only the person it was sent to
+      const x = await first(db, "SELECT id, from_id FROM messages WHERE id = ? AND to_id = ?", Number(body.id) || 0, me);
+      if (!x || hidden.has(x.from_id)) throw new HttpError(404, "That message isn't here.");
+      target = x.id; about = x.from_id;
     } else if (body.kind === "member") {
       const m = await first(db, "SELECT id FROM members WHERE handle = ?", String(body.handle || "").toLowerCase());
       if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
       target = m.id; about = m.id;
-    } else throw new HttpError(400, "Report a post, a reply or a person.");
+    } else throw new HttpError(400, "Report a post, a reply, a message or a person.");
     if (about === me) throw new HttpError(400, "That's yours. You can just delete it.");
     await slowDown(db, "reports", "reports", "reporter", me);
     await run(db, "INSERT OR IGNORE INTO reports (reporter, kind, target_id, about, reason, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", me, body.kind, String(target), about, body.reason, note, Date.now());
@@ -283,7 +320,7 @@ async function route(req, env, url) {
   if (top === "reports" && staff) {
     if (!arg && method === "GET") {
       const rows = await all(db, `SELECT r.id, r.kind, r.target_id, r.reason, r.note, r.created_at, rm.handle AS r_handle, rm.name AS r_name, am.handle AS a_handle, am.name AS a_name,
-        CASE r.kind WHEN 'post' THEN (SELECT body FROM posts WHERE id = r.target_id) WHEN 'reply' THEN (SELECT body FROM comments WHERE id = r.target_id) END AS words
+        CASE r.kind WHEN 'post' THEN (SELECT body FROM posts WHERE id = r.target_id) WHEN 'reply' THEN (SELECT body FROM comments WHERE id = r.target_id) WHEN 'message' THEN (SELECT body FROM messages WHERE id = r.target_id) END AS words
         FROM reports r JOIN members rm ON rm.id = r.reporter LEFT JOIN members am ON am.id = r.about WHERE r.state = 'open' ORDER BY r.id LIMIT 100`);
       return { reports: rows.map((r) => ({ id: r.id, kind: r.kind, reason: r.reason, note: r.note, at: r.created_at, from: { handle: r.r_handle, name: r.r_name },
         about: r.a_handle ? { handle: r.a_handle, name: r.a_name } : null, words: r.words ?? null })) };
@@ -298,6 +335,8 @@ async function route(req, env, url) {
         db.prepare("DELETE FROM posts WHERE id = ?").bind(Number(r.target_id)), close("kind = 'post' AND target_id = ?", r.target_id)]);
       else if (body.action === "remove" && r.kind === "reply") await db.batch([
         db.prepare("DELETE FROM comments WHERE id = ?").bind(Number(r.target_id)), close("kind = 'reply' AND target_id = ?", r.target_id)]);
+      else if (body.action === "remove" && r.kind === "message") await db.batch([
+        db.prepare("DELETE FROM messages WHERE id = ?").bind(Number(r.target_id)), close("kind = 'message' AND target_id = ?", r.target_id)]);
       else if (body.action === "pause") await db.batch([
         db.prepare("UPDATE members SET paused_until = ? WHERE id = ?").bind(Date.now() + WEEK, r.about), close("id = ?", r.id)]);
       else if (body.action === "expel") await db.batch([ // the account and everything it wrote

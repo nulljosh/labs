@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS blocks (
   PRIMARY KEY (blocker, blocked)
 );
 CREATE INDEX IF NOT EXISTS blocks_blocked ON blocks(blocked);
--- kind is 'post', 'reply' or 'member'. No copy of what was written is kept here: if its author deletes it, it is gone.
+-- kind is 'post', 'reply', 'message' or 'member'. No copy of what was written is kept here: if its author deletes it, it is gone.
 CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   reporter TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
@@ -65,3 +65,20 @@ CREATE TABLE IF NOT EXISTS reports (
   UNIQUE (reporter, kind, target_id)
 );
 CREATE INDEX IF NOT EXISTS reports_open ON reports(state, id);
+-- Messages between two friends. Shown only while they are friends.
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  from_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  to_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS messages_to ON messages(to_id, from_id, id);
+CREATE INDEX IF NOT EXISTS messages_from ON messages(from_id, to_id, id);
+-- When a member last opened their thread with someone.
+CREATE TABLE IF NOT EXISTS thread_reads (
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  other_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  seen_at INTEGER NOT NULL,
+  PRIMARY KEY (member_id, other_id)
+);

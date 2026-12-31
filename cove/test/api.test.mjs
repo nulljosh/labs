@@ -391,3 +391,63 @@ test("news is what friends did with your posts, and who said yes", async () => {
   await ana("POST", "/blocks/ben");
   assert.deepEqual((await ana("GET", "/news")).items, []);
 });
+
+// ---------- messages ----------
+
+test("messages go between two friends and nobody else", async () => {
+  const { ana, ben, cy } = await three();
+  assert.equal((await ana("POST", "/messages/ben", { body: "hi" })).status, 404, "not friends yet");
+  await befriend(ana, ben, "ana", "ben");
+  await befriend(ana, cy, "ana", "cyrus");
+  const m1 = await ana("POST", "/messages/ben", { body: "You around Saturday?" });
+  assert.equal(m1.mine, true);
+  await ben("POST", "/messages/ana", { body: "Yes. Bringing bread." });
+  await ana("POST", "/messages/cyrus", { body: "Potluck at mine." });
+  assert.equal((await ana("POST", "/messages/ben", { body: " " })).status, 400);
+
+  // Ben's list shows the thread as new until he opens it
+  let list = await ben("GET", "/messages");
+  assert.deepEqual(list.threads.map((t) => [t.with.handle, t.words, t.mine, t.fresh]), [["ana", "Yes. Bringing bread.", true, false]]);
+  list = await ana("GET", "/messages");
+  assert.deepEqual(list.threads.map((t) => [t.with.handle, t.fresh]), [["cyrus", false], ["ben", true]], "newest thread first");
+  assert.equal(list.fresh, true);
+  const thread = await ana("GET", "/messages/ben");
+  assert.deepEqual(thread.messages.map((m) => [m.body, m.mine]), [["You around Saturday?", true], ["Yes. Bringing bread.", false]]);
+  assert.equal((await ana("GET", "/messages")).fresh, false, "opening it marks it read");
+  assert.doesNotMatch(JSON.stringify(list), /count|total|unread/i);
+
+  // Cyrus is friends with Ana, not Ben: he can't read their thread or write to Ben
+  assert.equal((await cy("GET", "/messages/ben")).status, 404);
+  assert.deepEqual((await cy("GET", "/messages/ana")).messages.map((m) => m.body), ["Potluck at mine."]);
+  assert.deepEqual((await cy("GET", "/messages")).threads.map((t) => t.with.handle), ["ana"]);
+
+  // you can delete what you sent, not what you were sent
+  assert.equal((await ben("DELETE", `/messages/ana/${m1.id}`)).status, 404);
+  assert.equal((await ana("DELETE", `/messages/ben/${m1.id}`)).ok, true);
+  assert.deepEqual((await ben("GET", "/messages/ana")).messages.map((m) => m.body), ["Yes. Bringing bread."]);
+
+  // unfriending closes the thread for both
+  await ben("DELETE", "/friends/ana");
+  assert.equal((await ana("GET", "/messages/ben")).status, 404);
+  assert.equal((await ben("POST", "/messages/ana", { body: "still there?" })).status, 404);
+  assert.deepEqual((await ben("GET", "/messages")).threads, []);
+});
+
+test("a message can be reported by the person who got it, and leaves with its author", async () => {
+  const { env, ana, ben, mod } = await withStaff();
+  const m = await ana("POST", "/messages/ben", { body: "Something cruel." });
+  assert.equal((await ana("POST", "/reports", { kind: "message", id: m.id, reason: "cruelty" })).status, 404, "not the sender");
+  assert.equal((await mod("POST", "/reports", { kind: "message", id: m.id, reason: "cruelty" })).status, 404, "not a bystander, staff or not");
+  assert.equal((await ben("POST", "/reports", { kind: "message", id: m.id, reason: "cruelty" })).ok, true);
+  const [r] = (await mod("GET", "/reports")).reports;
+  assert.deepEqual([r.kind, r.words, r.about.handle], ["message", "Something cruel.", "ana"]);
+  assert.equal((await mod("POST", `/reports/${r.id}`, { action: "remove" })).ok, true);
+  assert.deepEqual((await ben("GET", "/messages/ana")).messages, []);
+  // what she wrote is in her file, and goes when she goes
+  await ana("POST", "/messages/ben", { body: "Sorry." });
+  await ben("POST", "/messages/ana", { body: "Ok." });
+  assert.deepEqual((await ana("GET", "/me/export")).messages.map((x) => [x.to, x.body]), [["ben", "Sorry."]]);
+  await ana("DELETE", "/me");
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM messages").first()).n, 0);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM thread_reads").first()).n, 0);
+});
