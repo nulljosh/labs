@@ -10,6 +10,8 @@ A friends-only social network. Read `SOUL.md` and `RULES.md` before changing any
 - `roadmap.md` is the queue. The loop does the top item each pass.
 - Blocks hide two people from each other both ways through the `hidden` set in `route`; any new place a person can show up has to check it.
 - Reports keep no copy of what was written (deleting deletes). Staff are the member ids in the `STAFF` var; locally, come in as `mod`.
-- Not deployed yet. Block and report work; limits and account deletion come first (see roadmap).
+- A friend request that was turned down stays as a `no` row so it can't be re-sent; `reads()` decides what each side is shown. Never tell the asker.
+- Limits live in `LIMITS` and count existing rows; there is no activity log.
+- Not deployed yet. The first deploy is the next roadmap item.
 
 Done means `node --test test/*.test.mjs` passes and the changed screen was looked at (`~/.claude/skills/ui/shot.swift` against `node dev.mjs`).

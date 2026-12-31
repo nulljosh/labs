@@ -125,8 +125,11 @@ test("deleting deletes", async () => {
 });
 
 test("the feed is newest first and pages back", async () => {
-  const { ana } = await three();
-  for (let i = 1; i <= 35; i++) await ana("POST", "/posts", { body: `post ${i}` });
+  const { env, ana } = await three();
+  for (let i = 1; i <= 35; i++) {
+    await ana("POST", "/posts", { body: `post ${i}` });
+    if (i === 20) await env.DB.prepare("UPDATE posts SET created_at = created_at - 7200000").run(); // spread over time, under the hourly limit
+  }
   const one = await ana("GET", "/feed");
   assert.equal(one.posts.length, 30);
   assert.equal(one.posts[0].body, "post 35");
@@ -268,4 +271,80 @@ test("staff can remove what was reported, pause a person, or remove them", async
     assert.equal((await env.DB.prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${t === "posts" ? "author = 'u-cy'" : "a = 'u-cy' OR b = 'u-cy'"}`).first()).n, 0, `their ${t} are gone`);
   }
   assert.equal((await mod("POST", "/reports/5", { action: "expel" })).status, 404, "a closed report stays closed");
+});
+
+// ---------- limits, no means no, leaving ----------
+
+test("no means no: a request that was turned down can't be sent again, and the asker isn't told", async () => {
+  const { ana, ben } = await three();
+  await ana("POST", "/friends/ben");
+  assert.equal((await ben("DELETE", "/friends/ana")).relation, "none");
+  assert.deepEqual((await ben("GET", "/friends")).incoming, []);
+  // to Ana nothing looks different
+  assert.equal((await ana("GET", "/members/ben")).relation, "requested");
+  assert.deepEqual((await ana("GET", "/friends")).requested.map((p) => p.handle), ["ben"]);
+  // she can take it back and ask again as often as she likes; Ben never hears about it
+  assert.equal((await ana("DELETE", "/friends/ben")).relation, "none");
+  assert.equal((await ana("POST", "/friends/ben")).relation, "requested");
+  assert.deepEqual((await ben("GET", "/friends")).incoming, []);
+  assert.equal((await ben("GET", "/members/ana")).relation, "none");
+  // Ben can change his mind, and then it takes Ana's yes
+  assert.equal((await ben("POST", "/friends/ana")).relation, "requested");
+  assert.equal((await ana("GET", "/members/ben")).relation, "incoming");
+  assert.equal((await ana("POST", "/friends/ben")).relation, "friends");
+});
+
+test("one person can only do so much in an hour", async () => {
+  const { env, ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  for (let i = 0; i < 30; i++) assert.equal((await ana("POST", "/posts", { body: `p${i}` })).status, 200);
+  const stop = await ana("POST", "/posts", { body: "one more" });
+  assert.equal(stop.status, 429);
+  assert.match(stop.error, /lot of posts for one hour/);
+  assert.equal((await ben("POST", "/posts", { body: "mine" })).status, 200, "limits are per person");
+  // an hour later she can post again
+  await env.DB.prepare("UPDATE posts SET created_at = created_at - 3600001 WHERE author = 'u-ana'").run();
+  assert.equal((await ana("POST", "/posts", { body: "back" })).status, 200);
+  // friend requests: 30 a day
+  const now = Date.now();
+  for (let i = 0; i < 31; i++) await env.DB.prepare("INSERT INTO members (id, handle, name, created_at) VALUES (?, ?, ?, ?)").bind(`u-x${i}`, `person${i}`, `Person ${i}`, now).run();
+  for (let i = 0; i < 30; i++) assert.equal((await ben("POST", `/friends/person${i}`)).relation, "requested");
+  assert.equal((await ben("POST", "/friends/person30")).status, 429);
+});
+
+test("you can take everything you wrote with you", async () => {
+  const { ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const post = await ben("POST", "/posts", { body: "Ben's post." });
+  await ana("POST", "/posts", { body: "Ana's post." });
+  await ana("POST", `/posts/${post.id}/replies`, { body: "Ana's reply." });
+  const mine = await ana("GET", "/me/export");
+  assert.equal(mine.you.handle, "ana");
+  assert.deepEqual(mine.posts.map((p) => p.body), ["Ana's post."]);
+  assert.deepEqual(mine.replies.map((p) => p.body), ["Ana's reply."]);
+  assert.deepEqual(mine.friends, [{ handle: "ben", name: "Ben Okafor" }]);
+  assert.doesNotMatch(JSON.stringify(mine), /Ben's post/, "only your own words");
+});
+
+test("deleting your account deletes all of it", async () => {
+  const { env, ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const bens = await ben("POST", "/posts", { body: "Ben's post." });
+  const anas = await ana("POST", "/posts", { body: "Ana's post." });
+  await ana("POST", `/posts/${bens.id}/like`);
+  await ana("POST", `/posts/${bens.id}/replies`, { body: "Ana's reply." });
+  await ben("POST", `/posts/${anas.id}/replies`, { body: "Ben's reply on her post." });
+  await ana("POST", "/blocks/cyrus");
+  await ana("POST", "/reports", { kind: "post", id: bens.id, reason: "other" });
+
+  assert.equal((await ana("DELETE", "/me")).ok, true);
+  for (const [t, where] of [["members", "id = 'u-ana'"], ["posts", "author = 'u-ana'"], ["comments", "author = 'u-ana'"], ["comments", `post_id = ${anas.id}`],
+    ["likes", "member_id = 'u-ana'"], ["friendships", "a = 'u-ana' OR b = 'u-ana'"], ["blocks", "blocker = 'u-ana'"], ["reports", "reporter = 'u-ana'"]]) {
+    assert.equal((await env.DB.prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${where}`).first()).n, 0, `${t} where ${where}`);
+  }
+  const [left] = (await ben("GET", "/feed")).posts;
+  assert.deepEqual([left.likedBy, left.replies], [[], []]);
+  assert.equal((await ben("GET", "/members/ana")).status, 404);
+  assert.equal((await cy("GET", "/people?q=ana")).people.length, 0);
+  assert.equal((await ana("GET", "/me")).new, true, "the handle is free and they could start over");
 });

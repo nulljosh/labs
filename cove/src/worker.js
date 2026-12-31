@@ -4,7 +4,9 @@
 const HANDLE = /^[a-z0-9_]{3,20}$/;
 const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_NOTE = 500, PAGE = 30;
 const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
-const WEEK = 7 * 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
+// How much one person can do before Cove asks them to slow down.
+const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], asks: [30, DAY], reports: [30, DAY] };
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -43,14 +45,24 @@ const text = (v, max, what) => {
 };
 const card = (m) => ({ handle: m.handle, name: m.name });
 
-// self, friends, requested (I asked), incoming (they asked), none
+// self, friends, requested (I asked), incoming (they asked), none.
+// A request that was turned down stays as a row ('no'), so the same person can't ask twice (RULES.md, people 2).
+// The asker is never told: to them it still reads "requested", or "none" once they take it back ('no-quiet').
+const reads = (row, me) => {
+  if (!row || row.state === "no-quiet") return "none";
+  if (row.state === "friends") return "friends";
+  if (row.state === "no") return row.requested_by === me ? "requested" : "none";
+  return row.requested_by === me ? "requested" : "incoming";
+};
 async function relation(db, me, other) {
   if (me === other) return "self";
   const [a, b] = pair(me, other);
-  const row = await first(db, "SELECT state, requested_by FROM friendships WHERE a = ? AND b = ?", a, b);
-  if (!row) return "none";
-  if (row.state === "friends") return "friends";
-  return row.requested_by === me ? "requested" : "incoming";
+  return reads(await first(db, "SELECT state, requested_by FROM friendships WHERE a = ? AND b = ?", a, b), me);
+}
+async function slowDown(db, what, table, col, me) {
+  const [max, span] = LIMITS[what];
+  const { n } = await first(db, `SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = ? AND created_at > ?`, me, Date.now() - span);
+  if (n >= max) throw new HttpError(429, `That's a lot of ${what === "asks" ? "friend requests" : what} for one ${span === HOUR ? "hour" : "day"}. Come back to it later.`);
 }
 
 // The one place a post is checked for who may see it. Missing and hidden look the same.
@@ -87,8 +99,8 @@ async function route(req, env, url) {
   const profile = await first(db, "SELECT * FROM members WHERE id = ?", me);
 
   const staff = (env.STAFF || "").split(",").map((x) => x.trim()).filter(Boolean).includes(me);
-  if (top === "me" && method === "GET") return profile ? { ...card(profile), bio: profile.bio, ...(staff && { staff: true }) } : { new: true };
-  if (top === "me" && method === "PUT") {
+  if (top === "me" && !arg && method === "GET") return profile ? { ...card(profile), bio: profile.bio, ...(staff && { staff: true }) } : { new: true };
+  if (top === "me" && !arg && method === "PUT") {
     const handle = String(body.handle ?? profile?.handle ?? "").trim().toLowerCase();
     if (!HANDLE.test(handle)) throw new HttpError(400, "A handle is 3 to 20 letters, numbers or underscores.");
     const name = text(body.name ?? profile?.name, MAX_NAME, "Your name");
@@ -105,6 +117,21 @@ async function route(req, env, url) {
   // everyone I blocked or who blocked me: to each other, we are not here
   const hidden = new Set((await all(db, "SELECT CASE WHEN blocker = ?1 THEN blocked ELSE blocker END AS id FROM blocks WHERE blocker = ?1 OR blocked = ?1", me)).map((r) => r.id));
 
+  // Everything you wrote, in one file you can keep.
+  if (top === "me" && arg === "export" && method === "GET") {
+    return {
+      you: { handle: profile.handle, name: profile.name, bio: profile.bio, joined: profile.created_at },
+      posts: (await all(db, "SELECT body, created_at FROM posts WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
+      replies: (await all(db, "SELECT body, created_at FROM comments WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
+      friends: (await all(db, `SELECT handle, name FROM members WHERE id IN (${FRIENDS_OF}) ORDER BY name`, me)).map(card),
+    };
+  }
+  // Leaving. The rows go, all of them (RULES.md, builders 7). Tables that point at members clear themselves.
+  if (top === "me" && !arg && method === "DELETE") {
+    await run(db, "DELETE FROM members WHERE id = ?", me);
+    return { ok: true };
+  }
+
   if (top === "feed" && method === "GET") {
     const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
     const rows = await all(db, `${POSTS} WHERE (p.author = ?1 OR p.author IN (${FRIENDS_OF})) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
@@ -112,6 +139,7 @@ async function route(req, env, url) {
   }
 
   if (top === "posts" && !arg && method === "POST") {
+    await slowDown(db, "posts", "posts", "author", me);
     const r = await run(db, "INSERT INTO posts (author, body, created_at) VALUES (?, ?, ?)", me, text(body.body, MAX_POST, "A post"), Date.now());
     const rows = await all(db, `${POSTS} WHERE p.id = ?`, r.meta.last_row_id);
     return (await dress(db, me, rows, hidden))[0];
@@ -130,6 +158,7 @@ async function route(req, env, url) {
     if (sub === "like" && method === "POST") { await run(db, "INSERT OR IGNORE INTO likes (post_id, member_id, created_at) VALUES (?, ?, ?)", post.id, me, Date.now()); return { ok: true }; }
     if (sub === "like" && method === "DELETE") { await run(db, "DELETE FROM likes WHERE post_id = ? AND member_id = ?", post.id, me); return { ok: true }; }
     if (sub === "replies" && !subId && method === "POST") {
+      await slowDown(db, "replies", "comments", "author", me);
       const b = text(body.body, MAX_COMMENT, "A reply"), at = Date.now();
       const r = await run(db, "INSERT INTO comments (post_id, author, body, created_at) VALUES (?, ?, ?, ?)", post.id, me, b, at);
       return { id: r.meta.last_row_id, body: b, at, author: card(profile), mine: true };
@@ -165,7 +194,7 @@ async function route(req, env, url) {
     return {
       friends: rows.filter((r) => r.state === "friends").map(card),
       incoming: rows.filter((r) => r.state === "pending" && r.requested_by !== me).map(card),
-      requested: rows.filter((r) => r.state === "pending" && r.requested_by === me).map(card),
+      requested: rows.filter((r) => (r.state === "pending" || r.state === "no") && r.requested_by === me).map(card),
     };
   }
   if (top === "friends" && arg) {
@@ -173,16 +202,23 @@ async function route(req, env, url) {
     if (!other || hidden.has(other.id)) throw new HttpError(404, "Nobody here by that name.");
     if (other.id === me) throw new HttpError(400, "That's you.");
     const [a, b] = pair(me, other.id);
+    const row = await first(db, "SELECT state, requested_by FROM friendships WHERE a = ? AND b = ?", a, b);
+    const set = (state, by = row.requested_by) => run(db, "UPDATE friendships SET state = ?, requested_by = ? WHERE a = ? AND b = ?", state, by, a, b);
+    const asked = row?.requested_by === me, turnedDown = row?.state === "no" || row?.state === "no-quiet";
     if (method === "POST") { // ask, or say yes if they already asked
-      const rel = await relation(db, me, other.id);
-      if (rel === "none") await run(db, "INSERT INTO friendships (a, b, state, requested_by, created_at) VALUES (?, ?, 'pending', ?, ?)", a, b, me, Date.now());
-      if (rel === "incoming") await run(db, "UPDATE friendships SET state = 'friends' WHERE a = ? AND b = ?", a, b);
-      return { relation: await relation(db, me, other.id) };
+      if (!row) {
+        await slowDown(db, "asks", "friendships", "requested_by", me);
+        await run(db, "INSERT INTO friendships (a, b, state, requested_by, created_at) VALUES (?, ?, 'pending', ?, ?)", a, b, me, Date.now());
+      } else if (row.state === "pending" && !asked) await set("friends");
+      else if (turnedDown && asked) await set("no"); // asking again changes nothing for them
+      else if (turnedDown) await set("pending", me); // the one who said no changed their mind
     }
     if (method === "DELETE") { // unfriend, take back a request, or say no
-      await run(db, "DELETE FROM friendships WHERE a = ? AND b = ?", a, b);
-      return { relation: "none" };
+      if (row?.state === "friends" || (row?.state === "pending" && asked)) await run(db, "DELETE FROM friendships WHERE a = ? AND b = ?", a, b);
+      else if (row?.state === "pending") await set("no");
+      else if (row?.state === "no" && asked) await set("no-quiet");
     }
+    if (method === "POST" || method === "DELETE") return { relation: await relation(db, me, other.id) };
   }
 
   if (top === "blocks" && !arg && method === "GET") {
@@ -220,6 +256,7 @@ async function route(req, env, url) {
       target = m.id; about = m.id;
     } else throw new HttpError(400, "Report a post, a reply or a person.");
     if (about === me) throw new HttpError(400, "That's yours. You can just delete it.");
+    await slowDown(db, "reports", "reports", "reporter", me);
     await run(db, "INSERT OR IGNORE INTO reports (reporter, kind, target_id, about, reason, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", me, body.kind, String(target), about, body.reason, note, Date.now());
     return { ok: true };
   }

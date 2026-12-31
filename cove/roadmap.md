@@ -11,10 +11,11 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Find people by name or handle
 - [x] Block a person: neither can find, ask or see the other
 - [x] Report a post, reply or person, and a reading room where staff dismiss, remove, pause or remove the account
+- [x] Limits: 30 posts and 120 replies an hour, 30 friend requests and 30 reports a day
+- [x] No means no: a request that was turned down can't be sent again, and the asker isn't told
+- [x] Download everything I wrote, and delete my account for real
 
 ## Before anyone real signs up
-- [ ] Limits on how fast one account can post, reply and send requests
-- [ ] Delete my account and take my posts with me (one file)
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
 
 ## Then

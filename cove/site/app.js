@@ -263,6 +263,16 @@ async function profile(handle) {
       ? [h("button", { class: "btn quiet", onclick: edit }, "Edit profile"), h("button", { class: "btn quiet", onclick: leave }, "Sign out")]
       : friendButton(p, route)),
     !mine && h("div", { class: "end" }, h("button", { class: "link", onclick: block }, "Block"), reportLink({ kind: "member", handle: p.handle }, slot)),
+    mine && h("div", { class: "end" },
+      h("button", { class: "link", onclick: act(async () => {
+        const file = new Blob([JSON.stringify(await api("GET", "/me/export"), null, 2)], { type: "application/json" });
+        const a = h("a", { href: URL.createObjectURL(file), download: `cove-${p.handle}.json` });
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }) }, "Download everything I wrote"),
+      h("button", { class: "link", onclick: act(async () => {
+        if (!confirm("Delete your Cove account? Every post, reply and like of yours is erased for good, and your friends list with it. This can't be undone.")) return;
+        await api("DELETE", "/me"); await leave();
+      }) }, "Delete my account")),
     slot);
   const open = mine || p.relation === "friends";
   return shell(mine ? "me" : null, head,
