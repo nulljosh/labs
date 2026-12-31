@@ -6,7 +6,8 @@ const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_NOT
 const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
-const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], asks: [30, DAY], reports: [30, DAY] };
+const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY] };
+const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -43,7 +44,7 @@ const text = (v, max, what) => {
   if (s.length > max) throw new HttpError(400, `${what} is too long. Keep it under ${max} characters.`);
   return s;
 };
-const card = (m) => ({ handle: m.handle, name: m.name });
+const card = (m) => ({ handle: m.handle, name: m.name, ...(m.face && { face: m.face }) });
 
 // self, friends, requested (I asked), incoming (they asked), none.
 // A request that was turned down stays as a row ('no'), so the same person can't ask twice (RULES.md, people 2).
@@ -78,24 +79,33 @@ async function visiblePost(db, me, id) {
 async function dress(db, me, rows, hidden = new Set()) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id), marks = ids.map(() => "?").join(",");
-  const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
-  const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
+  const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name, m.face FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
+  const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
+  const photos = await all(db, `SELECT id, post_id FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
   return rows.map((r) => ({
-    id: r.id, body: r.body, at: r.created_at, ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
+    id: r.id, body: r.body, at: r.created_at, photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
     replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, author: card(c), mine: c.author === me })),
   }));
 }
 
-const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, m.handle, m.name FROM posts p JOIN members m ON m.id = p.author";
+// Photos leave the bucket and the table together, so deleting really deletes.
+async function dropPhotos(env, where, ...args) {
+  const ids = (await all(env.DB, `SELECT id FROM photos WHERE ${where}`, ...args)).map((r) => r.id);
+  if (!ids.length) return;
+  await env.PHOTOS.delete(ids);
+  await run(env.DB, `DELETE FROM photos WHERE id IN (${ids.map(() => "?").join(",")})`, ...ids);
+}
+
+const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, m.handle, m.name, m.face FROM posts p JOIN members m ON m.id = p.author";
 const FRIENDS_OF = "SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friendships WHERE state = 'friends' AND (a = ?1 OR b = ?1)";
 
 async function route(req, env, url) {
   const db = env.DB, method = req.method;
   const me = await whoami(req, env);
   const [top, arg, sub, subId] = url.pathname.slice(5).split("/").filter(Boolean).map(decodeURIComponent);
-  const body = method === "POST" || method === "PUT" ? await req.json().catch(() => ({})) : {};
+  const body = (method === "POST" || method === "PUT") && top !== "photos" ? await req.json().catch(() => ({})) : {};
   const profile = await first(db, "SELECT * FROM members WHERE id = ?", me);
 
   const staff = (env.STAFF || "").split(",").map((x) => x.trim()).filter(Boolean).includes(me);
@@ -108,8 +118,17 @@ async function route(req, env, url) {
     if (bio.length > MAX_BIO) throw new HttpError(400, `Keep your bio under ${MAX_BIO} characters.`);
     const taken = await first(db, "SELECT id FROM members WHERE handle = ?", handle);
     if (taken && taken.id !== me) throw new HttpError(409, "Someone has that handle.");
-    await run(db, "INSERT INTO members (id, handle, name, bio, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET handle = excluded.handle, name = excluded.name, bio = excluded.bio", me, handle, name, bio, Date.now());
-    return { handle, name, bio };
+    // a new picture has to be one you uploaded and haven't used; null takes the picture away
+    let face = profile?.face ?? null;
+    if (body.face !== undefined && body.face !== face) {
+      if (body.face !== null && !(await first(db, "SELECT id FROM photos WHERE id = ? AND owner = ? AND post_id IS NULL AND kind = 'post'", String(body.face), me)))
+        throw new HttpError(400, "That picture didn't upload. Try again.");
+      if (face) await dropPhotos(env, "id = ? AND owner = ?", face, me);
+      face = body.face;
+      if (face) await run(db, "UPDATE photos SET kind = 'face' WHERE id = ?", face);
+    }
+    await run(db, "INSERT INTO members (id, handle, name, bio, face, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET handle = excluded.handle, name = excluded.name, bio = excluded.bio, face = excluded.face", me, handle, name, bio, face, Date.now());
+    return { handle, name, bio, ...(face && { face }) };
   }
   if (!profile) throw new HttpError(409, "Pick a handle first.");
   if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages"))
@@ -124,11 +143,12 @@ async function route(req, env, url) {
       posts: (await all(db, "SELECT body, created_at FROM posts WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
       replies: (await all(db, "SELECT body, created_at FROM comments WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
       messages: (await all(db, "SELECT x.body, x.created_at, m.handle FROM messages x JOIN members m ON m.id = x.to_id WHERE x.from_id = ? ORDER BY x.id", me)).map((r) => ({ at: r.created_at, to: r.handle, body: r.body })),
-      friends: (await all(db, `SELECT handle, name FROM members WHERE id IN (${FRIENDS_OF}) ORDER BY name`, me)).map(card),
+      friends: (await all(db, `SELECT handle, name, face FROM members WHERE id IN (${FRIENDS_OF}) ORDER BY name`, me)).map(card),
     };
   }
   // Leaving. The rows go, all of them (RULES.md, builders 7). Tables that point at members clear themselves.
   if (top === "me" && !arg && method === "DELETE") {
+    await dropPhotos(env, "owner = ?", me);
     await run(db, "DELETE FROM members WHERE id = ?", me);
     return { ok: true };
   }
@@ -141,7 +161,15 @@ async function route(req, env, url) {
 
   if (top === "posts" && !arg && method === "POST") {
     await slowDown(db, "posts", "posts", "author", me);
-    const r = await run(db, "INSERT INTO posts (author, body, created_at) VALUES (?, ?, ?)", me, text(body.body, MAX_POST, "A post"), Date.now());
+    const picked = Array.isArray(body.photos) ? [...new Set(body.photos.map(String))] : [];
+    if (picked.length > MAX_PHOTOS) throw new HttpError(400, `Up to ${MAX_PHOTOS} photos a post.`);
+    if (picked.length) {
+      const mine = await all(db, `SELECT id FROM photos WHERE owner = ? AND post_id IS NULL AND kind = 'post' AND id IN (${picked.map(() => "?").join(",")})`, me, ...picked);
+      if (mine.length !== picked.length) throw new HttpError(400, "A photo didn't upload. Try again.");
+    }
+    const words = picked.length && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A post"); // photos can stand alone
+    const r = await run(db, "INSERT INTO posts (author, body, created_at) VALUES (?, ?, ?)", me, words, Date.now());
+    if (picked.length) await db.batch(picked.map((id, i) => db.prepare("UPDATE photos SET post_id = ?, position = ? WHERE id = ?").bind(r.meta.last_row_id, i, id)));
     const rows = await all(db, `${POSTS} WHERE p.id = ?`, r.meta.last_row_id);
     return (await dress(db, me, rows, hidden))[0];
   }
@@ -149,6 +177,7 @@ async function route(req, env, url) {
     const post = await visiblePost(db, me, arg);
     if (!sub && method === "DELETE") {
       if (post.author !== me) throw new HttpError(403, "Only the person who wrote it can delete it.");
+      await dropPhotos(env, "post_id = ?", post.id);
       await db.batch([
         db.prepare("DELETE FROM likes WHERE post_id = ?").bind(post.id),
         db.prepare("DELETE FROM comments WHERE post_id = ?").bind(post.id),
@@ -158,7 +187,9 @@ async function route(req, env, url) {
     }
     if (!sub && method === "PUT") {
       if (post.author !== me) throw new HttpError(403, "Only the person who wrote it can change it.");
-      await run(db, "UPDATE posts SET body = ?, edited_at = ? WHERE id = ?", text(body.body, MAX_POST, "A post"), Date.now(), post.id);
+      const hasPhotos = await first(db, "SELECT 1 AS y FROM photos WHERE post_id = ?", post.id);
+      const fixed = hasPhotos && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A post");
+      await run(db, "UPDATE posts SET body = ?, edited_at = ? WHERE id = ?", fixed, Date.now(), post.id);
       return (await dress(db, me, await all(db, `${POSTS} WHERE p.id = ?`, post.id), hidden))[0];
     }
     if (sub === "like" && method === "POST") { await run(db, "INSERT OR IGNORE INTO likes (post_id, member_id, created_at) VALUES (?, ?, ?)", post.id, me, Date.now()); return { ok: true }; }
@@ -182,7 +213,7 @@ async function route(req, env, url) {
   if (top === "people" && method === "GET") {
     const q = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/[%_\\]/g, "\\$&");
     if (q.length < 2) return { people: [] };
-    const rows = await all(db, "SELECT id, handle, name FROM members WHERE (handle LIKE ?1 ESCAPE '\\' OR lower(name) LIKE ?1 ESCAPE '\\') AND id != ?2 ORDER BY handle LIMIT 20", `%${q}%`, me);
+    const rows = await all(db, "SELECT id, handle, name, face FROM members WHERE (handle LIKE ?1 ESCAPE '\\' OR lower(name) LIKE ?1 ESCAPE '\\') AND id != ?2 ORDER BY handle LIMIT 20", `%${q}%`, me);
     return { people: await Promise.all(rows.filter((r) => !hidden.has(r.id)).map(async (r) => ({ ...card(r), relation: await relation(db, me, r.id) }))) };
   }
 
@@ -196,7 +227,7 @@ async function route(req, env, url) {
   }
 
   if (top === "friends" && !arg && method === "GET") {
-    const rows = await all(db, "SELECT f.state, f.requested_by, m.id, m.handle, m.name FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR f.b = ?1 ORDER BY m.name", me);
+    const rows = await all(db, "SELECT f.state, f.requested_by, m.id, m.handle, m.name, m.face FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.a = ?1 OR f.b = ?1 ORDER BY m.name", me);
     return {
       friends: rows.filter((r) => r.state === "friends").map(card),
       incoming: rows.filter((r) => r.state === "pending" && r.requested_by !== me).map(card),
@@ -227,13 +258,38 @@ async function route(req, env, url) {
     if (method === "POST" || method === "DELETE") return { relation: await relation(db, me, other.id) };
   }
 
+  // Photos. The page shrinks them to JPEG first, which also strips where they were taken.
+  if (top === "photos" && !arg && method === "POST") {
+    await slowDown(db, "photos", "photos", "owner", me);
+    const bytes = new Uint8Array(await req.arrayBuffer());
+    if (!bytes.length || bytes.length > MAX_PHOTO) throw new HttpError(413, "That photo is too big.");
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new HttpError(400, "Photos need to be JPEGs.");
+    await dropPhotos(env, "owner = ? AND post_id IS NULL AND kind = 'post' AND created_at < ?", me, Date.now() - DAY); // uploads that were never posted
+    const id = crypto.randomUUID();
+    await env.PHOTOS.put(id, bytes, { httpMetadata: { contentType: "image/jpeg" } });
+    await run(db, "INSERT INTO photos (id, owner, bytes, created_at) VALUES (?, ?, ?, ?)", id, me, bytes.length, Date.now());
+    return { id };
+  }
+  if (top === "photos" && arg && method === "GET") {
+    // a face is for anyone here who isn't blocked; a post's photo is for whoever can see the post
+    const ph = await first(db, "SELECT id, owner, post_id, kind FROM photos WHERE id = ?", arg);
+    if (!ph || hidden.has(ph.owner)) throw new HttpError(404, "That photo isn't here.");
+    if (ph.kind === "post" && ph.owner !== me) {
+      if (!ph.post_id) throw new HttpError(404, "That photo isn't here.");
+      await visiblePost(db, me, ph.post_id).catch(() => { throw new HttpError(404, "That photo isn't here."); });
+    }
+    const file = await env.PHOTOS.get(ph.id);
+    if (!file) throw new HttpError(404, "That photo isn't here.");
+    return new Response(file.body, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=31536000, immutable", vary: "authorization", "x-content-type-options": "nosniff" } }); // never reused for another account on the same browser
+  }
+
   // News: what friends did with your posts, and who said yes. Read from the rows that already exist, nothing extra is logged.
   // Only friends can like or reply, so nothing here ever comes from a stranger (RULES.md, builders 6).
   if (top === "news" && !arg && method === "GET") {
     const since = Date.now() - 2 * WEEK, cut = (t) => (t.length > 80 ? `${t.slice(0, 80).trimEnd()}...` : t);
-    const likes = await all(db, "SELECT l.created_at AS at, l.member_id AS who, m.handle, m.name, p.id AS post_id, p.body FROM likes l JOIN posts p ON p.id = l.post_id JOIN members m ON m.id = l.member_id WHERE p.author = ?1 AND l.member_id != ?1 AND l.created_at > ?2 ORDER BY l.created_at DESC LIMIT 40", me, since);
-    const replies = await all(db, "SELECT c.created_at AS at, c.author AS who, m.handle, m.name, p.id AS post_id, c.body FROM comments c JOIN posts p ON p.id = c.post_id JOIN members m ON m.id = c.author WHERE p.author = ?1 AND c.author != ?1 AND c.created_at > ?2 ORDER BY c.id DESC LIMIT 40", me, since);
-    const yeses = await all(db, "SELECT f.since AS at, m.id AS who, m.handle, m.name FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.state = 'friends' AND f.requested_by = ?1 AND f.since > ?2 ORDER BY f.since DESC LIMIT 40", me, since);
+    const likes = await all(db, "SELECT l.created_at AS at, l.member_id AS who, m.handle, m.name, m.face, p.id AS post_id, p.body FROM likes l JOIN posts p ON p.id = l.post_id JOIN members m ON m.id = l.member_id WHERE p.author = ?1 AND l.member_id != ?1 AND l.created_at > ?2 ORDER BY l.created_at DESC LIMIT 40", me, since);
+    const replies = await all(db, "SELECT c.created_at AS at, c.author AS who, m.handle, m.name, m.face, p.id AS post_id, c.body FROM comments c JOIN posts p ON p.id = c.post_id JOIN members m ON m.id = c.author WHERE p.author = ?1 AND c.author != ?1 AND c.created_at > ?2 ORDER BY c.id DESC LIMIT 40", me, since);
+    const yeses = await all(db, "SELECT f.since AS at, m.id AS who, m.handle, m.name, m.face FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.state = 'friends' AND f.requested_by = ?1 AND f.since > ?2 ORDER BY f.since DESC LIMIT 40", me, since);
     const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r }))]
       .filter((r) => !hidden.has(r.who)).sort((x, y) => y.at - x.at).slice(0, 40)
       .map((r) => ({ kind: r.kind, at: r.at, who: card(r), fresh: r.at > profile.seen_at, ...(r.body && { words: cut(r.body) }), ...(r.post_id && { post: r.post_id }) }));
@@ -243,7 +299,7 @@ async function route(req, env, url) {
 
   // Messages. Two friends, nobody else. The thread is only there while they are friends.
   if (top === "messages" && !arg && method === "GET") {
-    const rows = await all(db, `SELECT x.id, x.body, x.created_at, x.from_id, m.id AS other, m.handle, m.name, COALESCE(r.seen_at, 0) AS seen
+    const rows = await all(db, `SELECT x.id, x.body, x.created_at, x.from_id, m.id AS other, m.handle, m.name, m.face, COALESCE(r.seen_at, 0) AS seen
       FROM messages x JOIN members m ON m.id = CASE WHEN x.from_id = ?1 THEN x.to_id ELSE x.from_id END
       LEFT JOIN thread_reads r ON r.member_id = ?1 AND r.other_id = m.id
       WHERE x.id IN (SELECT MAX(id) FROM messages WHERE from_id = ?1 OR to_id = ?1 GROUP BY CASE WHEN from_id = ?1 THEN to_id ELSE from_id END)
@@ -252,7 +308,7 @@ async function route(req, env, url) {
     return { threads, fresh: threads.some((t) => t.fresh) };
   }
   if (top === "messages" && arg) {
-    const other = await first(db, "SELECT id, handle, name FROM members WHERE handle = ?", arg.toLowerCase());
+    const other = await first(db, "SELECT id, handle, name, face FROM members WHERE handle = ?", arg.toLowerCase());
     if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only message friends.");
     if (!sub && method === "GET") {
       const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
@@ -274,7 +330,7 @@ async function route(req, env, url) {
   }
 
   if (top === "blocks" && !arg && method === "GET") {
-    return { blocked: (await all(db, "SELECT m.handle, m.name FROM blocks b JOIN members m ON m.id = b.blocked WHERE b.blocker = ? ORDER BY m.name", me)).map(card) };
+    return { blocked: (await all(db, "SELECT m.handle, m.name, m.face FROM blocks b JOIN members m ON m.id = b.blocked WHERE b.blocker = ? ORDER BY m.name", me)).map(card) };
   }
   if (top === "blocks" && arg) {
     const other = await first(db, "SELECT id FROM members WHERE handle = ?", arg.toLowerCase());
@@ -330,17 +386,17 @@ async function route(req, env, url) {
       if (!r) throw new HttpError(404, "That report isn't open.");
       const close = (where, ...args) => db.prepare(`UPDATE reports SET state = 'closed', resolution = ?, closed_at = ? WHERE state = 'open' AND ${where}`).bind(body.action, Date.now(), ...args);
       if (body.action === "dismiss") await close("id = ?", r.id).run();
-      else if (body.action === "remove" && r.kind === "post") await db.batch([
+      else if (body.action === "remove" && r.kind === "post") await dropPhotos(env, "post_id = ?", Number(r.target_id)).then(() => db.batch([
         db.prepare("DELETE FROM likes WHERE post_id = ?").bind(Number(r.target_id)), db.prepare("DELETE FROM comments WHERE post_id = ?").bind(Number(r.target_id)),
-        db.prepare("DELETE FROM posts WHERE id = ?").bind(Number(r.target_id)), close("kind = 'post' AND target_id = ?", r.target_id)]);
+        db.prepare("DELETE FROM posts WHERE id = ?").bind(Number(r.target_id)), close("kind = 'post' AND target_id = ?", r.target_id)]));
       else if (body.action === "remove" && r.kind === "reply") await db.batch([
         db.prepare("DELETE FROM comments WHERE id = ?").bind(Number(r.target_id)), close("kind = 'reply' AND target_id = ?", r.target_id)]);
       else if (body.action === "remove" && r.kind === "message") await db.batch([
         db.prepare("DELETE FROM messages WHERE id = ?").bind(Number(r.target_id)), close("kind = 'message' AND target_id = ?", r.target_id)]);
       else if (body.action === "pause") await db.batch([
         db.prepare("UPDATE members SET paused_until = ? WHERE id = ?").bind(Date.now() + WEEK, r.about), close("id = ?", r.id)]);
-      else if (body.action === "expel") await db.batch([ // the account and everything it wrote
-        close("about = ?", r.about), db.prepare("DELETE FROM members WHERE id = ?").bind(r.about)]);
+      else if (body.action === "expel") await dropPhotos(env, "owner = ?", r.about).then(() => db.batch([ // the account and everything it wrote
+        close("about = ?", r.about), db.prepare("DELETE FROM members WHERE id = ?").bind(r.about)]));
       else throw new HttpError(400, "Pick dismiss, remove, pause or expel.");
       return { ok: true };
     }
@@ -354,7 +410,8 @@ export default {
     const url = new URL(req.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     try {
-      return json(await route(req, env, url));
+      const out = await route(req, env, url);
+      return out instanceof Response ? out : json(out);
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
       console.error(e);

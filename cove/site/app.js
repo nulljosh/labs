@@ -31,8 +31,47 @@ async function api(method, path, body) {
   return data;
 }
 
+// ---------- photos ----------
+// Photos are private, so the page fetches each one with the sign-in token and shows it from memory.
+const photoUrls = new Map();
+const photoUrl = (id) => {
+  if (!photoUrls.has(id)) photoUrls.set(id, token().then((t) => fetch(`/api/photos/${id}`, { headers: { authorization: `Bearer ${t}` } }))
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error("gone")))).then((b) => URL.createObjectURL(b)).catch((e) => { photoUrls.delete(id); throw e; }));
+  return photoUrls.get(id);
+};
+const pic = (id, alt = "") => { const img = h("img", { alt, loading: "lazy" }); photoUrl(id).then((u) => { img.src = u; }, () => img.classList.add("gone")); return img; };
+// Redraw a picked photo as a smaller JPEG. This also drops the hidden details in it, like where it was taken.
+async function shrink(file, max, square = false) {
+  const src = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => { throw new Error("That file isn't a photo Cove can read."); });
+  const side = Math.min(src.width, src.height), scale = Math.min(1, max / (square ? side : Math.max(src.width, src.height)));
+  const w = Math.round((square ? side : src.width) * scale), hgt = Math.round((square ? side : src.height) * scale);
+  const canvas = h("canvas", { width: w, height: hgt }), ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, hgt);
+  if (square) ctx.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, w, hgt); else ctx.drawImage(src, 0, 0, w, hgt);
+  for (const q of [0.84, 0.7, 0.55]) {
+    const blob = await new Promise((done) => canvas.toBlob(done, "image/jpeg", q));
+    if (blob && blob.size <= 1_400_000) return blob;
+  }
+  throw new Error("That photo is too big, even shrunk.");
+}
+async function upload(blob) {
+  const res = await fetch("/api/photos", { method: "POST", headers: { authorization: `Bearer ${await token()}` }, body: blob });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "That photo didn't upload. Try again.");
+  return data.id;
+}
+function viewer(ids, at) {
+  const img = h("img", { alt: "" }), show = (n) => { at = (n + ids.length) % ids.length; photoUrl(ids[at]).then((u) => { img.src = u; }); };
+  const close = () => { box.remove(); removeEventListener("keydown", keys); };
+  const keys = (e) => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
+  const box = h("div", { class: "viewer", role: "dialog", "aria-label": "Photo", onclick: (e) => { if (e.target === box) close(); } },
+    h("button", { class: "btn quiet", onclick: close }, "Close"), img,
+    ids.length > 1 && h("div", { class: "end" }, h("button", { class: "btn quiet", onclick: () => show(at - 1) }, "Back"), h("button", { class: "btn quiet", onclick: () => show(at + 1) }, "Next")));
+  addEventListener("keydown", keys); show(at); document.body.append(box); box.querySelector("button").focus();
+}
+
 const face = (p, size = "") => {
-  const el = h("span", { class: `face ${size}`, "aria-hidden": "true" }, (p.name || p.handle).trim().slice(0, 1).toUpperCase());
+  const el = h("span", { class: `face ${size}`, "aria-hidden": "true" }, p.face ? pic(p.face) : (p.name || p.handle).trim().slice(0, 1).toUpperCase());
   el.style.setProperty("--hue", [...p.handle].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7));
   return el;
 };
@@ -166,8 +205,8 @@ function postCard(p, redraw) {
   const edit = () => {
     const box = h("textarea", { maxlength: 2000, "aria-label": "Edit your post" }, p.body);
     const form = h("form", { class: "stack edit", onsubmit: act(async () => { await api("PUT", `/posts/${p.id}`, { body: box.value }); redraw(); }) },
-      box, h("div", { class: "end" }, h("button", { class: "btn quiet", type: "button", onclick: () => form.replaceWith(words) }, "Cancel"), h("button", { class: "btn" }, "Save")));
-    words.replaceWith(form); box.focus();
+      box, h("div", { class: "end" }, h("button", { class: "btn quiet", type: "button", onclick: () => (p.body ? form.replaceWith(words) : form.remove()) }, "Cancel"), h("button", { class: "btn" }, "Save")));
+    words.isConnected ? words.replaceWith(form) : slot.replaceChildren(form); box.focus();
   };
   const replyBox = h("form", { class: "reply-box", onsubmit: act(async (e) => {
     const body = e.target.body.value.trim(); if (!body) return;
@@ -176,7 +215,9 @@ function postCard(p, redraw) {
   return h("article", { class: "card post" },
     h("div", { class: "row" }, face(p.author),
       h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited"))),
-    words,
+    p.body ? words : null,
+    p.photos.length > 0 && h("div", { class: `photos n${p.photos.length}` }, p.photos.map((id, n) =>
+      h("button", { class: "photo", "aria-label": `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n) }, pic(id)))),
     h("div", { class: "acts" },
       h("button", { class: `link ${p.liked ? "on" : ""}`, "aria-pressed": String(p.liked), onclick: act(async () => { await api(p.liked ? "DELETE" : "POST", `/posts/${p.id}/like`); redraw(); }) }, p.liked ? "Liked" : "Like"),
       p.mine ? h("span", { class: "push acts" }, h("button", { class: "link", type: "button", onclick: edit }, "Edit"),
@@ -205,9 +246,24 @@ async function home() {
     : "You're all caught up.");
   setTail(feed.more);
   const box = h("textarea", { name: "body", placeholder: `What's going on, ${me.name.split(" ")[0]}?`, maxlength: 2000, "aria-label": "Write a post" });
+  const picked = [], tray = h("div", { class: "tray" });
+  const drawTray = () => tray.replaceChildren(...picked.map((x, n) => h("div", { class: "thumb" }, h("img", { src: x.url, alt: `Photo ${n + 1}` }),
+    h("button", { class: "link", type: "button", "aria-label": `Take out photo ${n + 1}`, onclick: () => { URL.revokeObjectURL(x.url); picked.splice(n, 1); drawTray(); } }, "Remove"))));
+  const chooser = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, "aria-label": "Choose photos", onchange: async () => {
+    try {
+      for (const file of [...chooser.files].slice(0, 4 - picked.length)) { const blob = await shrink(file, 1600); picked.push({ blob, url: URL.createObjectURL(blob) }); }
+      if (chooser.files.length + picked.length > 4 && picked.length === 4) say("A post holds up to four photos.");
+    } catch (e) { say(e.message); }
+    chooser.value = ""; drawTray();
+  } });
   return shell("home",
-    h("form", { class: "card stack", onsubmit: act(async () => { if (!box.value.trim()) return; await api("POST", "/posts", { body: box.value }); route(); }) },
-      box, h("div", { class: "end" }, h("span", { class: "note" }, "Only your friends see this."), h("button", { class: "btn" }, "Post"))),
+    h("form", { class: "card stack", onsubmit: act(async () => {
+      if (!box.value.trim() && !picked.length) return;
+      const photos = []; for (const x of picked) photos.push(await upload(x.blob));
+      await api("POST", "/posts", { body: box.value, photos }); route();
+    }) },
+      box, tray, chooser, h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => chooser.click() }, "Add photos"),
+        h("span", { class: "note grow" }, "Only your friends see this."), h("button", { class: "btn" }, "Post"))),
     feed.posts.length ? [list, tail] : h("div", { class: "card empty" },
       h("h3", {}, "It's quiet in here."), h("p", {}, "Cove only shows posts from friends. Find someone you know."),
       h("a", { class: "btn", href: "#/friends" }, "Find friends")));
@@ -282,11 +338,16 @@ async function chat(handle) {
 async function profile(handle) {
   const p = await api("GET", `/members/${encodeURIComponent(handle)}`);
   const mine = p.relation === "self";
+  const chooseFace = h("input", { type: "file", accept: "image/*", hidden: true, "aria-label": "Choose a picture of you", onchange: async () => {
+    try { me = { ...(await api("PUT", "/me", { face: await upload(await shrink(chooseFace.files[0], 400, true)) })), staff: me.staff }; route(); } catch (e) { say(e.message); }
+  } });
   const edit = () => {
     const err = h("p", { class: "error", role: "alert" });
     head.replaceChildren(h("form", { class: "stack", onsubmit: act(async (e) => {
       try { me = { ...me, ...(await api("PUT", "/me", { name: e.target.name.value, bio: e.target.bio.value })) }; route(); } catch (x) { err.textContent = x.message; }
     }) },
+      h("div", { class: "end center" }, h("button", { class: "btn quiet", type: "button", onclick: () => chooseFace.click() }, p.face ? "Change picture" : "Add a picture"),
+        p.face && h("button", { class: "link", type: "button", onclick: act(async () => { me = { ...(await api("PUT", "/me", { face: null })), staff: me.staff }; route(); }) }, "Remove picture"), chooseFace),
       h("label", {}, "Your name", h("input", { name: "name", value: p.name, required: true, maxlength: 60 })),
       h("label", {}, "About you", h("textarea", { name: "bio", maxlength: 300 }, p.bio)),
       err, h("div", { class: "end" }, h("button", { class: "btn quiet", type: "button", onclick: route }, "Cancel"), h("button", { class: "btn" }, "Save"))));
@@ -354,7 +415,7 @@ async function reports() {
       : h("p", { class: "caught" }, "Nothing waiting."));
 }
 
-async function leave() { delete localStorage.coveDev; await sb.auth.signOut?.(); me = null; door(); }
+async function leave() { for (const u of photoUrls.values()) u.then(URL.revokeObjectURL, () => {}); photoUrls.clear(); delete localStorage.coveDev; await sb.auth.signOut?.(); me = null; door(); }
 
 // ---------- routing ----------
 async function route() {

@@ -18,13 +18,13 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] News: a like, a reply, a yes, from friends only, read from rows that already exist
 - [x] Messages between two friends, reportable by the person who got them
 - [x] Find folded into Friends, so the bar fits a phone
+- [x] Photos on posts, up to four, shrunk in the page so where they were taken is stripped; friends only
+- [x] Profile pictures
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
 
 ## Then
-- [ ] Photos on posts (R2, stripped of location data)
-- [ ] Profile pictures
 - [ ] Groups: a few friends, one shared feed
 - [ ] Events: a date, a place, who's coming (names, not a number)
 - [ ] Birthdays, only if you choose to share yours

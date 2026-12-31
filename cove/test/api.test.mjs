@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { openDb } from "./d1.mjs";
+import { openBucket } from "./r2.mjs";
 
 // Made-up people only (RULES.md, builders 12).
 function cove() {
-  const env = { DB: openDb(), DEV_AUTH: "1", AUTH_URL: "http://auth.test" };
+  const env = { DB: openDb(), PHOTOS: openBucket(), DEV_AUTH: "1", AUTH_URL: "http://auth.test" };
   const as = (who) => async (method, path, body) => {
     const res = await worker.fetch(new Request(`http://cove.test/api${path}`, {
       method, headers: { ...(who && { authorization: `Bearer dev:${who}` }), "content-type": "application/json" },
@@ -450,4 +451,81 @@ test("a message can be reported by the person who got it, and leaves with its au
   await ana("DELETE", "/me");
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM messages").first()).n, 0);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM thread_reads").first()).n, 0);
+});
+
+// ---------- photos ----------
+
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd9]);
+const upload = (env, who, bytes = JPEG) => worker.fetch(new Request("http://cove.test/api/photos", { method: "POST", headers: { authorization: `Bearer dev:${who}` }, body: bytes }), env).then(async (r) => ({ status: r.status, ...(await r.json()) }));
+const fetchPhoto = (env, who, id) => worker.fetch(new Request(`http://cove.test/api/photos/${id}`, { headers: { authorization: `Bearer dev:${who}` } }), env);
+
+test("a post's photos are for the people who can see the post", async () => {
+  const { env, ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  assert.equal((await upload(env, "u-ana", new Uint8Array([1, 2, 3]))).status, 400, "not a JPEG");
+  assert.equal((await upload(env, "u-ana", new Uint8Array(1_500_001).fill(0xff))).status, 413);
+  const a = await upload(env, "u-ana"), b = await upload(env, "u-ana");
+  assert.equal((await fetchPhoto(env, "u-ben", a.id)).status, 404, "not posted yet, so only hers");
+  assert.equal((await ben("POST", "/posts", { body: "Mine now.", photos: [a.id] })).status, 400, "can't post someone else's photo");
+  const post = await ana("POST", "/posts", { photos: [b.id, a.id] });
+  assert.deepEqual([post.body, post.photos], ["", [b.id, a.id]], "photos can stand alone, in the order picked");
+  assert.equal((await ana("POST", "/posts", { body: "Again.", photos: [a.id] })).status, 400, "a photo belongs to one post");
+  assert.equal((await ana("POST", "/posts", { photos: ["1", "2", "3", "4", "5"] })).status, 400);
+
+  const seen = await fetchPhoto(env, "u-ben", a.id);
+  assert.equal(seen.status, 200);
+  assert.equal(seen.headers.get("content-type"), "image/jpeg");
+  assert.equal(seen.headers.get("vary"), "authorization", "a browser must not hand one account's cached photo to another");
+  assert.deepEqual(new Uint8Array(await seen.arrayBuffer()), JPEG);
+  assert.equal((await fetchPhoto(env, "u-cy", a.id)).status, 404, "a stranger");
+  assert.equal((await worker.fetch(new Request(`http://cove.test/api/photos/${a.id}`), env)).status, 401, "nobody signed in");
+  assert.deepEqual((await ben("GET", "/feed")).posts[0].photos, [b.id, a.id]);
+  await ben("DELETE", "/friends/ana");
+  assert.equal((await fetchPhoto(env, "u-ben", a.id)).status, 404, "unfriended");
+
+  // deleting the post takes the pictures out of the bucket too
+  assert.equal((await ana("DELETE", `/posts/${post.id}`)).ok, true);
+  assert.deepEqual(env.PHOTOS.keys(), []);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM photos").first()).n, 0);
+});
+
+test("a profile picture shows on your card, and everything goes when you go", async () => {
+  const { env, ana, ben, cy } = await three();
+  const one = await upload(env, "u-ana"), two = await upload(env, "u-ana"), bens = await upload(env, "u-ben");
+  assert.equal((await ana("PUT", "/me", { face: bens.id })).status, 400, "not her upload");
+  assert.equal((await ana("PUT", "/me", { face: one.id })).face, one.id);
+  assert.equal((await ana("GET", "/me")).face, one.id);
+  assert.deepEqual((await cy("GET", "/people?q=ana")).people, [{ handle: "ana", name: "Ana Reyes", face: one.id, relation: "none" }]);
+  assert.equal((await fetchPhoto(env, "u-cy", one.id)).status, 200, "a face is for anyone here");
+  assert.equal((await ana("POST", "/posts", { photos: [one.id] })).status, 400, "a face isn't a post photo");
+  // a new picture replaces the old one for real
+  await ana("PUT", "/me", { face: two.id });
+  assert.equal((await fetchPhoto(env, "u-cy", one.id)).status, 404);
+  assert.deepEqual(env.PHOTOS.keys().sort(), [two.id, bens.id].sort());
+  // blocked people don't get her face either
+  await ana("POST", "/blocks/cyrus");
+  assert.equal((await fetchPhoto(env, "u-cy", two.id)).status, 404);
+  // editing her name keeps the picture; null removes it
+  assert.equal((await ana("PUT", "/me", { name: "Ana R." })).face, two.id);
+  assert.equal((await ana("PUT", "/me", { face: null })).face, undefined);
+  assert.deepEqual(env.PHOTOS.keys(), [bens.id]);
+  // leaving empties the bucket of your photos
+  const p = await upload(env, "u-ben");
+  await ben("POST", "/posts", { body: "Loaf.", photos: [p.id] });
+  await ben("PUT", "/me", { face: bens.id });
+  await ben("DELETE", "/me");
+  assert.deepEqual(env.PHOTOS.keys(), []);
+});
+
+test("staff removing a post or an account removes its photos", async () => {
+  const { env, ana, ben, mod } = await withStaff();
+  const a = await upload(env, "u-ana"), b = await upload(env, "u-ana");
+  const post = await ana("POST", "/posts", { body: "Bad photo.", photos: [a.id] });
+  await ana("POST", "/posts", { body: "Another.", photos: [b.id] });
+  await ben("POST", "/reports", { kind: "post", id: post.id, reason: "private" });
+  await mod("POST", "/reports/1", { action: "remove" });
+  assert.deepEqual(env.PHOTOS.keys(), [b.id]);
+  await ben("POST", "/reports", { kind: "member", handle: "ana", reason: "private" });
+  await mod("POST", "/reports/2", { action: "expel" });
+  assert.deepEqual(env.PHOTOS.keys(), []);
 });

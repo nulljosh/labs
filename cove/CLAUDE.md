@@ -11,6 +11,7 @@ A friends-only social network. Read `SOUL.md` and `RULES.md` before changing any
 - Blocks hide two people from each other both ways through the `hidden` set in `route`; any new place a person can show up has to check it.
 - Reports keep no copy of what was written (deleting deletes). Staff are the member ids in the `STAFF` var; locally, come in as `mod`.
 - A friend request that was turned down stays as a `no` row so it can't be re-sent; `reads()` decides what each side is shown. Never tell the asker.
+- Photos live in the `PHOTOS` bucket (R2; `test/r2.mjs` stands in), one row each in `photos`. Always remove them with `dropPhotos`, before the rows that own them. The page fetches photos with the token, never a bare `<img src>`.
 - Limits live in `LIMITS` and count existing rows; there is no activity log.
 - Not deployed yet. The first deploy is the next roadmap item.
 

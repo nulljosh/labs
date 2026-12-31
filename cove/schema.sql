@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS members (
   bio TEXT NOT NULL DEFAULT '',
   paused_until INTEGER NOT NULL DEFAULT 0,
   seen_at INTEGER NOT NULL DEFAULT 0, -- when they last opened News
+  face TEXT, -- photo id of their picture
   created_at INTEGER NOT NULL
 );
 -- One row per pair, a < b. state is 'pending' or 'friends'.
@@ -82,3 +83,16 @@ CREATE TABLE IF NOT EXISTS thread_reads (
   seen_at INTEGER NOT NULL,
   PRIMARY KEY (member_id, other_id)
 );
+-- Photos. The picture itself lives in the PHOTOS bucket under the same id. kind is 'post' or 'face'.
+-- A post photo with no post_id was uploaded and not posted yet.
+CREATE TABLE IF NOT EXISTS photos (
+  id TEXT PRIMARY KEY,
+  owner TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  post_id INTEGER REFERENCES posts(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'post',
+  position INTEGER NOT NULL DEFAULT 0,
+  bytes INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS photos_post ON photos(post_id, position);
+CREATE INDEX IF NOT EXISTS photos_owner ON photos(owner, created_at);

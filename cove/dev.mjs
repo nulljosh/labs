@@ -5,11 +5,14 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import worker from "./src/worker.js";
 import { openDb } from "./test/d1.mjs";
+import { openBucket } from "./test/r2.mjs";
 
 const root = new URL("./site/", import.meta.url).pathname;
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+const dbFile = process.env.COVE_DB ?? new URL("./.dev.db", import.meta.url).pathname;
 const env = {
-  DB: openDb(process.env.COVE_DB ?? new URL("./.dev.db", import.meta.url).pathname),
+  DB: openDb(dbFile),
+  PHOTOS: openBucket(`${dbFile}.photos`),
   DEV_AUTH: "1",
   STAFF: process.env.COVE_STAFF ?? "u-mod", // come in locally as "mod" to read reports
   AUTH_URL: "https://api.jaybulb.com",
