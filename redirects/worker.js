@@ -6,6 +6,7 @@
 // them: melete, hagaki, siftbox, machaon, vancouvervice, tripwire, quotestreak,
 // wordroot, bookrank, lexly, hikko.
 const MOVED = {
+  mixtape: "studio",
   brick: "atlin", roost: "atlin",
   bible: "elah",
   madobe: "blackcomb",
