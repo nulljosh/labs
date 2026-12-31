@@ -53,7 +53,7 @@ jobs:
           case $app in
             gastown) d=. ; s=Gastown-iOS; id=com.heyitsmejosh.nyc ;;
             hamurapi) d=app; s=Hamurapi; id=com.nulljosh.hamurabi ;;
-            davey) d=ios; s=Davey; id=com.nulljosh.wiretext ;;
+            davey) d=ios; s=Davey-iOS; id=com.nulljosh.wiretext ;;
             plain) d=ios; s=Plain; id=com.nulljosh.plain ;;
             blackcomb) d=ios; s=Blackcomb; id=com.nulljosh.lucarne ;;
           esac
