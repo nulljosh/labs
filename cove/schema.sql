@@ -38,6 +38,13 @@ CREATE TABLE IF NOT EXISTS likes (
   created_at INTEGER NOT NULL,
   PRIMARY KEY (post_id, member_id)
 );
+-- Posts someone kept to find again. Only the saver ever knows. A saved post shows only while they can still see it.
+CREATE TABLE IF NOT EXISTS saves (
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (member_id, post_id)
+);
 CREATE TABLE IF NOT EXISTS comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,

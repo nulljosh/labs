@@ -28,6 +28,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Installable on a phone: add to home screen, opens with no signal, keeps nothing private on the device
 - [x] Mute: keep a friend, keep their posts out of your feed; they aren't told
 - [x] Photos in messages: one a message, only the two of you, gone when the message is deleted
+- [x] Saved posts: keep a post to find again; only you know
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live

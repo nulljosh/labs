@@ -220,6 +220,7 @@ function postCard(p, redraw) {
       h("button", { class: "photo", "aria-label": `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n) }, pic(id)))),
     h("div", { class: "acts" },
       h("button", { class: `link ${p.liked ? "on" : ""}`, "aria-pressed": String(p.liked), onclick: act(async () => { await api(p.liked ? "DELETE" : "POST", `/posts/${p.id}/like`); redraw(); }) }, p.liked ? "Liked" : "Like"),
+      h("button", { class: `link ${p.saved ? "on" : ""}`, "aria-pressed": String(p.saved), title: "Only you see what you save.", onclick: act(async () => { await api(p.saved ? "DELETE" : "POST", `/posts/${p.id}/save`); redraw(); }) }, p.saved ? "Saved" : "Save"),
       p.mine ? h("span", { class: "push acts" }, h("button", { class: "link", type: "button", onclick: edit }, "Edit"),
           h("button", { class: "link", onclick: act(async () => { if (confirm("Delete this post for good?")) { await api("DELETE", `/posts/${p.id}`); redraw(); } }) }, "Delete"))
         : h("span", { class: "push" }, reportLink({ kind: "post", id: p.id }, slot))),
@@ -265,6 +266,12 @@ const birthdayRow = (p) => h("a", { class: `card row news ${p.today ? "fresh" : 
   h("div", { class: "grow" }, h("div", { class: "who" }, p.today ? `It's ${p.name}'s birthday` : `${p.name}'s birthday`),
     h("div", { class: "at" }, p.today ? "Today. Say something nice." : new Date(`${p.date}T12:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))));
 
+async function saved() {
+  const s = await api("GET", "/saved");
+  return shell("me", h("h2", { class: "label" }, "Saved posts"),
+    s.posts.length ? h("div", { class: "stack" }, s.posts.map((p) => postCard(p, route)))
+      : h("div", { class: "card empty" }, h("h3", {}, "Nothing saved yet."), h("p", {}, "Press Save on a post to keep it here. Only you see this list.")));
+}
 async function home() {
   const feed = await api("GET", "/feed");
   const list = h("div", { class: "stack" }, feed.posts.map((p) => postCard(p, route)));
@@ -515,7 +522,7 @@ async function profile(handle) {
     p.bio && h("p", { class: "bio" }, p.bio),
     p.birthday && h("p", { class: "at" }, `Birthday: ${dayName(p.birthday)}`),
     h("div", { class: "end" }, mine
-      ? [h("button", { class: "btn quiet", onclick: edit }, "Edit profile"), h("button", { class: "btn quiet", onclick: leave }, "Sign out")]
+      ? [h("a", { class: "btn quiet", href: "#/saved" }, "Saved"), h("button", { class: "btn quiet", onclick: edit }, "Edit profile"), h("button", { class: "btn quiet", onclick: leave }, "Sign out")]
       : [p.relation === "friends" && h("a", { class: "btn", href: `#/chat/${p.handle}` }, "Message"), friendButton(p, route),
           p.relation === "friends" && h("button", { class: "link", "aria-pressed": String(!!p.muted), title: "Muted friends stay friends. Their posts just stay out of your feed, and they aren't told.", onclick: act(async () => { await api(p.muted ? "DELETE" : "PUT", `/mutes/${p.handle}`); route(); }) }, p.muted ? "Unmute" : "Mute")]),
     !mine && h("div", { class: "end" }, h("button", { class: "link", onclick: block }, "Block"), reportLink({ kind: "member", handle: p.handle }, slot)),
@@ -579,7 +586,7 @@ async function route() {
   try {
     const [asks, fresh, mail, circles, plans] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages"), api("GET", "/groups"), api("GET", "/events")]);
     shell.waiting = asks.incoming.length > 0 || circles.invites.length > 0 || plans.asking; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
-    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? await profile(arg) : await home();
+    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "saved" ? await saved() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? await profile(arg) : await home();
     const y = scrollY;
     app.replaceChildren(view);
     scrollTo(0, page === "chat" && arg ? document.body.scrollHeight : route.last === location.hash ? y : 0);

@@ -874,3 +874,29 @@ test("a photo in a message is for the two of them, and goes when the message goe
   await ben("DELETE", "/me");
   assert.equal(await env.PHOTOS.get(q.id), null);
 });
+
+test("saving a post is private, and only shows what you can still see", async () => {
+  const { env, ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const post = await ana("POST", "/posts", { body: "Bread recipe: flour, water, salt, time." });
+  assert.equal((await cy("POST", `/posts/${post.id}/save`)).status, 404, "can't save what you can't see");
+  assert.equal((await ben("POST", `/posts/${post.id}/save`)).status, 200);
+  assert.equal((await ben("POST", `/posts/${post.id}/save`)).status, 200, "twice is fine");
+  const kept = await ben("GET", "/saved");
+  assert.deepEqual(kept.posts.map((p) => p.id), [post.id]);
+  assert.equal(kept.posts[0].saved, true);
+  assert.equal((await ben("GET", "/feed")).posts[0].saved, true);
+  const hers = (await ana("GET", "/feed")).posts[0];
+  assert.equal(hers.saved, false, "her own flag only");
+  assert.ok(!JSON.stringify(hers).includes("ben"), "the author isn't told who saved it");
+  assert.ok(!JSON.stringify(await ana("GET", "/news")).includes("Bread"), "and it makes no news");
+  await ana("DELETE", "/friends/ben");
+  assert.deepEqual((await ben("GET", "/saved")).posts, [], "not friends, not shown");
+  await befriend(ana, ben, "ana", "ben");
+  assert.equal((await ben("GET", "/saved")).posts.length, 1);
+  assert.equal((await ben("DELETE", `/posts/${post.id}/save`)).status, 200);
+  assert.deepEqual((await ben("GET", "/saved")).posts, []);
+  await ben("POST", `/posts/${post.id}/save`);
+  await ana("DELETE", `/posts/${post.id}`);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM saves").first()).n, 0, "a deleted post takes its saves with it");
+});
