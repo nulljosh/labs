@@ -171,3 +171,4 @@ a.link { display: inline-block; }
 .link.on { color: var(--sea); }
 .invite { text-align: center; justify-items: center; padding-block: 34px; }
 .invite h1 { font-size: 22px; letter-spacing: -.02em; }
+.pair { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }

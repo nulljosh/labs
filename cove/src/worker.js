@@ -38,6 +38,7 @@ async function whoami(req, env) {
 }
 
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t))))].map((x) => x.toString(16).padStart(2, "0")).join("");
+const validDay = (d) => { const m = /^(\d{2})-(\d{2})$/.exec(d); return !!m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][+m[1] - 1]; };
 const pair = (x, y) => (x < y ? [x, y] : [y, x]);
 const text = (v, max, what) => {
   const s = typeof v === "string" ? v.trim() : "";
@@ -156,7 +157,7 @@ async function route(req, env, url) {
   const profile = await first(db, "SELECT * FROM members WHERE id = ?", me);
 
   const staff = (env.STAFF || "").split(",").map((x) => x.trim()).filter(Boolean).includes(me);
-  if (top === "me" && !arg && method === "GET") return profile ? { ...card(profile), bio: profile.bio, ...(staff && { staff: true }) } : { new: true };
+  if (top === "me" && !arg && method === "GET") return profile ? { ...card(profile), bio: profile.bio, ...(profile.birthday && { birthday: profile.birthday }), ...(staff && { staff: true }) } : { new: true };
   if (top === "me" && !arg && method === "PUT") {
     const handle = String(body.handle ?? profile?.handle ?? "").trim().toLowerCase();
     if (!HANDLE.test(handle)) throw new HttpError(400, "A handle is 3 to 20 letters, numbers or underscores.");
@@ -184,12 +185,31 @@ async function route(req, env, url) {
   const hidden = new Set((await all(db, "SELECT CASE WHEN blocker = ?1 THEN blocked ELSE blocker END AS id FROM blocks WHERE blocker = ?1 OR blocked = ?1", me)).map((r) => r.id));
 
   // Everything you wrote, in one file you can keep.
+  if (top === "me" && arg === "birthday" && method === "PUT") { // share the day, or stop sharing it. Friends only, and never the year.
+    if (!profile) throw new HttpError(400, "Set up your profile first.");
+    const day = body.day == null || body.day === "" ? null : String(body.day);
+    if (day !== null && !validDay(day)) throw new HttpError(400, "Pick a real month and day.");
+    await run(db, "UPDATE members SET birthday = ? WHERE id = ?", day, me);
+    return { birthday: day };
+  }
+  if (top === "birthdays" && !arg && method === "GET") { // friends' birthdays in the next two weeks, by the reader's own calendar
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(url.searchParams.get("today") || "");
+    const start = m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
+    if (!Number.isFinite(start) || Math.abs(start - Date.now()) > 2 * DAY) throw new HttpError(400, "Say what day it is where you are.");
+    const days = Array.from({ length: 14 }, (_, i) => new Date(start + i * DAY)), key = (d) => d.toISOString().slice(5, 10);
+    const order = days.map(key);
+    const leapless = days.find((d) => key(d) === "02-28" && new Date(Date.UTC(d.getUTCFullYear(), 1, 29)).getUTCMonth() !== 1); // no Feb 29 this year: those birthdays land on the 28th
+    const rows = await all(db, `SELECT id, handle, name, face, birthday FROM members WHERE id IN (${FRIENDS_OF}) AND birthday IN (${[...order, "02-29"].map(() => "?").join(",")})`, me, ...order, leapless || order.includes("02-29") ? "02-29" : "");
+    const at = (r) => order.indexOf(r.birthday === "02-29" && !order.includes("02-29") ? "02-28" : r.birthday);
+    return { people: rows.filter((r) => !hidden.has(r.id)).sort((x, y) => at(x) - at(y) || x.name.localeCompare(y.name)).map((r) => ({ ...card(r), date: days[at(r)].toISOString().slice(0, 10), today: at(r) === 0 })) };
+  }
   if (top === "me" && arg === "export" && method === "GET") {
     return {
       you: { handle: profile.handle, name: profile.name, bio: profile.bio, joined: profile.created_at },
       posts: (await all(db, "SELECT body, created_at FROM posts WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
       replies: (await all(db, "SELECT body, created_at FROM comments WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
       messages: (await all(db, "SELECT x.body, x.created_at, m.handle FROM messages x JOIN members m ON m.id = x.to_id WHERE x.from_id = ? ORDER BY x.id", me)).map((r) => ({ at: r.created_at, to: r.handle, body: r.body })),
+      birthday: profile.birthday ?? null,
       events: (await all(db, "SELECT title, place, note, starts_at FROM events WHERE host = ? ORDER BY id", me)).map((r) => ({ at: r.starts_at, title: r.title, place: r.place, note: r.note })),
       friends: (await all(db, `SELECT handle, name, face FROM members WHERE id IN (${FRIENDS_OF}) ORDER BY name`, me)).map(card),
     };
@@ -276,7 +296,7 @@ async function route(req, env, url) {
     const rel = await relation(db, me, m.id);
     const open = rel === "self" || rel === "friends";
     const rows = open ? await all(db, `${POSTS} WHERE p.author = ?2 AND p.group_id IS NULL AND (p.author = ?1 OR ${CLOSE_OK}) ORDER BY p.id DESC LIMIT ${PAGE}`, me, m.id) : [];
-    return { ...card(m), bio: m.bio, relation: rel, posts: await dress(db, me, rows, hidden) };
+    return { ...card(m), bio: m.bio, ...(open && m.birthday && { birthday: m.birthday }), relation: rel, posts: await dress(db, me, rows, hidden) };
   }
 
   // Invite links. Handing someone your link is your yes; opening it and agreeing is theirs. One use, one week.
