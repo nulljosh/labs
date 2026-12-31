@@ -5,17 +5,33 @@ on:
   workflow_dispatch:
 jobs:
   shoot:
-    runs-on: macos-26
-    timeout-minutes: 45
+    # Intel on purpose: the Apple silicon Macs can sit in the queue for hours
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        app: [gastown, hamurapi, davey, plain, blackcomb]
+        app: [sockeye, gastown, hamurapi, davey, plain, blackcomb]
     steps:
       - uses: actions/checkout@v4
         with: { repository: 'nulljosh/${{ matrix.app }}' }
-      - run: brew install --quiet xcodegen
+      - name: Newest tools
+        run: |
+          echo "DEVELOPER_DIR=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer" >> "$GITHUB_ENV"
+          brew install --quiet xcodegen
+      # The Watch app ships inside the iPhone app, and Apple wants a picture of it.
+      - name: Watch
+        if: matrix.app == 'sockeye'
+        run: |
+          mkdir -p out; (cd ios && xcodegen generate)
+          u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'watchOS' in r for x in d[r] if 'Ultra' in x['name']))")
+          xcrun simctl bootstatus $u -b > /dev/null
+          xcodebuild build -project ios/*.xcodeproj -scheme SockeyeWatch -destination "platform=watchOS Simulator,id=$u" -derivedDataPath dd -quiet CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:" || true
+          xcrun simctl install $u "$(find dd/Build/Products/*-watchsimulator -maxdepth 1 -name '*.app' | head -1)"
+          xcrun simctl launch $u com.heyitsmejosh.conway.watchos
+          for n in 1 2 3 4; do sleep 8; xcrun simctl io $u screenshot "out/sockeye-watch-$n.png"; done
       - name: iPhone and iPad
+        if: matrix.app != 'sockeye'
         run: |
           app=${{ matrix.app }}; mkdir -p out
           case $app in
