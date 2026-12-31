@@ -5,6 +5,15 @@ Header refreshed 2026-10-20; last pruned 2026-09-01 against live ASC + HTTP stat
 
 - [ ] Revoke App Store Connect API key SJRG5NNJUU ("App Review Cyllene", file `~/.asc/keys/AuthKey_SJRG5NNJUU.p8`): made for a review that is over. Cyllene was deleted 2026-12-26.
 
+## App Store refresh (2026-12-31)
+Covers, pictures, keywords and text, submitted on Joshua's yes. Tools and rules: `scripts/store-covers`.
+- [ ] When Apple approves a cover sent alone, put it on the page: `place.py --live <app>` (Coda, Echo, Epiphany, Airwell, Tocks, Pith, Bugle, Nimble, Hohohorde, Doorstock, Mailbag, Co-Stanza, Trippy, Atlin, Keyrate, Comfrey, Patois).
+- [ ] Pan, Flint and Cartons: `send.py` once their iPhone versions clear review.
+- [ ] Temida, Elah, Sighting, Scrounger, Stormy, Samantha iPhone: `words.py --apply` and `place.py` on each one's next version.
+- [ ] Joshua: Arbutus and Millstream need a screen recording from a real iPhone, plus Apple's written questions answered.
+- [ ] Blackcomb iPhone: 2.0.0 crashed on launch for Apple. 2.2.0 opens in the simulator; try it on a real iPhone before resubmitting.
+- [ ] Gastown 2.2.0: merge PRs 53 and 54, then take its pictures and submit.
+
 ## Ship queue (pulled from `asc` 2026-11-08)
 Work in this order, one project at a time. Nothing is submitted or sent to Apple without Joshua's yes.
 1. **Waiting on Apple, leave alone:** Airwell iOS, Blackcomb iOS and Mac, Bugle iOS, Cartons iOS, Coda iOS, Davey Mac, Keyrate iOS and Mac, Mailbag iOS, Melete iOS, Pan iOS, Patois iOS, Scrounger iOS, Tocks iOS and Mac.
