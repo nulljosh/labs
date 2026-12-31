@@ -214,7 +214,7 @@ function postCard(p, redraw) {
   }) }, h("input", { name: "body", placeholder: "Write a reply", maxlength: 1000, "aria-label": `Reply to ${p.author.name}` }), h("button", { class: "btn quiet" }, "Reply"));
   return h("article", { class: "card post" },
     h("div", { class: "row" }, face(p.author),
-      h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited", p.group && [" \u00b7 in ", h("a", { href: `#/g/${p.group.id}` }, p.group.name)]))),
+      h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited", p.close && " \u00b7 close friends", p.group && [" \u00b7 in ", h("a", { href: `#/g/${p.group.id}` }, p.group.name)]))),
     p.body ? words : null,
     p.photos.length > 0 && h("div", { class: `photos n${p.photos.length}` }, p.photos.map((id, n) =>
       h("button", { class: "photo", "aria-label": `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n) }, pic(id)))),
@@ -247,13 +247,14 @@ function composer(group) {
     } catch (e) { say(e.message); }
     chooser.value = ""; drawTray();
   } });
+  const note = h("span", {}, "Close friends only"), close = h("input", { type: "checkbox", "aria-label": "Close friends only" });
   return h("form", { class: "card stack", onsubmit: act(async () => {
     if (!box.value.trim() && !picked.length) return;
     const photos = []; for (const x of picked) photos.push(await upload(x.blob));
-    await api("POST", "/posts", { body: box.value, photos, ...(group && { group: group.id }) }); route();
+    await api("POST", "/posts", { body: box.value, photos, ...(group ? { group: group.id } : close.checked && { close: true }) }); route();
   }) },
     box, tray, chooser, h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => chooser.click() }, "Add photos"),
-      h("span", { class: "note grow" }, group ? "Only this group sees this." : "Only your friends see this."), h("button", { class: "btn" }, "Post")));
+      group ? h("span", { class: "note grow" }, "Only this group sees this.") : h("label", { class: "note grow closepick" }, close, note), h("button", { class: "btn" }, "Post")));
 }
 
 async function home() {
@@ -284,9 +285,12 @@ function friendButton(p, redraw) {
 const personRow = (p, ...right) => h("div", { class: "card row" }, face(p),
   h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.handle}` }, p.name), h("div", { class: "at" }, `@${p.handle}`)), h("div", { class: "end" }, right));
 
+// Your own pick. The friend isn't told, and nobody else sees the list.
+const closeButton = (p) => h("button", { class: `link ${p.close ? "on" : ""}`, "aria-pressed": String(!!p.close), title: "Close friends see the posts you mark for them", onclick: act(async () => { await api(p.close ? "DELETE" : "PUT", `/close/${p.handle}`); route(); }) }, p.close ? "Close friend" : "Make close");
+
 async function friends() {
   const f = await api("GET", "/friends");
-  const group = (title, list, relation) => list.length > 0 && [h("h2", {}, title), list.map((p) => personRow(p, friendButton({ ...p, relation }, route)))];
+  const group = (title, list, relation) => list.length > 0 && [h("h2", {}, title), list.map((p) => personRow(p, [relation === "friends" && closeButton(p), friendButton({ ...p, relation }, route)]))];
   const out = h("div", { class: "stack" });
   const input = h("input", { type: "search", placeholder: "Find someone by name or handle", "aria-label": "Find people" });
   let timer;

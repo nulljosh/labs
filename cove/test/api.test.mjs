@@ -693,3 +693,39 @@ test("a group event is for the whole group; past ones drop off; staff can remove
   assert.equal((await ana("GET", `/events/${e.id}`)).status, 404);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM event_guests").first()).n, 0);
 });
+
+// ---------- close friends ----------
+
+test("a close-friends post reaches only the friends you picked", async () => {
+  const { env, ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben"); await befriend(ana, cy, "ana", "cyrus");
+  assert.equal((await ana("POST", "/posts", { body: "Too soon.", close: true })).status, 400, "nobody picked yet");
+  assert.equal((await ana("PUT", "/close/nobody")).status, 404);
+  assert.equal((await ben("PUT", "/close/cyrus")).status, 404, "not his friend");
+  assert.equal((await ana("PUT", "/close/ben")).ok, true);
+  assert.deepEqual((await ana("GET", "/friends")).friends, [{ handle: "ben", name: "Ben Okafor", close: true }, { handle: "cyrus", name: "Cy Tran" }]);
+  assert.doesNotMatch(JSON.stringify(await ben("GET", "/friends")), /close/, "Ben isn't shown anyone's list");
+  await ana("POST", "/posts", { body: "For everyone." });
+  const post = await ana("POST", "/posts", { body: "Rough week, honestly.", close: true });
+  assert.equal(post.close, true);
+  const bodies = async (who, path) => (await who("GET", path)).posts.map((p) => p.body);
+  assert.deepEqual(await bodies(ben, "/feed"), ["Rough week, honestly.", "For everyone."]);
+  assert.deepEqual(await bodies(ben, "/members/ana"), ["Rough week, honestly.", "For everyone."]);
+  assert.deepEqual(await bodies(ana, "/members/ana"), ["Rough week, honestly.", "For everyone."]);
+  // Cyrus is a friend, but not picked
+  assert.deepEqual(await bodies(cy, "/feed"), ["For everyone."]);
+  assert.deepEqual(await bodies(cy, "/members/ana"), ["For everyone."]);
+  assert.equal((await cy("POST", `/posts/${post.id}/like`)).status, 404);
+  assert.equal((await cy("POST", `/posts/${post.id}/replies`, { body: "?" })).status, 404);
+  assert.equal((await ben("POST", `/posts/${post.id}/like`)).ok, true);
+  // a photo on it follows the same rule
+  const ph = await upload(env, "u-ana");
+  await ana("POST", "/posts", { photos: [ph.id], close: true });
+  assert.equal((await fetchPhoto(env, "u-ben", ph.id)).status, 200);
+  assert.equal((await fetchPhoto(env, "u-cy", ph.id)).status, 404);
+  // unpicking hides it again; so does unfriending, and re-friending doesn't quietly restore the pick
+  await ana("DELETE", "/close/ben");
+  assert.deepEqual(await bodies(ben, "/feed"), ["For everyone."]);
+  await ana("PUT", "/close/ben"); await ben("DELETE", "/friends/ana");
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM close_friends").first()).n, 0);
+});

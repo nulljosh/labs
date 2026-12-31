@@ -7,6 +7,7 @@ A friends-only social network. Read `SOUL.md` and `RULES.md` before changing any
 - Sign-in is jaybulb-api (`site/spark.js` is a copy of `jaybulb-api/client/spark.js`). The Worker asks it whose token this is. `DEV_AUTH` is for dev.mjs and tests only; a test fails if it shows up in wrangler.toml.
 - Every post, like and reply goes through `visiblePost` or the friends-only feed query. Add new reads there, not beside it.
 - A post with a `group_id` is for that group only. Any query that lists a person's or a friend's posts needs `p.group_id IS NULL`, and any that lists a group's needs `NOT_BLOCKED`.
+- A post with `close = 1` is for the author's picks in `close_friends`. Any query that lists someone's posts needs `CLOSE_OK`; nobody but the owner is ever shown the list.
 - No counts of people in the API or the page. A test greps for them.
 - `roadmap.md` is the queue. The loop does the top item each pass.
 - Blocks hide two people from each other both ways through the `hidden` set in `route`; any new place a person can show up has to check it.

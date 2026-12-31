@@ -166,3 +166,6 @@ label.chip { display: flex; }
 a.btn { display: inline-flex; align-items: center; justify-content: center; }
 a.btn:hover { text-decoration: none; }
 a.link { display: inline-block; }
+.closepick { display: flex; align-items: center; justify-content: flex-end; gap: 7px; cursor: pointer; }
+.closepick input { width: auto; margin: 0; accent-color: var(--sea); }
+.link.on { color: var(--sea); }
