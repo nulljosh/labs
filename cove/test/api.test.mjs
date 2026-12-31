@@ -729,3 +729,45 @@ test("a close-friends post reaches only the friends you picked", async () => {
   await ana("PUT", "/close/ben"); await ben("DELETE", "/friends/ana");
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM close_friends").first()).n, 0);
 });
+
+// ---------- invite links ----------
+
+test("an invite link makes two people friends once, and only once", async () => {
+  const { env, ana, ben, cy } = await three();
+  const made = await ana("POST", "/invites");
+  assert.match(made.token, /^[0-9a-f]{32}$/);
+  assert.doesNotMatch(JSON.stringify(await ana("GET", "/invites")), new RegExp(made.token), "the link isn't shown again");
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM invite_links WHERE hash = ?").bind(made.token).first()).n, 0, "only a hash is kept");
+  assert.equal((await ana("GET", `/invites/${made.token}`)).status, 400, "your own link");
+  assert.equal((await ben("GET", "/invites/00000000000000000000000000000000")).status, 404);
+  assert.deepEqual(await ben("GET", `/invites/${made.token}`), { status: 200, from: { handle: "ana", name: "Ana Reyes" }, already: false });
+  assert.deepEqual((await ben("GET", "/friends")).friends, [], "looking isn't agreeing");
+  assert.equal((await ben("POST", `/invites/${made.token}`)).ok, true);
+  assert.deepEqual((await ana("GET", "/friends")).friends.map((f) => f.handle), ["ben"]);
+  assert.equal((await cy("POST", `/invites/${made.token}`)).status, 404, "used up");
+  assert.deepEqual((await ana("GET", "/invites")).links, []);
+  // cancelled, expired, and blocked links are all shut
+  const two = await ana("POST", "/invites"), [open] = (await ana("GET", "/invites")).links;
+  assert.equal((await ben("DELETE", `/invites/${open.id}`)).ok, true); // someone else's cancel does nothing
+  assert.equal((await cy("GET", `/invites/${two.token}`)).status, 200);
+  await ana("DELETE", `/invites/${open.id}`);
+  assert.equal((await cy("GET", `/invites/${two.token}`)).status, 404);
+  const three_ = await ana("POST", "/invites");
+  await env.DB.prepare("UPDATE invite_links SET expires_at = ?").bind(Date.now() - 1).run();
+  assert.equal((await cy("POST", `/invites/${three_.token}`)).status, 404);
+  const four = await ana("POST", "/invites");
+  await ana("POST", "/blocks/cyrus");
+  assert.equal((await cy("GET", `/invites/${four.token}`)).status, 404);
+});
+
+test("a passed-along link doesn't undo a no", async () => {
+  const { ana, ben } = await three();
+  await ben("POST", "/friends/ana"); await ana("DELETE", "/friends/ben"); // Ben asked, Ana said no
+  const link = await ana("POST", "/invites");
+  assert.equal((await ben("POST", `/invites/${link.token}`)).status, 404);
+  assert.deepEqual((await ana("GET", "/friends")).friends, []);
+  // the other way round, the one who said no can change their mind through a link
+  const bens = await ben("POST", "/invites");
+  assert.equal((await ana("POST", `/invites/${bens.token}`)).ok, true);
+  assert.deepEqual((await ana("GET", "/friends")).friends.map((f) => f.handle), ["ben"]);
+});

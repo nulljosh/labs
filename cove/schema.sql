@@ -144,3 +144,12 @@ CREATE TABLE IF NOT EXISTS close_friends (
   PRIMARY KEY (owner, friend)
 );
 CREATE INDEX IF NOT EXISTS close_friends_friend ON close_friends(friend);
+-- Invite links: one use, one week. Only a hash of the link is kept, so the table can't be used to get in.
+CREATE TABLE IF NOT EXISTS invite_links (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  hash TEXT NOT NULL UNIQUE,
+  owner TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS invite_links_owner ON invite_links(owner, created_at);
