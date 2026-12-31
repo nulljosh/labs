@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS members (
   paused_until INTEGER NOT NULL DEFAULT 0,
   seen_at INTEGER NOT NULL DEFAULT 0, -- when they last opened News
   face TEXT, -- photo id of their picture
+  birthday TEXT, -- 'MM-DD', only if they chose to share it. No year: nobody needs your age.
   created_at INTEGER NOT NULL
 );
 -- One row per pair, a < b. state is 'pending' or 'friends'.

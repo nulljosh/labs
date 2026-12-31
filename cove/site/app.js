@@ -257,6 +257,14 @@ function composer(group) {
       group ? h("span", { class: "note grow" }, "Only this group sees this.") : h("label", { class: "note grow closepick" }, close, note), h("button", { class: "btn" }, "Post")));
 }
 
+// ---------- birthdays ----------
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const dayName = (d) => `${MONTHS[+d.slice(0, 2) - 1]} ${+d.slice(3)}`;
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const birthdayRow = (p) => h("a", { class: `card row news ${p.today ? "fresh" : ""}`, href: `#/chat/${p.handle}` }, face(p),
+  h("div", { class: "grow" }, h("div", { class: "who" }, p.today ? `It's ${p.name}'s birthday` : `${p.name}'s birthday`),
+    h("div", { class: "at" }, p.today ? "Today. Say something nice." : new Date(`${p.date}T12:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))));
+
 async function home() {
   const feed = await api("GET", "/feed");
   const list = h("div", { class: "stack" }, feed.posts.map((p) => postCard(p, route)));
@@ -269,8 +277,8 @@ async function home() {
       }) }, "Older posts")
     : "You're all caught up.");
   setTail(feed.more);
-  const { events } = await api("GET", "/events");
-  return shell("home", events.length > 0 && [h("h2", {}, "Coming up"), events.slice(0, 3).map(eventRow)], composer(),
+  const [{ events }, { people }] = await Promise.all([api("GET", "/events"), api("GET", `/birthdays?today=${localDay()}`)]);
+  return shell("home", (events.length > 0 || people.length > 0) && [h("h2", {}, "Coming up"), people.map(birthdayRow), events.slice(0, 3).map(eventRow)], composer(),
     feed.posts.length ? [list, tail] : h("div", { class: "card empty" },
       h("h3", {}, "It's quiet in here."), h("p", {}, "Cove only shows posts from friends. Find someone you know."),
       h("a", { class: "btn", href: "#/friends" }, "Find friends")));
@@ -466,12 +474,22 @@ async function profile(handle) {
   const edit = () => {
     const err = h("p", { class: "error", role: "alert" });
     head.replaceChildren(h("form", { class: "stack", onsubmit: act(async (e) => {
-      try { me = { ...me, ...(await api("PUT", "/me", { name: e.target.name.value, bio: e.target.bio.value })) }; route(); } catch (x) { err.textContent = x.message; }
+      try {
+        const f = e.target, day = f.month.value && f.day.value ? `${f.month.value}-${f.day.value}` : null;
+        if (!!f.month.value !== !!f.day.value) throw new Error("Pick both a month and a day, or neither.");
+        me = { ...me, ...(await api("PUT", "/me", { name: f.name.value, bio: f.bio.value })) };
+        if (day !== (p.birthday ?? null)) await api("PUT", "/me/birthday", { day });
+        route();
+      } catch (x) { err.textContent = x.message; }
     }) },
       h("div", { class: "end center" }, h("button", { class: "btn quiet", type: "button", onclick: () => chooseFace.click() }, p.face ? "Change picture" : "Add a picture"),
         p.face && h("button", { class: "link", type: "button", onclick: act(async () => { me = { ...(await api("PUT", "/me", { face: null })), staff: me.staff }; route(); }) }, "Remove picture"), chooseFace),
       h("label", {}, "Your name", h("input", { name: "name", value: p.name, required: true, maxlength: 60 })),
       h("label", {}, "About you", h("textarea", { name: "bio", maxlength: 300 }, p.bio)),
+      h("label", {}, "Birthday (optional)", h("div", { class: "pair" },
+        h("select", { name: "month", "aria-label": "Birthday month" }, h("option", { value: "" }, "Not shared"), MONTHS.map((m, i) => h("option", { value: String(i + 1).padStart(2, "0"), selected: p.birthday?.slice(0, 2) === String(i + 1).padStart(2, "0") }, m))),
+        h("select", { name: "day", "aria-label": "Birthday day" }, h("option", { value: "" }, "Day"), Array.from({ length: 31 }, (_, i) => h("option", { value: String(i + 1).padStart(2, "0"), selected: p.birthday?.slice(3) === String(i + 1).padStart(2, "0") }, i + 1))))),
+      h("p", { class: "note" }, "Only your friends see it, and only the day. Cove never asks the year."),
       err, h("div", { class: "end" }, h("button", { class: "btn quiet", type: "button", onclick: route }, "Cancel"), h("button", { class: "btn" }, "Save"))));
   };
   const slot = h("div", {});
@@ -482,6 +500,7 @@ async function profile(handle) {
   const blocked = mine ? (await api("GET", "/blocks")).blocked : [];
   const head = h("section", { class: "card profile" }, face(p, "big"), h("h1", {}, p.name), h("div", { class: "at" }, `@${p.handle}`),
     p.bio && h("p", { class: "bio" }, p.bio),
+    p.birthday && h("p", { class: "at" }, `Birthday: ${dayName(p.birthday)}`),
     h("div", { class: "end" }, mine
       ? [h("button", { class: "btn quiet", onclick: edit }, "Edit profile"), h("button", { class: "btn quiet", onclick: leave }, "Sign out")]
       : [p.relation === "friends" && h("a", { class: "btn", href: `#/chat/${p.handle}` }, "Message"), friendButton(p, route)]),

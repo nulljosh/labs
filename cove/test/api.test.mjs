@@ -771,3 +771,32 @@ test("a passed-along link doesn't undo a no", async () => {
   assert.equal((await ana("POST", `/invites/${bens.token}`)).ok, true);
   assert.deepEqual((await ana("GET", "/friends")).friends.map((f) => f.handle), ["ben"]);
 });
+
+// ---------- birthdays ----------
+
+test("a birthday is the day only, for friends only, and only if you share it", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const iso = (d) => d.toISOString().slice(0, 10), now = new Date(), today = iso(now), md = (d) => iso(d).slice(5);
+  const inDays = (n) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + n));
+  for (const bad of ["13-01", "02-30", "1-1", "1990-03-04", "00-10"]) assert.equal((await ana("PUT", "/me/birthday", { day: bad })).status, 400, bad);
+  assert.deepEqual(await ben("GET", `/birthdays?today=${today}`), { status: 200, people: [] });
+  assert.equal((await ana("PUT", "/me/birthday", { day: md(inDays(0)) })).birthday, md(inDays(0)));
+  assert.equal((await ana("GET", "/me")).birthday, md(inDays(0)));
+  assert.equal((await ben("GET", "/members/ana")).birthday, md(inDays(0)));
+  assert.equal((await cy("GET", "/members/ana")).birthday, undefined, "not a friend");
+  assert.deepEqual((await ben("GET", `/birthdays?today=${today}`)).people, [{ handle: "ana", name: "Ana Reyes", date: today, today: true }]);
+  assert.deepEqual((await cy("GET", `/birthdays?today=${today}`)).people, []);
+  assert.equal((await ben("GET", "/birthdays?today=1999-01-01")).status, 400);
+  assert.equal((await ben("GET", "/birthdays")).status, 400);
+  // five days out it's listed with its date; three weeks out it isn't
+  await ana("PUT", "/me/birthday", { day: md(inDays(5)) });
+  assert.deepEqual((await ben("GET", `/birthdays?today=${today}`)).people.map((p) => [p.date, p.today]), [[iso(inDays(5)), false]]);
+  await ana("PUT", "/me/birthday", { day: md(inDays(21)) });
+  assert.deepEqual((await ben("GET", `/birthdays?today=${today}`)).people, []);
+  // stop sharing, and it's gone everywhere
+  await ana("PUT", "/me/birthday", { day: md(inDays(0)) }); await ana("PUT", "/me/birthday", { day: null });
+  assert.equal((await ben("GET", "/members/ana")).birthday, undefined);
+  assert.deepEqual((await ben("GET", `/birthdays?today=${today}`)).people, []);
+  assert.equal((await ana("GET", "/me/export")).birthday, null);
+});
