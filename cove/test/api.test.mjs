@@ -1294,3 +1294,15 @@ test("guests hear in News when the host changes the time or place", async () => 
   await ana("DELETE", `/events/${e.id}`);
   assert.deepEqual(await moved(ben), []);
 });
+
+test("a message you started is kept per friend, apart from post drafts", async () => {
+  const { draftKey, chatDraftKey, readDraft, saveDraft, clearDrafts } = await import("../site/draft.js");
+  const data = new Map();
+  const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k), key: (i) => [...data.keys()][i] ?? null, get length() { return data.size; } };
+  const toBen = chatDraftKey("ana", "ben"), toCy = chatDraftKey("ana", "cyrus");
+  assert.equal(new Set([toBen, toCy, draftKey("ana", null), draftKey("ana", 3), chatDraftKey("ben", "ana")]).size, 5);
+  saveDraft(store, toBen, "Are you fr"); saveDraft(store, draftKey("ana", null), "A post");
+  assert.deepEqual([readDraft(store, toBen), readDraft(store, toCy)], ["Are you fr", ""]);
+  clearDrafts(store);
+  assert.equal(data.size, 0);
+});
