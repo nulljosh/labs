@@ -1238,3 +1238,17 @@ test("you can keep a group out of Home without leaving it, and nobody is told", 
   await ben("DELETE", `/groups/${group.id}/quiet`);
   assert.deepEqual(await home(ben), ["My own row note", "Plain post", "Row at six"]);
 });
+
+test("a friend writing @you in a reply shows up in your News, if you can see the post", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben"); await befriend(ben, cy, "ben", "cyrus"); // Ana and Cy are not friends
+  const bens = await ben("POST", "/posts", { body: "Who has the ladder?" });
+  await ben("POST", `/posts/${bens.id}/replies`, { body: "I think @ana does" });
+  const cys = await cy("POST", "/posts", { body: "Cy's post" });
+  await ben("POST", `/posts/${cys.id}/replies`, { body: "@ana would like this" });
+  const mine = await ana("POST", "/posts", { body: "My post" });
+  await ben("POST", `/posts/${mine.id}/replies`, { body: "nice one @ana" });
+  const items = (await ana("GET", "/news")).items;
+  assert.deepEqual(items.filter((i) => i.kind === "mention").map((i) => [i.who.handle, i.post, i.words]), [["ben", bens.id, "I think @ana does"]], "not on a post she can't see, not doubled on her own");
+  assert.equal(items.filter((i) => i.kind === "reply").length, 1);
+});
