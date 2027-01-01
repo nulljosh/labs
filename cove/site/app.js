@@ -8,7 +8,7 @@ const app = document.getElementById("app");
 let me = null;
 
 // Words someone wrote, with any web addresses made into links that tell the other site nothing about where you came from.
-const rich = (text) => parts(text).map((x) => (typeof x === "string" ? x : h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer nofollow", referrerpolicy: "no-referrer" }, x.url)));
+const rich = (text) => parts(text).map((x) => (typeof x === "string" ? x : x.handle ? h("a", { href: `#/u/${x.handle}` }, `@${x.handle}`) : h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer nofollow", referrerpolicy: "no-referrer" }, x.url)));
 function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {

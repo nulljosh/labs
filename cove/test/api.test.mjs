@@ -1138,3 +1138,11 @@ test("a friend answering your invite shows up in News", async () => {
   await ana("DELETE", `/events/${e.id}`);
   assert.equal((await ana("GET", "/news")).items.filter((i) => i.event).length, 0, "cancelled, gone");
 });
+
+test("@name in what you write becomes a link to that person", async () => {
+  const { parts } = await import("../site/links.js");
+  assert.deepEqual(parts("Thanks @Ben, and @cyrus!"), ["Thanks ", { handle: "ben" }, ", and ", { handle: "cyrus" }, "!"]);
+  assert.deepEqual(parts("@ana"), [{ handle: "ana" }]);
+  assert.deepEqual(parts("mail me at ana@example.com or @ab"), ["mail me at ana@example.com or @ab"], "not an email, not too short");
+  assert.deepEqual(parts("see https://example.com/@ben ok"), ["see ", { url: "https://example.com/@ben" }, " ok"], "a link stays a link");
+});

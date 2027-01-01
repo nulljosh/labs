@@ -41,6 +41,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Where you live: an optional line on your page, seen only by friends
 - [x] Edit a message: fix the words of something you sent; it is marked edited
 - [x] Post page: News and passed-along posts open the post itself
+- [x] @name links to a person (tells nobody)
 - [x] Invite answers in News
 - [x] Poll answers in News, and a Close friends filter on the feed (still newest first)
 
