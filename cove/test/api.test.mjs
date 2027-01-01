@@ -1159,3 +1159,16 @@ test("a friend's page says when you became friends, to the two of you only", asy
   await ana("DELETE", "/friends/ben");
   assert.equal((await ana("GET", "/members/ben")).since, undefined, "unfriended");
 });
+
+test("you can find words in one chat, and only that chat", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben"); await befriend(ana, cy, "ana", "cyrus");
+  await ana("POST", "/messages/ben", { body: "The Ferry leaves at 9" });
+  await ben("POST", "/messages/ana", { body: "See you there" });
+  await ana("POST", "/messages/cyrus", { body: "ferry is off today" });
+  assert.deepEqual((await ana("GET", "/messages/ben?q=ferry")).messages.map((m) => m.body), ["The Ferry leaves at 9"]);
+  assert.deepEqual((await ben("GET", "/messages/ana?q=FERRY")).messages.map((m) => m.body), ["The Ferry leaves at 9"]);
+  assert.deepEqual((await ana("GET", "/messages/ben?q=100%25")).messages, [], "no wildcards");
+  assert.equal((await ana("GET", "/messages/ben")).messages.length, 2);
+  assert.equal((await ben("GET", "/messages/cyrus?q=ferry")).status, 404, "not friends, no thread");
+});

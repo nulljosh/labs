@@ -619,7 +619,7 @@ async function route(req, env, url) {
     if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only message friends.");
     if (!sub && method === "GET") {
       const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
-      const rows = await all(db, `SELECT id, from_id, body, created_at, edited_at, post_id, (SELECT id FROM photos WHERE message_id = messages.id) AS photo FROM messages WHERE ((from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)) AND id < ?3 ORDER BY id DESC LIMIT ${PAGE}`, me, other.id, before);
+      const rows = await all(db, `SELECT id, from_id, body, created_at, edited_at, post_id, (SELECT id FROM photos WHERE message_id = messages.id) AS photo FROM messages WHERE ((from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)) AND id < ?3 AND (?4 = '' OR instr(lower(body), ?4) > 0) ORDER BY id DESC LIMIT ${PAGE}`, me, other.id, before, (url.searchParams.get("q") || "").trim().toLowerCase().slice(0, 100)); // ?q= finds words in this one thread
       await run(db, "INSERT INTO thread_reads (member_id, other_id, seen_at) VALUES (?, ?, ?) ON CONFLICT(member_id, other_id) DO UPDATE SET seen_at = excluded.seen_at", me, other.id, Date.now());
       // a post passed along shows only while this reader can still see it; otherwise just that one was sent
       const shared = new Map();
