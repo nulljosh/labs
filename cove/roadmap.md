@@ -41,6 +41,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Where you live: an optional line on your page, seen only by friends
 - [x] Edit a message: fix the words of something you sent; it is marked edited
 - [x] Post page: News and passed-along posts open the post itself
+- [x] Drafts: an unsent post is kept on the device, never on the server
 - [x] Find words in one chat
 - [x] Friends since, on a friend's page
 - [x] @name links to a person; a friend named in a post sees it in News
