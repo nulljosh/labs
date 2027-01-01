@@ -250,7 +250,9 @@ async function route(req, env, url) {
 
   if (top === "feed" && method === "GET") {
     const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
-    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.author NOT IN (SELECT muted FROM mutes WHERE owner = ?1) AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
+    // ?only=close narrows it to the people you picked as close friends. Still newest first, still nothing ranked.
+    const only = url.searchParams.get("only") === "close" ? "AND p.group_id IS NULL AND p.author IN (SELECT friend FROM close_friends WHERE owner = ?1)" : "";
+    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.author NOT IN (SELECT muted FROM mutes WHERE owner = ?1) ${only} AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
     return { posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
   }
 
