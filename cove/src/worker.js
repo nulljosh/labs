@@ -7,7 +7,7 @@ const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
 const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY], groups: [10, DAY], invites: [60, DAY], events: [10, DAY], links: [10, DAY] };
-const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4, MAX_GROUP = 50, MAX_GROUP_NAME = 40, MAX_TITLE = 80, MAX_PLACE = 120;
+const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4, MAX_ANSWER = 60, MAX_GROUP = 50, MAX_GROUP_NAME = 40, MAX_TITLE = 80, MAX_PLACE = 120;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -91,10 +91,13 @@ async function dress(db, me, rows, hidden = new Set()) {
   const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name, m.face FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
   const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, c.edited_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
   const photos = await all(db, `SELECT id, post_id FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
+  const options = await all(db, `SELECT id, post_id, label FROM poll_options WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
+  const picks = options.length ? (await all(db, `SELECT k.post_id, k.option_id, k.member_id, m.handle, m.name, m.face FROM poll_picks k JOIN members m ON m.id = k.member_id WHERE k.post_id IN (${marks}) ORDER BY k.created_at, k.rowid`, ...ids)).filter((k) => !hidden.has(k.member_id)) : [];
   const kept = new Set((await all(db, `SELECT post_id FROM saves WHERE member_id = ? AND post_id IN (${marks})`, me, ...ids)).map((x) => x.post_id));
   return rows.map((r) => ({
     id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), ...(r.close && { close: true }), ...(r.pinned && { pinned: true }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me), saved: kept.has(r.id),
+    ...(options.some((o) => o.post_id === r.id) && { poll: options.filter((o) => o.post_id === r.id).map((o) => ({ id: o.id, label: o.label, mine: picks.some((k) => k.option_id === o.id && k.member_id === me), pickedBy: picks.filter((k) => k.option_id === o.id).map(card) })) }),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
     replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, ...(c.edited_at && { edited: true }), author: card(c), mine: c.author === me })),
   }));
@@ -252,12 +255,16 @@ async function route(req, env, url) {
       if (mine.length !== picked.length) throw new HttpError(400, "A photo didn't upload. Try again.");
     }
     const words = picked.length && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A post"); // photos can stand alone
+    const answers = body.poll == null ? [] : (Array.isArray(body.poll) ? body.poll : []).map((a) => text(a, MAX_ANSWER, "An answer"));
+    if (body.poll != null && (answers.length < 2 || answers.length > 4 || new Set(answers.map((a) => a.toLowerCase())).size !== answers.length)) throw new HttpError(400, "A poll needs two to four different answers.");
+    if (answers.length && !words) throw new HttpError(400, "A poll needs a question.");
     const group = body.group == null ? null : Number(body.group) || 0;
     if (group !== null && !(await first(db, "SELECT 1 AS y FROM group_members WHERE group_id = ? AND member_id = ? AND state = 'in'", group, me))) throw new HttpError(404, "That group isn't here.");
     const close = group === null && body.close === true ? 1 : 0;
     if (close && !(await first(db, `SELECT 1 AS y FROM close_friends WHERE owner = ?1 AND friend IN (${FRIENDS_OF})`, me))) throw new HttpError(400, "Pick your close friends first, on the Friends page.");
     const r = await run(db, "INSERT INTO posts (author, body, created_at, group_id, close) VALUES (?, ?, ?, ?, ?)", me, words, Date.now(), group, close);
     if (picked.length) await db.batch(picked.map((id, i) => db.prepare("UPDATE photos SET post_id = ?, position = ? WHERE id = ?").bind(r.meta.last_row_id, i, id)));
+    if (answers.length) await db.batch(answers.map((a, i) => db.prepare("INSERT INTO poll_options (post_id, position, label) VALUES (?, ?, ?)").bind(r.meta.last_row_id, i, a)));
     const rows = await all(db, `${POSTS} WHERE p.id = ?`, r.meta.last_row_id);
     return (await dress(db, me, rows, hidden))[0];
   }
@@ -288,6 +295,14 @@ async function route(req, env, url) {
       if (method === "PUT") await run(db, "UPDATE posts SET pinned = 1 WHERE id = ?", post.id);
       return { ok: true };
     }
+    // A poll: one pick each, changed or taken back any time. Whoever can see the post can answer it.
+    if (sub === "pick" && method === "PUT") {
+      const o = await first(db, "SELECT id FROM poll_options WHERE id = ? AND post_id = ?", Number(body.option) || 0, post.id);
+      if (!o) throw new HttpError(404, "That answer isn't on this post.");
+      await run(db, "INSERT INTO poll_picks (post_id, member_id, option_id, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(post_id, member_id) DO UPDATE SET option_id = excluded.option_id, created_at = excluded.created_at", post.id, me, o.id, Date.now());
+      return { ok: true };
+    }
+    if (sub === "pick" && method === "DELETE") { await run(db, "DELETE FROM poll_picks WHERE post_id = ? AND member_id = ?", post.id, me); return { ok: true }; }
     // Saving is private: the author isn't told and nobody else can see it.
     if (sub === "save" && method === "POST") { await run(db, "INSERT OR IGNORE INTO saves (member_id, post_id, created_at) VALUES (?, ?, ?)", me, post.id, Date.now()); return { ok: true }; }
     if (sub === "save" && method === "DELETE") { await run(db, "DELETE FROM saves WHERE member_id = ? AND post_id = ?", me, post.id); return { ok: true }; }

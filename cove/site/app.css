@@ -192,3 +192,7 @@ a.link { display: inline-block; }
 .passed { display: grid; gap: 6px; padding: 10px 12px; max-width: 260px; text-decoration: none; color: inherit; font-size: 14px; }
 .passed .quote { margin: 0; }
 .passed .quote { white-space: normal; overflow: visible; }
+.poll { display: grid; gap: 8px; margin: 10px 0; }
+.answer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.answer .btn.on { background: var(--sea); color: #fff; border-color: transparent; }
+.closepick { white-space: nowrap; }

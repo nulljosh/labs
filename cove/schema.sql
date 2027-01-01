@@ -46,6 +46,21 @@ CREATE TABLE IF NOT EXISTS saves (
   created_at INTEGER NOT NULL,
   PRIMARY KEY (member_id, post_id)
 );
+-- A question on a post, two to four answers. One pick each, and who picked what is shown by name, never as a tally.
+CREATE TABLE IF NOT EXISTS poll_options (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  label TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS poll_options_post ON poll_options(post_id, position);
+CREATE TABLE IF NOT EXISTS poll_picks (
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  option_id INTEGER NOT NULL REFERENCES poll_options(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (post_id, member_id)
+);
 CREATE TABLE IF NOT EXISTS comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
