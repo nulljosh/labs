@@ -6,7 +6,7 @@
 Mac Mini M4, Python 3.14, Node 24, xcodegen. Use the `asc` CLI, never the App Store Connect dashboard.
 
 ## Repos
-`~/Documents/Code` is the `labs` repo. Plain folders in it, no repo of their own: cove (friends-only social network, `SOUL.md` and `RULES.md` bind every agent there), bagholder (penny-stock phone game set on Howe Street, 1989), homeqi, dream, fieldbook, numen, tweets (saved tweets as a map), things (everything I use, one list), yoho, chudflare, grouse (those six folded in 2026-12-30, history kept), authmail, redirects (old subdomains to new ones), scripts, launch (post drafts) and dominos (read-only API over Domino's Canada). Everything else is its own repo in a same-named folder, gitignored here and never copied into labs (dotfiles, plan, keyrate, bcgd and millie included; millie, formerly secretary, is a standalone public repo, nulljosh/millie; its folder on the Mac Mini is still `secretary`). Labs CI is `.github/workflows/<name>-*.yml`. Private side projects live in `vault/`. `_attic/` and `_external/` are never pushed.
+`~/Documents/Code` is the `labs` repo. Plain folders in it, no repo of their own: bagholder (penny-stock phone game set on Howe Street, 1989), homeqi, dream, fieldbook, numen, tweets (saved tweets as a map), things (everything I use, one list), yoho, chudflare, grouse (those six folded in 2026-12-30, history kept), authmail, redirects (old subdomains to new ones), scripts, launch (post drafts) and dominos (read-only API over Domino's Canada). Everything else is its own repo in a same-named folder, gitignored here and never copied into labs (dotfiles, plan, keyrate, bcgd and millie included; millie, formerly secretary, is a standalone public repo, nulljosh/millie; its folder on the Mac Mini is still `secretary`). Labs CI is `.github/workflows/<name>-*.yml`. Private side projects live in `vault/`. `_attic/` and `_external/` are never pushed.
 
 Root stays small: this file, `README.md`, `roadmap.md`, `GTM.md`, `REVENUE.md` (kept out of git), `SHIPPING.md`, `README-TEMPLATE.md`, the two svgs and `LICENSE`. Session handoffs, dead prompts, logs and retired experiments go in `_attic/`. Nothing else lives loose at the root.
 
@@ -15,6 +15,7 @@ Old names live on in bundle ids, Pages projects and hosts after a rename. Check 
 ### Apps (`<name>.jaybulb.com`, number = ASC id)
 | Repo | What |
 |---|---|
+| **cove** | Friends-only social network (Worker, D1), own repo nulljosh/cove; `SOUL.md` and `RULES.md` bind every agent there |
 | **nimble** | Instant answers, menu bar + web. The reference repo |
 | **epiphany** | Finance dashboard · 6779522175 |
 | **talli** | BC disability assistance tracker · 6782366555 |
