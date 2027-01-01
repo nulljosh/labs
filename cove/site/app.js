@@ -631,7 +631,7 @@ async function profile(handle) {
 async function news() {
   const { items } = await api("GET", "/news");
   if (items.some((i) => i.fresh)) { api("POST", "/news/seen").catch(() => {}); shell.fresh = false; }
-  const line = { like: "liked your post", reply: "replied to your post", yes: "said yes. You're friends now.", pick: "answered your poll", mention: "mentioned you", "rsvp-yes": "is coming", "rsvp-maybe": "might come", "rsvp-no": "can't make it" };
+  const line = { like: "liked your post", reply: "replied to your post", yes: "said yes. You're friends now.", pick: "answered your poll", mention: "mentioned you", moved: "changed the time or place", "rsvp-yes": "is coming", "rsvp-maybe": "might come", "rsvp-no": "can't make it" };
   return shell("news", items.length
     ? items.map((i) => h("a", { class: `card row news ${i.fresh ? "fresh" : ""}`, href: i.event ? `#/e/${i.event}` : i.kind === "yes" || !i.post ? `#/u/${i.who.handle}` : `#/p/${i.post}` }, face(i.who),
         h("div", { class: "grow" }, h("div", {}, h("span", { class: "who" }, i.who.name), ` ${line[i.kind]}`), i.words && h("div", { class: "at quote" }, i.words), h("div", { class: "at" }, ago(i.at)))))

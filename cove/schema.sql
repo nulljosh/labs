@@ -157,7 +157,8 @@ CREATE TABLE IF NOT EXISTS events (
   place TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '',
   starts_at INTEGER NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  moved_at INTEGER -- when the host last changed the time or the place, so guests hear about it
 );
 CREATE INDEX IF NOT EXISTS events_host ON events(host, starts_at);
 -- One row per invited person; answer is NULL until they say 'yes', 'maybe' or 'no'. Group events get a row when someone answers.

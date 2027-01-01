@@ -48,6 +48,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Find words in one chat
 - [x] Friends since, on a friend's page
 - [x] @name links to a person; a friend named in a post or reply sees it in News
+- [x] Guests hear in News when an event's time or place changes
 - [x] Invite answers in News
 - [x] Poll answers in News, and a Close friends filter on the feed (still newest first)
 
