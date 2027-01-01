@@ -44,7 +44,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Photo descriptions, for a friend who can't see the photo
 - [x] Hide a group from Home without leaving it (nobody is told)
 - [x] Add an event to your calendar (a file made on the device, no names in it)
-- [x] Drafts: an unsent post is kept on the device, never on the server
+- [x] Drafts: an unsent post or message is kept on the device, never on the server
 - [x] Find words in one chat
 - [x] Friends since, on a friend's page
 - [x] @name links to a person; a friend named in a post or reply sees it in News

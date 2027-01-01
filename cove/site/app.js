@@ -2,7 +2,7 @@
 import { createClient } from "./spark.js";
 import { parts } from "./links.js";
 import { ics } from "./ics.js";
-import { draftKey, readDraft, saveDraft, clearDrafts } from "./draft.js";
+import { draftKey, chatDraftKey, readDraft, saveDraft, clearDrafts } from "./draft.js";
 
 const DEV = ["localhost", "127.0.0.1"].includes(location.hostname);
 const sb = createClient("https://api.jaybulb.com");
@@ -519,6 +519,9 @@ async function chat(handle) {
     list.prepend(...next.messages.map(bubble)); oldest = next.messages[0]?.id ?? oldest; if (!next.more) e.target.remove();
   }) }, "Older messages");
   const box = h("input", { name: "body", placeholder: `Message ${t.with.name.split(" ")[0]}`, maxlength: 2000, autocomplete: "off", "aria-label": "Write a message" });
+  const unsent = chatDraftKey(me.handle, handle);
+  box.value = readDraft(localStorage, unsent);
+  box.addEventListener("input", () => saveDraft(localStorage, unsent, box.value));
   let held = null; // a photo picked and not sent yet
   const tray = h("div", { class: "tray" });
   const drawTray = () => tray.replaceChildren(...(held ? [h("div", { class: "thumb" }, h("img", { src: held.url, alt: "" }),
@@ -541,7 +544,7 @@ async function chat(handle) {
     finder, older, list, slot,
     h("form", { class: "reply-box send", onsubmit: act(async () => {
       if (!box.value.trim() && !held) return;
-      await api("POST", `/messages/${handle}`, { body: box.value, ...(held && { photo: await upload(held.blob) }) }); chat.keep = true; route();
+      await api("POST", `/messages/${handle}`, { body: box.value, ...(held && { photo: await upload(held.blob) }) }); saveDraft(localStorage, unsent, ""); chat.keep = true; route();
     }) }, tray, chooser, h("button", { class: "btn quiet", type: "button", "aria-label": "Add a photo", onclick: () => chooser.click() }, "Photo"), box, h("button", { class: "btn" }, "Send")));
   // while this thread is open, look for new messages now and then
   clearInterval(chat.timer);
