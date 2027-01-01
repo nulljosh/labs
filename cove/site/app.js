@@ -224,6 +224,7 @@ function postCard(p, redraw) {
     h("div", { class: "acts" },
       h("button", { class: `link ${p.liked ? "on" : ""}`, "aria-pressed": String(p.liked), onclick: act(async () => { await api(p.liked ? "DELETE" : "POST", `/posts/${p.id}/like`); redraw(); }) }, p.liked ? "Liked" : "Like"),
       h("button", { class: `link ${p.saved ? "on" : ""}`, "aria-pressed": String(p.saved), title: "Only you see what you save.", onclick: act(async () => { await api(p.saved ? "DELETE" : "POST", `/posts/${p.id}/save`); redraw(); }) }, p.saved ? "Saved" : "Save"),
+      h("a", { class: "link", href: `#/send/${p.id}`, title: "Send this to a friend who can already see it." }, "Send"),
       p.mine ? h("span", { class: "push acts" },
           !p.group && h("button", { class: "link", type: "button", title: "Keep this at the top of your page.", onclick: act(async () => { await api(p.pinned ? "DELETE" : "PUT", `/posts/${p.id}/pin`); redraw(); }) }, p.pinned ? "Unpin" : "Pin"),
           h("button", { class: "link", type: "button", onclick: edit }, "Edit"),
@@ -278,6 +279,14 @@ const birthdayRow = (p) => h("a", { class: `card row news ${p.today ? "fresh" : 
   h("div", { class: "grow" }, h("div", { class: "who" }, p.today ? `It's ${p.name}'s birthday` : `${p.name}'s birthday`),
     h("div", { class: "at" }, p.today ? "Today. Say something nice." : new Date(`${p.date}T12:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))));
 
+// Pass a post to one friend in a message. The server refuses anyone who couldn't already see it.
+async function sendPost(id) {
+  const { friends: pals } = await api("GET", "/friends");
+  return shell("chat", h("h2", { class: "label" }, "Send this post to"),
+    pals.length ? pals.map((f) => personRow(f, h("button", { class: "btn", onclick: act(async () => { await api("POST", `/messages/${f.handle}`, { post: Number(id) }); location.hash = `#/chat/${f.handle}`; }) }, "Send")))
+      : h("p", { class: "caught" }, "No friends to send it to yet."),
+    h("div", { class: "end" }, h("button", { class: "link", onclick: () => history.back() }, "Cancel")));
+}
 async function saved() {
   const s = await api("GET", "/saved");
   return shell("me", h("h2", { class: "label" }, "Saved posts"),
@@ -464,6 +473,10 @@ async function chat(handle) {
   const t = await api("GET", `/messages/${encodeURIComponent(handle)}`);
   const slot = h("div", {});
   const bubble = (m) => h("div", { class: `msg ${m.mine ? "mine" : ""}` }, h("div", { class: "said" },
+      m.post !== undefined && (m.post
+        ? h("a", { class: "card passed", href: `#/u/${m.post.author.handle}` }, h("div", { class: "row" }, face(m.post.author, "small"), h("span", { class: "who" }, m.post.author.name)),
+            m.post.photo && h("div", { class: "photo sent" }, pic(m.post.photo)), m.post.words && h("p", { class: "quote" }, m.post.words))
+        : h("div", { class: "card passed at" }, "A post that isn't here any more.")),
       m.photo && h("button", { class: "photo sent", "aria-label": "Open photo", onclick: () => viewer([m.photo], 0) }, pic(m.photo)),
       m.body && h("div", { class: "bubble", title: new Date(m.at).toLocaleString() }, rich(m.body))),
     m.mine ? h("button", { class: "link", "aria-label": "Delete message", onclick: act(async () => { await api("DELETE", `/messages/${handle}/${m.id}`); route(); }) }, "Delete")
@@ -611,7 +624,7 @@ async function route() {
   try {
     const [asks, fresh, mail, circles, plans] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages"), api("GET", "/groups"), api("GET", "/events")]);
     shell.waiting = asks.incoming.length > 0 || circles.invites.length > 0 || plans.asking; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
-    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "saved" ? await saved() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? (extra === "photos" ? await photosPage(arg) : await profile(arg)) : await home();
+    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "saved" ? await saved() : page === "send" && arg ? await sendPost(arg) : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? (extra === "photos" ? await photosPage(arg) : await profile(arg)) : await home();
     const y = scrollY;
     app.replaceChildren(view);
     scrollTo(0, page === "chat" && arg ? document.body.scrollHeight : route.last === location.hash ? y : 0);
