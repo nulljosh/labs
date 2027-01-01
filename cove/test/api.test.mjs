@@ -1188,3 +1188,21 @@ test("a friend writing @you in a post shows up in your News", async () => {
   await ben("DELETE", `/posts/${post.id}`); await ben("DELETE", `/posts/${quiet.id}`);
   assert.deepEqual(await got(), [], "deleted, gone");
 });
+
+test("an unsent post is kept on the device, per person and place, and cleared on sign-out", async () => {
+  const { draftKey, readDraft, saveDraft, clearDrafts } = await import("../site/draft.js");
+  const data = new Map([["coveDev", "u-ana"]]);
+  const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k), key: (i) => [...data.keys()][i] ?? null, get length() { return data.size; } };
+  const home = draftKey("ana", null), rowers = draftKey("ana", 3);
+  assert.notEqual(home, rowers); assert.notEqual(home, draftKey("ben", null));
+  saveDraft(store, home, "Half a thought"); saveDraft(store, rowers, "Dawn row?");
+  assert.equal(readDraft(store, home), "Half a thought");
+  saveDraft(store, home, "   ");
+  assert.equal(readDraft(store, home), "", "emptied, forgotten");
+  saveDraft(store, home, "x".repeat(3000));
+  assert.equal(readDraft(store, home).length, 2000);
+  clearDrafts(store);
+  assert.deepEqual([...data.keys()], ["coveDev"], "only drafts go");
+  const broken = { getItem() { throw new Error("off"); }, setItem() { throw new Error("full"); }, removeItem() {}, key() { return null; }, length: 0 };
+  saveDraft(broken, home, "hi"); assert.equal(readDraft(broken, home), "");
+});

@@ -1,6 +1,7 @@
 // Cove's page. No framework, no third-party scripts (RULES.md, builders 5). All text goes in as text, never as HTML.
 import { createClient } from "./spark.js";
 import { parts } from "./links.js";
+import { draftKey, readDraft, saveDraft, clearDrafts } from "./draft.js";
 
 const DEV = ["localhost", "127.0.0.1"].includes(location.hostname);
 const sb = createClient("https://api.jaybulb.com");
@@ -253,6 +254,9 @@ function postCard(p, redraw) {
 // The box you write in. With a group it posts there and nowhere else.
 function composer(group) {
   const box = h("textarea", { name: "body", placeholder: group ? `Say something to ${group.name}` : `What's going on, ${me.name.split(" ")[0]}?`, maxlength: 2000, "aria-label": "Write a post" });
+  const draft = draftKey(me.handle, group?.id);
+  box.value = readDraft(localStorage, draft);
+  box.addEventListener("input", () => saveDraft(localStorage, draft, box.value));
   const picked = [], tray = h("div", { class: "tray" });
   const drawTray = () => tray.replaceChildren(...picked.map((x, n) => h("div", { class: "thumb" }, h("img", { src: x.url, alt: `Photo ${n + 1}` }),
     h("button", { class: "link", type: "button", "aria-label": `Take out photo ${n + 1}`, onclick: () => { URL.revokeObjectURL(x.url); picked.splice(n, 1); drawTray(); } }, "Remove"))));
@@ -270,7 +274,7 @@ function composer(group) {
     if (!box.value.trim() && !picked.length) return;
     const photos = []; for (const x of picked) photos.push(await upload(x.blob));
     const answers = poll.hidden ? [] : [...poll.querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean);
-    await api("POST", "/posts", { body: box.value, photos, ...(answers.length && { poll: answers }), ...(group ? { group: group.id } : close.checked && { close: true }) }); route();
+    await api("POST", "/posts", { body: box.value, photos, ...(answers.length && { poll: answers }), ...(group ? { group: group.id } : close.checked && { close: true }) }); saveDraft(localStorage, draft, ""); route();
   }) },
     box, poll, tray, chooser, h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => chooser.click() }, "Photos"),
       h("button", { class: "link", type: "button", onclick: (e) => { poll.hidden = !poll.hidden; e.target.textContent = poll.hidden ? "Poll" : "No poll"; if (!poll.hidden) poll.querySelector("input").focus(); } }, "Poll"),
@@ -646,7 +650,7 @@ async function reports() {
       : h("p", { class: "caught" }, "Nothing waiting."));
 }
 
-async function leave() { for (const u of photoUrls.values()) u.then(URL.revokeObjectURL, () => {}); photoUrls.clear(); delete localStorage.coveDev; await sb.auth.signOut?.(); me = null; door(); }
+async function leave() { for (const u of photoUrls.values()) u.then(URL.revokeObjectURL, () => {}); photoUrls.clear(); clearDrafts(localStorage); delete localStorage.coveDev; await sb.auth.signOut?.(); me = null; door(); }
 
 // ---------- routing ----------
 async function route() {
