@@ -1,6 +1,7 @@
 // Cove's page. No framework, no third-party scripts (RULES.md, builders 5). All text goes in as text, never as HTML.
 import { createClient } from "./spark.js";
 import { parts } from "./links.js";
+import { ics } from "./ics.js";
 import { draftKey, readDraft, saveDraft, clearDrafts } from "./draft.js";
 
 const DEV = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -418,6 +419,10 @@ async function eventPage(id) {
         h("div", { class: "grow" }, h("h1", {}, e.title), h("div", { class: "at" }, when(e.at)), e.place && h("div", { class: "at" }, e.place))),
       e.note && h("p", { class: "body" }, rich(e.note)),
       h("div", { class: "at" }, "Hosted by ", h("a", { href: `#/u/${e.host.handle}` }, e.mine ? "you" : e.host.name), e.group && [" for ", h("a", { href: `#/g/${e.group.id}` }, e.group.name)]),
+      h("div", {}, h("button", { class: "link", type: "button", onclick: () => {
+        const url = URL.createObjectURL(new Blob([ics(e)], { type: "text/calendar" }));
+        h("a", { href: url, download: `${e.title.replace(/[^\w ]+/g, "").trim() || "event"}.ics` }).click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } }, "Add to calendar")),
       e.mine
         ? h("div", { class: "end wrap" }, h("a", { class: "link", href: `#/e/edit/${e.id}` }, "Change it"),
             h("button", { class: "link", onclick: act(async () => { if (confirm(`Cancel ${e.title}? It disappears for everyone.`)) { await api("DELETE", `/events/${id}`); location.hash = "#/friends"; } }) }, "Cancel event"))

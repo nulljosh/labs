@@ -1206,3 +1206,16 @@ test("an unsent post is kept on the device, per person and place, and cleared on
   const broken = { getItem() { throw new Error("off"); }, setItem() { throw new Error("full"); }, removeItem() {}, key() { return null; }, length: 0 };
   saveDraft(broken, home, "hi"); assert.equal(readDraft(broken, home), "");
 });
+
+test("an event can be saved as a calendar file, without anyone's name in it", async () => {
+  const { ics } = await import("../site/ics.js");
+  const at = Date.UTC(2027, 0, 9, 18, 30);
+  const text = ics({ id: 7, title: "Potluck; bring soup, bread", place: "Ana's place", note: "Line one\nLine two", at, host: { name: "Ana Reyes" }, going: [{ name: "Ben Okafor" }] }, Date.UTC(2027, 0, 1));
+  const lines = text.split("\r\n");
+  assert.deepEqual([lines[0], lines.at(-2), lines.at(-1)], ["BEGIN:VCALENDAR", "END:VCALENDAR", ""]);
+  for (const want of ["UID:cove-event-7@cove", "DTSTAMP:20270101T000000Z", "DTSTART:20270109T183000Z", "DTEND:20270109T203000Z", "SUMMARY:Potluck\\; bring soup\\, bread", "LOCATION:Ana's place", "DESCRIPTION:Line one\\nLine two"]) assert.ok(lines.includes(want), want);
+  assert.ok(!/Reyes|Okafor/.test(text), "no names");
+  const long = ics({ id: 1, title: "x".repeat(200), at }).split("\r\n");
+  assert.ok(long.every((l) => new TextEncoder().encode(l).length <= 75), "folded");
+  assert.equal(long.filter((l) => l.startsWith("LOCATION") || l.startsWith("DESCRIPTION")).length, 0, "empty fields left out");
+});
