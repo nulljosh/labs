@@ -164,6 +164,7 @@ CREATE TABLE IF NOT EXISTS event_guests (
   member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   answer TEXT,
   created_at INTEGER NOT NULL,
+  answered_at INTEGER,
   PRIMARY KEY (event_id, member_id)
 );
 CREATE INDEX IF NOT EXISTS event_guests_member ON event_guests(member_id);

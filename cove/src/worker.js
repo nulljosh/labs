@@ -545,7 +545,7 @@ async function route(req, env, url) {
     if (sub === "answer" && method === "POST") {
       if (e.host === me) throw new HttpError(400, "It's your event. You're going.");
       if (!["yes", "maybe", "no"].includes(body.answer)) throw new HttpError(400, "Say yes, maybe or no.");
-      await run(db, "INSERT INTO event_guests (event_id, member_id, answer, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(event_id, member_id) DO UPDATE SET answer = excluded.answer", e.id, me, body.answer, Date.now());
+      await run(db, "INSERT INTO event_guests (event_id, member_id, answer, created_at, answered_at) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(event_id, member_id) DO UPDATE SET answer = excluded.answer, answered_at = excluded.answered_at", e.id, me, body.answer, Date.now());
       return (await dressEvents(db, me, [e], hidden, true))[0];
     }
     if (e.host !== me) throw new HttpError(403, "Only the host can change or cancel it.");
@@ -593,11 +593,12 @@ async function route(req, env, url) {
     const likes = await all(db, "SELECT l.created_at AS at, l.member_id AS who, m.handle, m.name, m.face, p.id AS post_id, p.body FROM likes l JOIN posts p ON p.id = l.post_id JOIN members m ON m.id = l.member_id WHERE p.author = ?1 AND l.member_id != ?1 AND l.created_at > ?2 ORDER BY l.created_at DESC LIMIT 40", me, since);
     const replies = await all(db, "SELECT c.created_at AS at, c.author AS who, m.handle, m.name, m.face, p.id AS post_id, c.body FROM comments c JOIN posts p ON p.id = c.post_id JOIN members m ON m.id = c.author WHERE p.author = ?1 AND c.author != ?1 AND c.created_at > ?2 ORDER BY c.id DESC LIMIT 40", me, since);
     const picks = await all(db, "SELECT k.created_at AS at, k.member_id AS who, m.handle, m.name, m.face, p.id AS post_id, o.label AS body FROM poll_picks k JOIN poll_options o ON o.id = k.option_id JOIN posts p ON p.id = k.post_id JOIN members m ON m.id = k.member_id WHERE p.author = ?1 AND k.member_id != ?1 AND k.created_at > ?2 ORDER BY k.created_at DESC LIMIT 40", me, since);
+    const rsvps = await all(db, "SELECT g.answered_at AS at, g.member_id AS who, g.answer, m.handle, m.name, m.face, e.id AS event_id, e.title AS body FROM event_guests g JOIN events e ON e.id = g.event_id JOIN members m ON m.id = g.member_id WHERE e.host = ?1 AND g.member_id != ?1 AND g.answer IS NOT NULL AND g.answered_at > ?2 AND e.starts_at > ?3 ORDER BY g.answered_at DESC LIMIT 40", me, since, Date.now() - DAY);
     const yeses = await all(db, "SELECT f.since AS at, m.id AS who, m.handle, m.name, m.face FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.state = 'friends' AND f.requested_by = ?1 AND f.since > ?2 ORDER BY f.since DESC LIMIT 40", me, since);
     const pals = new Set((await all(db, FRIENDS_OF, me)).map((r) => Object.values(r)[0])); // someone in a group with you who isn't a friend doesn't ping you
-    const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r })), ...picks.map((r) => ({ kind: "pick", ...r }))]
+    const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r })), ...picks.map((r) => ({ kind: "pick", ...r })), ...rsvps.map((r) => ({ kind: `rsvp-${r.answer}`, ...r }))]
       .filter((r) => !hidden.has(r.who) && pals.has(r.who)).sort((x, y) => y.at - x.at).slice(0, 40)
-      .map((r) => ({ kind: r.kind, at: r.at, who: card(r), fresh: r.at > profile.seen_at, ...(r.body && { words: cut(r.body) }), ...(r.post_id && { post: r.post_id }) }));
+      .map((r) => ({ kind: r.kind, at: r.at, who: card(r), fresh: r.at > profile.seen_at, ...(r.body && { words: cut(r.body) }), ...(r.post_id && { post: r.post_id }), ...(r.event_id && { event: r.event_id }) }));
     return { items, fresh: items.some((i) => i.fresh) };
   }
   if (top === "news" && arg === "seen" && method === "POST") { await run(db, "UPDATE members SET seen_at = ? WHERE id = ?", Date.now(), me); return { ok: true }; }

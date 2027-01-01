@@ -1124,3 +1124,17 @@ test("the feed can be narrowed to the close friends you picked", async () => {
   await ana("PUT", "/mutes/ben");
   assert.deepEqual((await ana("GET", "/feed?only=close")).posts, [], "a mute still holds");
 });
+
+test("a friend answering your invite shows up in News", async () => {
+  const { ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const e = await ana("POST", "/events", { title: "Potluck", at: soon(), guests: ["ben"] });
+  assert.equal((await ana("GET", "/news")).items.filter((i) => i.event).length, 0, "invited isn't answered");
+  await ben("POST", `/events/${e.id}/answer`, { answer: "maybe" });
+  await ben("POST", `/events/${e.id}/answer`, { answer: "yes" });
+  const items = (await ana("GET", "/news")).items.filter((i) => i.event);
+  assert.deepEqual(items.map((i) => [i.kind, i.who.handle, i.words, i.event]), [["rsvp-yes", "ben", "Potluck", e.id]], "one line, the latest answer");
+  assert.equal((await ben("GET", "/news")).items.filter((i) => i.event).length, 0, "only the host hears");
+  await ana("DELETE", `/events/${e.id}`);
+  assert.equal((await ana("GET", "/news")).items.filter((i) => i.event).length, 0, "cancelled, gone");
+});
