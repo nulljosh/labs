@@ -39,6 +39,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Polls: two to four answers on a post; who picked what is shown by name, never as a tally
 - [x] Fuller download: the file of everything you wrote now has your polls, picks, photos, groups and lists
 - [x] Where you live: an optional line on your page, seen only by friends
+- [x] Edit a message: fix the words of something you sent; it is marked edited
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
