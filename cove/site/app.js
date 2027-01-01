@@ -540,7 +540,7 @@ async function profile(handle) {
       try {
         const f = e.target, day = f.month.value && f.day.value ? `${f.month.value}-${f.day.value}` : null;
         if (!!f.month.value !== !!f.day.value) throw new Error("Pick both a month and a day, or neither.");
-        me = { ...me, ...(await api("PUT", "/me", { name: f.name.value, bio: f.bio.value })) };
+        me = { ...me, ...(await api("PUT", "/me", { name: f.name.value, bio: f.bio.value, town: f.town.value })) };
         if (day !== (p.birthday ?? null)) await api("PUT", "/me/birthday", { day });
         route();
       } catch (x) { err.textContent = x.message; }
@@ -549,6 +549,7 @@ async function profile(handle) {
         p.face && h("button", { class: "link", type: "button", onclick: act(async () => { me = { ...(await api("PUT", "/me", { face: null })), staff: me.staff }; route(); }) }, "Remove picture"), chooseFace),
       h("label", {}, "Your name", h("input", { name: "name", value: p.name, required: true, maxlength: 60 })),
       h("label", {}, "About you", h("textarea", { name: "bio", maxlength: 300 }, p.bio)),
+      h("label", {}, "Where you live (optional)", h("input", { name: "town", value: p.town ?? "", maxlength: 60, placeholder: "A town or a neighbourhood. Only friends see it." })),
       h("label", {}, "Birthday (optional)", h("div", { class: "pair" },
         h("select", { name: "month", "aria-label": "Birthday month" }, h("option", { value: "" }, "Not shared"), MONTHS.map((m, i) => h("option", { value: String(i + 1).padStart(2, "0"), selected: p.birthday?.slice(0, 2) === String(i + 1).padStart(2, "0") }, m))),
         h("select", { name: "day", "aria-label": "Birthday day" }, h("option", { value: "" }, "Day"), Array.from({ length: 31 }, (_, i) => h("option", { value: String(i + 1).padStart(2, "0"), selected: p.birthday?.slice(3) === String(i + 1).padStart(2, "0") }, i + 1))))),
@@ -563,6 +564,7 @@ async function profile(handle) {
   const blocked = mine ? (await api("GET", "/blocks")).blocked : [];
   const head = h("section", { class: "card profile" }, face(p, "big"), h("h1", {}, p.name), h("div", { class: "at" }, `@${p.handle}`),
     p.bio && h("p", { class: "bio" }, p.bio),
+    p.town && h("p", { class: "at" }, `Lives in ${p.town}`),
     p.birthday && h("p", { class: "at" }, `Birthday: ${dayName(p.birthday)}`),
     (mine || p.relation === "friends") && h("a", { class: "link", href: `#/u/${p.handle}/photos` }, "Photos"),
     h("div", { class: "end" }, mine

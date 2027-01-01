@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS members (
   handle TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   bio TEXT NOT NULL DEFAULT '',
+  town TEXT NOT NULL DEFAULT '', -- where they live, in their own words. Friends only.
   paused_until INTEGER NOT NULL DEFAULT 0,
   seen_at INTEGER NOT NULL DEFAULT 0, -- when they last opened News
   face TEXT, -- photo id of their picture
