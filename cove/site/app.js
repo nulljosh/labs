@@ -293,6 +293,11 @@ async function sendPost(id) {
       : h("p", { class: "caught" }, "No friends to send it to yet."),
     h("div", { class: "end" }, h("button", { class: "link", onclick: () => history.back() }, "Cancel")));
 }
+async function postPage(id) {
+  const p = await api("GET", `/posts/${encodeURIComponent(id)}`).catch((e) => { if (e.status === 404) return null; throw e; });
+  return shell("home", p ? postCard(p, async () => { (await api("GET", `/posts/${p.id}`).catch(() => null)) ? route() : (location.hash = "#/"); })
+    : h("div", { class: "card empty" }, h("h3", {}, "That post isn't here."), h("p", {}, "It was deleted, or it isn't yours to see."), h("a", { class: "btn", href: "#/" }, "Home")));
+}
 async function saved() {
   const s = await api("GET", "/saved");
   return shell("me", h("h2", { class: "label" }, "Saved posts"),
@@ -480,7 +485,7 @@ async function chat(handle) {
   const slot = h("div", {});
   const bubble = (m) => h("div", { class: `msg ${m.mine ? "mine" : ""}` }, h("div", { class: "said" },
       m.post !== undefined && (m.post
-        ? h("a", { class: "card passed", href: `#/u/${m.post.author.handle}` }, h("div", { class: "row" }, face(m.post.author, "small"), h("span", { class: "who" }, m.post.author.name)),
+        ? h("a", { class: "card passed", href: `#/p/${m.post.id}` }, h("div", { class: "row" }, face(m.post.author, "small"), h("span", { class: "who" }, m.post.author.name)),
             m.post.photo && h("div", { class: "photo sent" }, pic(m.post.photo)), m.post.words && h("p", { class: "quote" }, m.post.words))
         : h("div", { class: "card passed at" }, "A post that isn't here any more.")),
       m.photo && h("button", { class: "photo sent", "aria-label": "Open photo", onclick: () => viewer([m.photo], 0) }, pic(m.photo)),
@@ -604,7 +609,7 @@ async function news() {
   if (items.some((i) => i.fresh)) { api("POST", "/news/seen").catch(() => {}); shell.fresh = false; }
   const line = { like: "liked your post", reply: "replied to your post", yes: "said yes. You're friends now." };
   return shell("news", items.length
-    ? items.map((i) => h("a", { class: `card row news ${i.fresh ? "fresh" : ""}`, href: i.kind === "yes" ? `#/u/${i.who.handle}` : `#/u/${me.handle}` }, face(i.who),
+    ? items.map((i) => h("a", { class: `card row news ${i.fresh ? "fresh" : ""}`, href: i.kind === "yes" || !i.post ? `#/u/${i.who.handle}` : `#/p/${i.post}` }, face(i.who),
         h("div", { class: "grow" }, h("div", {}, h("span", { class: "who" }, i.who.name), ` ${line[i.kind]}`), i.words && h("div", { class: "at quote" }, i.words), h("div", { class: "at" }, ago(i.at)))))
     : h("div", { class: "card empty" }, h("h3", {}, "Nothing new."), h("p", {}, "When a friend likes or replies to something you wrote, it shows up here.")));
 }
@@ -638,7 +643,7 @@ async function route() {
   try {
     const [asks, fresh, mail, circles, plans] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages"), api("GET", "/groups"), api("GET", "/events")]);
     shell.waiting = asks.incoming.length > 0 || circles.invites.length > 0 || plans.asking; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
-    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "saved" ? await saved() : page === "send" && arg ? await sendPost(arg) : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? (extra === "photos" ? await photosPage(arg) : await profile(arg)) : await home();
+    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "saved" ? await saved() : page === "p" && arg ? await postPage(arg) : page === "send" && arg ? await sendPost(arg) : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? (extra === "photos" ? await photosPage(arg) : await profile(arg)) : await home();
     const y = scrollY;
     app.replaceChildren(view);
     scrollTo(0, page === "chat" && arg ? document.body.scrollHeight : route.last === location.hash ? y : 0);
