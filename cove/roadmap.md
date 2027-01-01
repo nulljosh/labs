@@ -36,6 +36,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Photos page: every photo a friend has posted, in one grid on their page
 - [x] Edit a reply: fix your own reply; it is marked edited
 - [x] Send a post: pass a post to a friend in a message, only if they could already see it
+- [x] Polls: two to four answers on a post; who picked what is shown by name, never as a tally
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live

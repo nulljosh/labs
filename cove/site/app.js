@@ -221,6 +221,9 @@ function postCard(p, redraw) {
     p.body ? words : null,
     p.photos.length > 0 && h("div", { class: `photos n${p.photos.length}` }, p.photos.map((id, n) =>
       h("button", { class: "photo", "aria-label": `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n) }, pic(id)))),
+    p.poll && h("div", { class: "poll" }, p.poll.map((o) => h("div", { class: "answer" },
+      h("button", { class: `btn quiet ${o.mine ? "on" : ""}`, type: "button", "aria-pressed": String(o.mine), onclick: act(async () => { await api(o.mine ? "DELETE" : "PUT", `/posts/${p.id}/pick`, o.mine ? undefined : { option: o.id }); redraw(); }) }, o.label),
+      o.pickedBy.length > 0 && h("span", { class: "at" }, names(o.pickedBy))))),
     h("div", { class: "acts" },
       h("button", { class: `link ${p.liked ? "on" : ""}`, "aria-pressed": String(p.liked), onclick: act(async () => { await api(p.liked ? "DELETE" : "POST", `/posts/${p.id}/like`); redraw(); }) }, p.liked ? "Liked" : "Like"),
       h("button", { class: `link ${p.saved ? "on" : ""}`, "aria-pressed": String(p.saved), title: "Only you see what you save.", onclick: act(async () => { await api(p.saved ? "DELETE" : "POST", `/posts/${p.id}/save`); redraw(); }) }, p.saved ? "Saved" : "Save"),
@@ -261,13 +264,16 @@ function composer(group) {
     } catch (e) { say(e.message); }
     chooser.value = ""; drawTray();
   } });
+  const poll = h("div", { class: "stack pollmake", hidden: true }, [1, 2, 3, 4].map((n) => h("input", { name: "answer", maxlength: 60, placeholder: n < 3 ? `Answer ${n}` : `Answer ${n} (if you want)`, "aria-label": `Answer ${n}` })));
   const note = h("span", {}, "Close friends only"), close = h("input", { type: "checkbox", "aria-label": "Close friends only" });
   return h("form", { class: "card stack", onsubmit: act(async () => {
     if (!box.value.trim() && !picked.length) return;
     const photos = []; for (const x of picked) photos.push(await upload(x.blob));
-    await api("POST", "/posts", { body: box.value, photos, ...(group ? { group: group.id } : close.checked && { close: true }) }); route();
+    const answers = poll.hidden ? [] : [...poll.querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean);
+    await api("POST", "/posts", { body: box.value, photos, ...(answers.length && { poll: answers }), ...(group ? { group: group.id } : close.checked && { close: true }) }); route();
   }) },
-    box, tray, chooser, h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => chooser.click() }, "Add photos"),
+    box, poll, tray, chooser, h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => chooser.click() }, "Photos"),
+      h("button", { class: "link", type: "button", onclick: (e) => { poll.hidden = !poll.hidden; e.target.textContent = poll.hidden ? "Poll" : "No poll"; if (!poll.hidden) poll.querySelector("input").focus(); } }, "Poll"),
       group ? h("span", { class: "note grow" }, "Only this group sees this.") : h("label", { class: "note grow closepick" }, close, note), h("button", { class: "btn" }, "Post")));
 }
 

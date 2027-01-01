@@ -1014,3 +1014,25 @@ test("a post can be passed to a friend in a message, only if they could already 
   const plain = await ben("POST", "/messages/cyrus", { body: "never mind" });
   assert.equal((await cy("GET", "/messages/ben")).messages.find((m) => m.id === plain.id).post, undefined);
 });
+
+test("a poll shows who picked what by name, one pick each", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  assert.equal((await ana("POST", "/posts", { body: "Dinner?", poll: ["Only one"] })).status, 400);
+  assert.equal((await ana("POST", "/posts", { body: "Dinner?", poll: ["Soup", "soup"] })).status, 400, "the same answer twice");
+  assert.equal((await ana("POST", "/posts", { body: "Dinner?", poll: ["a", "b", "c", "d", "e"] })).status, 400);
+  const post = await ana("POST", "/posts", { body: "Dinner Friday?", poll: ["Soup", "Curry", "Out"] });
+  assert.deepEqual(post.poll.map((o) => [o.label, o.mine, o.pickedBy]), [["Soup", false, []], ["Curry", false, []], ["Out", false, []]]);
+  const [soup, curry] = post.poll;
+  assert.equal((await cy("PUT", `/posts/${post.id}/pick`, { option: soup.id })).status, 404, "not a friend");
+  assert.equal((await ben("PUT", `/posts/${post.id}/pick`, { option: 9999 })).status, 404);
+  await ben("PUT", `/posts/${post.id}/pick`, { option: soup.id });
+  await ben("PUT", `/posts/${post.id}/pick`, { option: curry.id });
+  await ana("PUT", `/posts/${post.id}/pick`, { option: curry.id });
+  const seen = (await ben("GET", "/feed")).posts[0];
+  assert.deepEqual(seen.poll.map((o) => [o.label, o.mine, o.pickedBy.map((p) => p.handle)]), [["Soup", false, []], ["Curry", true, ["ben", "ana"]], ["Out", false, []]]);
+  assert.doesNotMatch(JSON.stringify(seen.poll), /count|total|percent/i, "names, never a tally");
+  await ben("DELETE", `/posts/${post.id}/pick`);
+  assert.deepEqual((await ana("GET", "/feed")).posts[0].poll[1].pickedBy.map((p) => p.handle), ["ana"]);
+  assert.equal((await ana("POST", "/posts", { body: "No poll here" })).poll, undefined);
+});
