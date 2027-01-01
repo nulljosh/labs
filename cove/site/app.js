@@ -494,6 +494,14 @@ async function chat(handle) {
   return view;
 }
 
+async function photosPage(handle) {
+  const p = await api("GET", `/members/${encodeURIComponent(handle)}/photos`);
+  const first = p.name.split(" ")[0];
+  return shell(p.relation === "self" ? "me" : "friends",
+    h("div", { class: "card row" }, face(p), h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.handle}` }, p.name), h("div", { class: "at" }, "Photos"))),
+    p.photos.length ? h("div", { class: "grid" }, p.photos.map((id, n) => h("button", { class: "photo", "aria-label": `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n) }, pic(id))))
+      : h("p", { class: "caught" }, p.relation === "self" ? "You haven't posted a photo yet." : p.relation === "friends" ? `${first} hasn't posted a photo yet.` : `Only ${first}'s friends see their photos.`));
+}
 async function profile(handle) {
   const p = await api("GET", `/members/${encodeURIComponent(handle)}`);
   const mine = p.relation === "self";
@@ -530,6 +538,7 @@ async function profile(handle) {
   const head = h("section", { class: "card profile" }, face(p, "big"), h("h1", {}, p.name), h("div", { class: "at" }, `@${p.handle}`),
     p.bio && h("p", { class: "bio" }, p.bio),
     p.birthday && h("p", { class: "at" }, `Birthday: ${dayName(p.birthday)}`),
+    (mine || p.relation === "friends") && h("a", { class: "link", href: `#/u/${p.handle}/photos` }, "Photos"),
     h("div", { class: "end" }, mine
       ? [h("a", { class: "btn quiet", href: "#/saved" }, "Saved"), h("button", { class: "btn quiet", onclick: edit }, "Edit profile"), h("button", { class: "btn quiet", onclick: leave }, "Sign out")]
       : [p.relation === "friends" && h("a", { class: "btn", href: `#/chat/${p.handle}` }, "Message"), friendButton(p, route),
@@ -595,7 +604,7 @@ async function route() {
   try {
     const [asks, fresh, mail, circles, plans] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages"), api("GET", "/groups"), api("GET", "/events")]);
     shell.waiting = asks.incoming.length > 0 || circles.invites.length > 0 || plans.asking; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
-    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "saved" ? await saved() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? await profile(arg) : await home();
+    const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "saved" ? await saved() : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? (extra === "photos" ? await photosPage(arg) : await profile(arg)) : await home();
     const y = scrollY;
     app.replaceChildren(view);
     scrollTo(0, page === "chat" && arg ? document.body.scrollHeight : route.last === location.hash ? y : 0);

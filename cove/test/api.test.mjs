@@ -960,3 +960,22 @@ test("web addresses in what people write become links, and nothing else does", a
   assert.match(page, /rel: "noopener noreferrer nofollow", referrerpolicy: "no-referrer"/);
   assert.match(readFileSync(new URL("../site/sw.js", import.meta.url), "utf8"), /"\/links\.js"/);
 });
+
+test("a person's photos page has the same doors as their posts", async () => {
+  const { env, ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben"); await befriend(ana, cy, "ana", "cyrus");
+  await ana("PUT", "/close/ben");
+  const one = await upload(env, "u-ana"), two = await upload(env, "u-ana"), three_ = await upload(env, "u-ana"), loose = await upload(env, "u-ana"), sent = await upload(env, "u-ana");
+  await ana("POST", "/posts", { body: "Beach", photos: [one.id, two.id] });
+  await ana("POST", "/posts", { body: "Just us", photos: [three_.id], close: true });
+  await ana("POST", "/messages/ben", { photo: sent.id });
+  const page = async (who) => (await who("GET", "/members/ana/photos")).photos;
+  assert.deepEqual(await page(ana), [three_.id, one.id, two.id], "newest post first, never unposted or messaged photos");
+  assert.deepEqual(await page(ben), [three_.id, one.id, two.id]);
+  assert.deepEqual(await page(cy), [one.id, two.id], "not a close friend");
+  await ana("DELETE", "/friends/cyrus");
+  assert.deepEqual(await page(cy), []);
+  await ana("POST", "/blocks/cyrus");
+  assert.equal((await cy("GET", "/members/ana/photos")).status, 404);
+  assert.ok(loose.id);
+});
