@@ -1172,3 +1172,19 @@ test("you can find words in one chat, and only that chat", async () => {
   assert.equal((await ana("GET", "/messages/ben")).messages.length, 2);
   assert.equal((await ben("GET", "/messages/cyrus?q=ferry")).status, 404, "not friends, no thread");
 });
+
+test("a friend writing @you in a post shows up in your News", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const post = await ben("POST", "/posts", { body: "Thanks @Ana for the lift" });
+  await ben("POST", "/posts", { body: "write to ben@ana.example or @anabel" });
+  await cy("POST", "/posts", { body: "hey @ana" });
+  await ana("POST", "/posts", { body: "note to @ana" });
+  const got = () => ana("GET", "/news").then((n) => n.items.filter((i) => i.kind === "mention").map((i) => [i.who.handle, i.post]));
+  assert.deepEqual(await got(), [["ben", post.id]], "a friend's post only, and a real @ana");
+  await ben("PUT", "/close/ana"); await ana("PUT", "/close/ben");
+  const quiet = await ben("POST", "/posts", { body: "psst @ana", close: true });
+  assert.deepEqual(await got(), [["ben", quiet.id], ["ben", post.id]]);
+  await ben("DELETE", `/posts/${post.id}`); await ben("DELETE", `/posts/${quiet.id}`);
+  assert.deepEqual(await got(), [], "deleted, gone");
+});

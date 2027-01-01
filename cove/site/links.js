@@ -1,7 +1,7 @@
 // Split text into plain pieces and web addresses, so the page can make the addresses into links.
 // Only http and https count. Nothing is fetched or previewed: a link is just a link.
 const URL_RE = /https?:\/\/[^\s<>"']+/gi;
-// "@ana" becomes a link to that person's page. It tells nobody and shows nothing a friend couldn't already open.
+// "@ana" becomes a link to that person's page. It opens nothing a friend couldn't already open. A friend named in a post sees it in News.
 const AT_RE = /(^|[^\w@./])@([a-z0-9_]{3,20})(?![\w@])/gi;
 function names(piece) {
   const out = [];
