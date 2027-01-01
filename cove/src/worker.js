@@ -2,7 +2,7 @@
 // RULES.md binds this file: only friends see posts, no counts of people, newest first.
 
 const HANDLE = /^[a-z0-9_]{3,20}$/;
-const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_TOWN = 60, MAX_NOTE = 500, PAGE = 30;
+const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_ALT = 200, MAX_TOWN = 60, MAX_NOTE = 500, PAGE = 30;
 const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
@@ -90,12 +90,12 @@ async function dress(db, me, rows, hidden = new Set()) {
   const ids = rows.map((r) => r.id), marks = ids.map(() => "?").join(",");
   const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name, m.face FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
   const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, c.edited_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
-  const photos = await all(db, `SELECT id, post_id FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
+  const photos = await all(db, `SELECT id, post_id, words FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
   const options = await all(db, `SELECT id, post_id, label FROM poll_options WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
   const picks = options.length ? (await all(db, `SELECT k.post_id, k.option_id, k.member_id, m.handle, m.name, m.face FROM poll_picks k JOIN members m ON m.id = k.member_id WHERE k.post_id IN (${marks}) ORDER BY k.created_at, k.rowid`, ...ids)).filter((k) => !hidden.has(k.member_id)) : [];
   const kept = new Set((await all(db, `SELECT post_id FROM saves WHERE member_id = ? AND post_id IN (${marks})`, me, ...ids)).map((x) => x.post_id));
   return rows.map((r) => ({
-    id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), ...(r.close && { close: true }), ...(r.pinned && { pinned: true }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
+    id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), ...(r.close && { close: true }), ...(r.pinned && { pinned: true }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(photos.some((x) => x.post_id === r.id && x.words) && { photoWords: Object.fromEntries(photos.filter((x) => x.post_id === r.id && x.words).map((x) => [x.id, x.words])) }), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me), saved: kept.has(r.id),
     ...(options.some((o) => o.post_id === r.id) && { poll: options.filter((o) => o.post_id === r.id).map((o) => ({ id: o.id, label: o.label, mine: picks.some((k) => k.option_id === o.id && k.member_id === me), pickedBy: picks.filter((k) => k.option_id === o.id).map(card) })) }),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
@@ -219,12 +219,13 @@ async function route(req, env, url) {
   }
   if (top === "me" && arg === "export" && method === "GET") {
     const mine = await all(db, "SELECT p.id, p.body, p.created_at, p.close, p.pinned, g.name AS group_name FROM posts p LEFT JOIN groups g ON g.id = p.group_id WHERE p.author = ? ORDER BY p.id", me);
-    const shots = await all(db, "SELECT id, post_id FROM photos WHERE owner = ? AND post_id IS NOT NULL ORDER BY position", me);
+    const shots = await all(db, "SELECT id, post_id, words FROM photos WHERE owner = ? AND post_id IS NOT NULL ORDER BY position", me);
     const asked = await all(db, "SELECT o.post_id, o.label FROM poll_options o JOIN posts p ON p.id = o.post_id WHERE p.author = ? ORDER BY o.position", me);
     return {
       you: { handle: profile.handle, name: profile.name, bio: profile.bio, ...(profile.town && { town: profile.town }), joined: profile.created_at },
       posts: mine.map((r) => ({ at: r.created_at, body: r.body, ...(r.group_name && { group: r.group_name }), ...(r.close && { close: true }), ...(r.pinned && { pinned: true }),
         ...(shots.some((x) => x.post_id === r.id) && { photos: shots.filter((x) => x.post_id === r.id).map((x) => x.id) }),
+        ...(shots.some((x) => x.post_id === r.id && x.words) && { photoWords: shots.filter((x) => x.post_id === r.id).map((x) => x.words) }),
         ...(asked.some((o) => o.post_id === r.id) && { poll: asked.filter((o) => o.post_id === r.id).map((o) => o.label) }) })),
       // your own picks and lists. Other people's words stay theirs: a saved post is listed by when you saved it, not what it says.
       pollAnswers: (await all(db, "SELECT o.label, k.created_at FROM poll_picks k JOIN poll_options o ON o.id = k.option_id WHERE k.member_id = ? ORDER BY k.created_at", me)).map((r) => ({ at: r.created_at, answer: r.label })),
@@ -266,6 +267,13 @@ async function route(req, env, url) {
     await slowDown(db, "posts", "posts", "author", me);
     const picked = Array.isArray(body.photos) ? [...new Set(body.photos.map(String))] : [];
     if (picked.length > MAX_PHOTOS) throw new HttpError(400, `Up to ${MAX_PHOTOS} photos a post.`);
+    // optional words for each photo, for a friend who can't see it: { photoId: "what's in it" }
+    const said = {};
+    for (const [id, t] of Object.entries(body.photoWords && typeof body.photoWords === "object" ? body.photoWords : {})) {
+      const words = String(t ?? "").trim().replace(/\s+/g, " ");
+      if (words.length > MAX_ALT) throw new HttpError(400, `Keep a photo's description under ${MAX_ALT} letters.`);
+      if (words && picked.includes(id)) said[id] = words;
+    }
     if (picked.length) {
       const mine = await all(db, `SELECT id FROM photos WHERE owner = ? AND post_id IS NULL AND message_id IS NULL AND kind = 'post' AND id IN (${picked.map(() => "?").join(",")})`, me, ...picked);
       if (mine.length !== picked.length) throw new HttpError(400, "A photo didn't upload. Try again.");
@@ -279,7 +287,7 @@ async function route(req, env, url) {
     const close = group === null && body.close === true ? 1 : 0;
     if (close && !(await first(db, `SELECT 1 AS y FROM close_friends WHERE owner = ?1 AND friend IN (${FRIENDS_OF})`, me))) throw new HttpError(400, "Pick your close friends first, on the Friends page.");
     const r = await run(db, "INSERT INTO posts (author, body, created_at, group_id, close) VALUES (?, ?, ?, ?, ?)", me, words, Date.now(), group, close);
-    if (picked.length) await db.batch(picked.map((id, i) => db.prepare("UPDATE photos SET post_id = ?, position = ? WHERE id = ?").bind(r.meta.last_row_id, i, id)));
+    if (picked.length) await db.batch(picked.map((id, i) => db.prepare("UPDATE photos SET post_id = ?, position = ?, words = ? WHERE id = ?").bind(r.meta.last_row_id, i, said[id] ?? "", id)));
     if (answers.length) await db.batch(answers.map((a, i) => db.prepare("INSERT INTO poll_options (post_id, position, label) VALUES (?, ?, ?)").bind(r.meta.last_row_id, i, a)));
     const rows = await all(db, `${POSTS} WHERE p.id = ?`, r.meta.last_row_id);
     return (await dress(db, me, rows, hidden))[0];
