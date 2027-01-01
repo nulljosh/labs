@@ -948,3 +948,15 @@ test("one pinned post sits at the top of your own page", async () => {
   await ana("DELETE", `/posts/${b.id}/pin`);
   assert.deepEqual(await page(ben), [[c.id, false], [b.id, false], [a.id, false]]);
 });
+
+test("web addresses in what people write become links, and nothing else does", async () => {
+  const { parts } = await import("../site/links.js");
+  assert.deepEqual(parts("no links here"), ["no links here"]);
+  assert.deepEqual(parts("Tickets: https://example.com/show?id=2. See you!"), ["Tickets: ", { url: "https://example.com/show?id=2" }, ". See you!"]);
+  assert.deepEqual(parts("(map at http://example.org/a_(b))"), ["(map at ", { url: "http://example.org/a_(b)" }, ")"]);
+  assert.deepEqual(parts("javascript:alert(1) and ftp://example.com"), ["javascript:alert(1) and ftp://example.com"]);
+  assert.deepEqual(parts("https://localhost and http://"), ["https://localhost and http://"]);
+  const page = readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
+  assert.match(page, /rel: "noopener noreferrer nofollow", referrerpolicy: "no-referrer"/);
+  assert.match(readFileSync(new URL("../site/sw.js", import.meta.url), "utf8"), /"\/links\.js"/);
+});

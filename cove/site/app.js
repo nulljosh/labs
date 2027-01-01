@@ -1,11 +1,14 @@
 // Cove's page. No framework, no third-party scripts (RULES.md, builders 5). All text goes in as text, never as HTML.
 import { createClient } from "./spark.js";
+import { parts } from "./links.js";
 
 const DEV = ["localhost", "127.0.0.1"].includes(location.hostname);
 const sb = createClient("https://api.jaybulb.com");
 const app = document.getElementById("app");
 let me = null;
 
+// Words someone wrote, with any web addresses made into links that tell the other site nothing about where you came from.
+const rich = (text) => parts(text).map((x) => (typeof x === "string" ? x : h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer nofollow", referrerpolicy: "no-referrer" }, x.url)));
 function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -201,7 +204,7 @@ function shell(here, ...content) {
 // ---------- posts ----------
 function postCard(p, redraw) {
   const slot = h("div", {});
-  const words = h("p", { class: "body" }, p.body);
+  const words = h("p", { class: "body" }, rich(p.body));
   const edit = () => {
     const box = h("textarea", { maxlength: 2000, "aria-label": "Edit your post" }, p.body);
     const form = h("form", { class: "stack edit", onsubmit: act(async () => { await api("PUT", `/posts/${p.id}`, { body: box.value }); redraw(); }) },
@@ -230,7 +233,7 @@ function postCard(p, redraw) {
     p.likedBy.length > 0 && h("p", { class: "likers" }, `${names(p.likedBy)} liked this`),
     h("div", { class: "replies" },
       p.replies.map((r) => h("div", { class: "reply" }, face(r.author, "small"),
-        h("div", { class: "bubble" }, h("a", { class: "who", href: `#/u/${r.author.handle}` }, r.author.name), r.body),
+        h("div", { class: "bubble" }, h("a", { class: "who", href: `#/u/${r.author.handle}` }, r.author.name), rich(r.body)),
         (r.mine || p.mine) && h("button", { class: "link", "aria-label": "Delete reply", onclick: act(async () => { await api("DELETE", `/posts/${p.id}/replies/${r.id}`); redraw(); }) }, "Delete"),
         !r.mine && reportLink({ kind: "reply", id: r.id }, slot))),
       replyBox));
@@ -380,7 +383,7 @@ async function eventPage(id) {
     h("section", { class: "card stack grouphead" },
       h("div", { class: "row" }, h("div", { class: "datebox big", "aria-hidden": "true" }, h("b", {}, new Date(e.at).getDate()), new Date(e.at).toLocaleString(undefined, { month: "short" })),
         h("div", { class: "grow" }, h("h1", {}, e.title), h("div", { class: "at" }, when(e.at)), e.place && h("div", { class: "at" }, e.place))),
-      e.note && h("p", { class: "body" }, e.note),
+      e.note && h("p", { class: "body" }, rich(e.note)),
       h("div", { class: "at" }, "Hosted by ", h("a", { href: `#/u/${e.host.handle}` }, e.mine ? "you" : e.host.name), e.group && [" for ", h("a", { href: `#/g/${e.group.id}` }, e.group.name)]),
       e.mine
         ? h("div", { class: "end wrap" }, h("a", { class: "link", href: `#/e/edit/${e.id}` }, "Change it"),
@@ -455,7 +458,7 @@ async function chat(handle) {
   const slot = h("div", {});
   const bubble = (m) => h("div", { class: `msg ${m.mine ? "mine" : ""}` }, h("div", { class: "said" },
       m.photo && h("button", { class: "photo sent", "aria-label": "Open photo", onclick: () => viewer([m.photo], 0) }, pic(m.photo)),
-      m.body && h("div", { class: "bubble", title: new Date(m.at).toLocaleString() }, m.body)),
+      m.body && h("div", { class: "bubble", title: new Date(m.at).toLocaleString() }, rich(m.body))),
     m.mine ? h("button", { class: "link", "aria-label": "Delete message", onclick: act(async () => { await api("DELETE", `/messages/${handle}/${m.id}`); route(); }) }, "Delete")
       : reportLink({ kind: "message", id: m.id }, slot));
   const list = h("div", { class: "msgs" }, t.messages.length ? t.messages.map(bubble) : h("p", { class: "caught" }, `Say hello to ${t.with.name.split(" ")[0]}.`));

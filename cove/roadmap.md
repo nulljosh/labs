@@ -32,6 +32,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] On this day: your own posts from this date in earlier years, shown only to you
 - [x] Search posts: the Friends search also finds posts you can already see
 - [x] Pinned post: keep one of your own posts at the top of your page
+- [x] Links: web addresses in posts, replies, messages and events open as links, with no previews and no referrer
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
