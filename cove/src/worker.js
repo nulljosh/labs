@@ -566,7 +566,8 @@ async function route(req, env, url) {
       const title = text(body.title ?? e.title, MAX_TITLE, "A title"), place = String(body.place ?? e.place).trim(), note = String(body.note ?? e.note).trim(), at = body.at == null ? e.starts_at : Number(body.at);
       if (place.length > MAX_PLACE || note.length > MAX_COMMENT) throw new HttpError(400, "That's too long. Trim the place or the note.");
       if (!Number.isFinite(at) || at > Date.now() + 730 * DAY) throw new HttpError(400, "Pick a real time.");
-      await run(db, "UPDATE events SET title = ?, place = ?, note = ?, starts_at = ? WHERE id = ?", title, place, note, at, e.id);
+      const moved = at !== e.starts_at || place !== e.place; // a new time or place is news for the guests; a fixed typo isn't
+      await run(db, "UPDATE events SET title = ?, place = ?, note = ?, starts_at = ?, moved_at = ? WHERE id = ?", title, place, note, at, moved ? Date.now() : e.moved_at ?? null, e.id);
       return (await dressEvents(db, me, [await visibleEvent(db, me, e.id)], hidden, true))[0];
     }
     if (!sub && method === "DELETE") { await run(db, "DELETE FROM events WHERE id = ?", e.id); return { ok: true }; }
@@ -612,9 +613,10 @@ async function route(req, env, url) {
     const mentions = (await all(db, `SELECT p.created_at AS at, p.author AS who, m.handle, m.name, m.face, p.id AS post_id, p.body FROM posts p JOIN members m ON m.id = p.author WHERE p.author != ?1 AND p.created_at > ?2 AND instr(lower(p.body), ?3) > 0 AND ((p.group_id IS NULL AND ${CLOSE_OK}) OR p.group_id IN (${MY_GROUPS})) ORDER BY p.id DESC LIMIT 40`, me, since, `@${profile.handle}`)).filter((r) => named.test(r.body));
     // the same for a reply, on a post you can see that isn't yours (a reply on your own post is already in News)
     const replyMentions = (await all(db, `SELECT c.created_at AS at, c.author AS who, m.handle, m.name, m.face, p.id AS post_id, c.body FROM comments c JOIN posts p ON p.id = c.post_id JOIN members m ON m.id = c.author WHERE c.author != ?1 AND p.author != ?1 AND c.created_at > ?2 AND instr(lower(c.body), ?3) > 0 AND ((p.group_id IS NULL AND p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}) OR p.group_id IN (${MY_GROUPS})) AND ${NOT_BLOCKED} ORDER BY c.id DESC LIMIT 40`, me, since, `@${profile.handle}`)).filter((r) => named.test(r.body));
+    const moves = await all(db, "SELECT e.moved_at AS at, e.host AS who, m.handle, m.name, m.face, e.id AS event_id, e.title AS body FROM events e JOIN event_guests g ON g.event_id = e.id AND g.member_id = ?1 JOIN members m ON m.id = e.host WHERE e.host != ?1 AND (g.answer IS NULL OR g.answer != 'no') AND e.moved_at > ?2 AND e.starts_at > ?3 ORDER BY e.moved_at DESC LIMIT 40", me, since, Date.now() - DAY);
     const yeses = await all(db, "SELECT f.since AS at, m.id AS who, m.handle, m.name, m.face FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.state = 'friends' AND f.requested_by = ?1 AND f.since > ?2 ORDER BY f.since DESC LIMIT 40", me, since);
     const pals = new Set((await all(db, FRIENDS_OF, me)).map((r) => Object.values(r)[0])); // someone in a group with you who isn't a friend doesn't ping you
-    const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r })), ...picks.map((r) => ({ kind: "pick", ...r })), ...mentions.map((r) => ({ kind: "mention", ...r })), ...replyMentions.map((r) => ({ kind: "mention", ...r })), ...rsvps.map((r) => ({ kind: `rsvp-${r.answer}`, ...r }))]
+    const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r })), ...picks.map((r) => ({ kind: "pick", ...r })), ...moves.map((r) => ({ kind: "moved", ...r })), ...mentions.map((r) => ({ kind: "mention", ...r })), ...replyMentions.map((r) => ({ kind: "mention", ...r })), ...rsvps.map((r) => ({ kind: `rsvp-${r.answer}`, ...r }))]
       .filter((r) => !hidden.has(r.who) && pals.has(r.who)).sort((x, y) => y.at - x.at).slice(0, 40)
       .map((r) => ({ kind: r.kind, at: r.at, who: card(r), fresh: r.at > profile.seen_at, ...(r.body && { words: cut(r.body) }), ...(r.post_id && { post: r.post_id }), ...(r.event_id && { event: r.event_id }) }));
     return { items, fresh: items.some((i) => i.fresh) };

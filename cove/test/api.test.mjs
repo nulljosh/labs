@@ -1276,3 +1276,21 @@ test("a photo can carry words for a friend who can't see it", async () => {
   const mine = (await ana("GET", "/me/export")).posts.find((p) => p.body === "The beach");
   assert.deepEqual(mine.photoWords, ["Two dogs on wet sand", ""]);
 });
+
+test("guests hear in News when the host changes the time or place", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben"); await befriend(ana, cy, "ana", "cyrus");
+  const e = await ana("POST", "/events", { title: "Potluck", place: "Ana's", at: soon(), guests: ["ben", "cyrus"] });
+  await cy("POST", `/events/${e.id}/answer`, { answer: "no" });
+  const moved = (who) => who("GET", "/news").then((n) => n.items.filter((i) => i.kind === "moved").map((i) => [i.who.handle, i.words, i.event]));
+  await ana("PUT", `/events/${e.id}`, { note: "Bring a dish" });
+  assert.deepEqual(await moved(ben), [], "a note isn't a move");
+  await ana("PUT", `/events/${e.id}`, { place: "The park" });
+  assert.deepEqual(await moved(ben), [["ana", "Potluck", e.id]]);
+  assert.deepEqual(await moved(cy), [], "said no, left alone");
+  assert.deepEqual(await moved(ana), [], "not the host");
+  await ana("PUT", `/events/${e.id}`, { title: "Big potluck" });
+  assert.deepEqual(await moved(ben), [["ana", "Big potluck", e.id]], "still one line");
+  await ana("DELETE", `/events/${e.id}`);
+  assert.deepEqual(await moved(ben), []);
+});
