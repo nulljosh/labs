@@ -43,7 +43,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Post page: News and passed-along posts open the post itself
 - [x] Find words in one chat
 - [x] Friends since, on a friend's page
-- [x] @name links to a person (tells nobody)
+- [x] @name links to a person; a friend named in a post sees it in News
 - [x] Invite answers in News
 - [x] Poll answers in News, and a Close friends filter on the feed (still newest first)
 
