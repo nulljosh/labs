@@ -1100,3 +1100,15 @@ test("a post has its own page, for the same people who could already see it", as
   assert.equal((await ben("GET", "/posts/99999")).status, 404);
   assert.equal((await ana("GET", "/news")).items[0].post, post.id, "news points at the post");
 });
+
+test("a friend answering your poll shows up in News", async () => {
+  const { ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const post = await ana("POST", "/posts", { body: "Dinner Friday?", poll: ["Soup", "Curry"] });
+  await ana("PUT", `/posts/${post.id}/pick`, { option: post.poll[0].id });
+  await ben("PUT", `/posts/${post.id}/pick`, { option: post.poll[1].id });
+  const items = (await ana("GET", "/news")).items.filter((i) => i.kind === "pick");
+  assert.deepEqual(items.map((i) => [i.who.handle, i.words, i.post]), [["ben", "Curry", post.id]], "not your own pick");
+  await ben("DELETE", `/posts/${post.id}/pick`);
+  assert.equal((await ana("GET", "/news")).items.filter((i) => i.kind === "pick").length, 0, "taken back, gone");
+});

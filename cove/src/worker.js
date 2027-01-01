@@ -590,9 +590,10 @@ async function route(req, env, url) {
     const since = Date.now() - 2 * WEEK, cut = (t) => (t.length > 80 ? `${t.slice(0, 80).trimEnd()}...` : t);
     const likes = await all(db, "SELECT l.created_at AS at, l.member_id AS who, m.handle, m.name, m.face, p.id AS post_id, p.body FROM likes l JOIN posts p ON p.id = l.post_id JOIN members m ON m.id = l.member_id WHERE p.author = ?1 AND l.member_id != ?1 AND l.created_at > ?2 ORDER BY l.created_at DESC LIMIT 40", me, since);
     const replies = await all(db, "SELECT c.created_at AS at, c.author AS who, m.handle, m.name, m.face, p.id AS post_id, c.body FROM comments c JOIN posts p ON p.id = c.post_id JOIN members m ON m.id = c.author WHERE p.author = ?1 AND c.author != ?1 AND c.created_at > ?2 ORDER BY c.id DESC LIMIT 40", me, since);
+    const picks = await all(db, "SELECT k.created_at AS at, k.member_id AS who, m.handle, m.name, m.face, p.id AS post_id, o.label AS body FROM poll_picks k JOIN poll_options o ON o.id = k.option_id JOIN posts p ON p.id = k.post_id JOIN members m ON m.id = k.member_id WHERE p.author = ?1 AND k.member_id != ?1 AND k.created_at > ?2 ORDER BY k.created_at DESC LIMIT 40", me, since);
     const yeses = await all(db, "SELECT f.since AS at, m.id AS who, m.handle, m.name, m.face FROM friendships f JOIN members m ON m.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.state = 'friends' AND f.requested_by = ?1 AND f.since > ?2 ORDER BY f.since DESC LIMIT 40", me, since);
     const pals = new Set((await all(db, FRIENDS_OF, me)).map((r) => Object.values(r)[0])); // someone in a group with you who isn't a friend doesn't ping you
-    const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r }))]
+    const items = [...likes.map((r) => ({ kind: "like", ...r })), ...replies.map((r) => ({ kind: "reply", ...r })), ...yeses.map((r) => ({ kind: "yes", ...r })), ...picks.map((r) => ({ kind: "pick", ...r }))]
       .filter((r) => !hidden.has(r.who) && pals.has(r.who)).sort((x, y) => y.at - x.at).slice(0, 40)
       .map((r) => ({ kind: r.kind, at: r.at, who: card(r), fresh: r.at > profile.seen_at, ...(r.body && { words: cut(r.body) }), ...(r.post_id && { post: r.post_id }) }));
     return { items, fresh: items.some((i) => i.fresh) };
