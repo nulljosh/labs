@@ -484,7 +484,13 @@ async function chat(handle) {
             m.post.photo && h("div", { class: "photo sent" }, pic(m.post.photo)), m.post.words && h("p", { class: "quote" }, m.post.words))
         : h("div", { class: "card passed at" }, "A post that isn't here any more.")),
       m.photo && h("button", { class: "photo sent", "aria-label": "Open photo", onclick: () => viewer([m.photo], 0) }, pic(m.photo)),
-      m.body && h("div", { class: "bubble", title: new Date(m.at).toLocaleString() }, rich(m.body))),
+      m.body && h("div", { class: "bubble", title: new Date(m.at).toLocaleString() }, rich(m.body), m.edited && h("span", { class: "edited" }, " \u00b7 edited"))),
+    m.mine && m.body && h("button", { class: "link", "aria-label": "Edit message", onclick: (e) => {
+      const fix = h("input", { name: "fix", value: m.body, maxlength: 2000, "aria-label": "Edit your message" });
+      e.target.closest(".msg").replaceChildren(h("form", { class: "reply-box grow", onsubmit: act(async () => { if (!fix.value.trim()) return; await api("PUT", `/messages/${handle}/${m.id}`, { body: fix.value }); chat.keep = true; route(); }) },
+        fix, h("button", { class: "btn quiet" }, "Save"), h("button", { class: "link", type: "button", onclick: () => { chat.keep = true; route(); } }, "Cancel")));
+      fix.focus();
+    } }, "Edit"),
     m.mine ? h("button", { class: "link", "aria-label": "Delete message", onclick: act(async () => { await api("DELETE", `/messages/${handle}/${m.id}`); route(); }) }, "Delete")
       : reportLink({ kind: "message", id: m.id }, slot));
   const list = h("div", { class: "msgs" }, t.messages.length ? t.messages.map(bubble) : h("p", { class: "caught" }, `Say hello to ${t.with.name.split(" ")[0]}.`));

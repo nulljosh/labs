@@ -1074,3 +1074,16 @@ test("where you live is yours to share, and only friends see it", async () => {
   assert.equal((await ana("PUT", "/me", { town: "" })).town, undefined);
   assert.equal((await ben("GET", "/members/ana")).town, undefined);
 });
+
+test("you can edit a message you sent, and it says so", async () => {
+  const { ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const m = await ana("POST", "/messages/ben", { body: "See you at 6" });
+  assert.equal((await ben("PUT", `/messages/ana/${m.id}`, { body: "hijacked" })).status, 404, "only the sender");
+  assert.equal((await ana("PUT", `/messages/ben/${m.id}`, { body: "" })).status, 400);
+  assert.equal((await ana("PUT", `/messages/ben/${m.id}`, { body: "See you at 7" })).status, 200);
+  const got = (await ben("GET", "/messages/ana")).messages[0];
+  assert.equal(got.body, "See you at 7");
+  assert.equal(got.edited, true);
+  assert.equal((await ben("GET", "/messages")).threads[0].words, "See you at 7");
+});

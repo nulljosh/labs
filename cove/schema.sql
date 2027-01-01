@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS messages (
   to_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   body TEXT NOT NULL,
   post_id INTEGER REFERENCES posts(id) ON DELETE SET NULL, -- a post passed along; shown only while the reader can see that post
+  edited_at INTEGER,
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS messages_to ON messages(to_id, from_id, id);

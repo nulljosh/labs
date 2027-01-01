@@ -196,3 +196,4 @@ a.link { display: inline-block; }
 .answer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .answer .btn.on { background: var(--sea); color: #fff; border-color: transparent; }
 .closepick { white-space: nowrap; }
+.bubble .edited { opacity: 0.7; font-size: 13px; }
