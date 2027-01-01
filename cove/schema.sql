@@ -127,6 +127,14 @@ CREATE TABLE IF NOT EXISTS photos (
   created_at INTEGER NOT NULL,
   words TEXT NOT NULL DEFAULT '' -- what is in the photo, for someone who can't see it
 );
+-- The picture itself. Gone whenever its row in photos goes, however that row went.
+CREATE TABLE IF NOT EXISTS photo_files (
+  id TEXT PRIMARY KEY,
+  data BLOB NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS photos_gone AFTER DELETE ON photos BEGIN
+  DELETE FROM photo_files WHERE id = OLD.id;
+END;
 CREATE INDEX IF NOT EXISTS photos_post ON photos(post_id, position);
 CREATE INDEX IF NOT EXISTS photos_message ON photos(message_id);
 CREATE INDEX IF NOT EXISTS photos_owner ON photos(owner, created_at);

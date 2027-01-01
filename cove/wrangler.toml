@@ -1,6 +1,9 @@
 name = "cove"
 main = "src/worker.js"
 compatibility_date = "2026-10-01"
+routes = [{ pattern = "cove.jaybulb.com", custom_domain = true }]
+workers_dev = false
+preview_urls = false
 
 [assets]
 directory = "site"
@@ -9,13 +12,9 @@ run_worker_first = ["/api/*"]
 
 [vars]
 AUTH_URL = "https://api.jaybulb.com"
+# STAFF (who reads reports) is a secret: wrangler secret put STAFF
 
-# Filled in on first deploy: wrangler d1 create cove
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "cove"
-# database_id = ""
-
-# [[r2_buckets]]
-# binding = "PHOTOS"
-# bucket_name = "cove-photos"
+[[d1_databases]]
+binding = "DB"
+database_name = "cove"
+database_id = "433627fe-c82a-4a12-8478-aafeac2c84f3"

@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { openDb } from "./d1.mjs";
-import { openBucket } from "./r2.mjs";
 
 // Made-up people only (RULES.md, builders 12).
+const files = async (env) => (await env.DB.prepare("SELECT id FROM photo_files ORDER BY rowid").all()).results.map((r) => r.id);
+const file = (env, id) => env.DB.prepare("SELECT data FROM photo_files WHERE id = ?").bind(id).first();
 function cove() {
-  const env = { DB: openDb(), PHOTOS: openBucket(), DEV_AUTH: "1", AUTH_URL: "http://auth.test" };
+  const env = { DB: openDb(), DEV_AUTH: "1", AUTH_URL: "http://auth.test" };
   const as = (who) => async (method, path, body) => {
     const res = await worker.fetch(new Request(`http://cove.test/api${path}`, {
       method, headers: { ...(who && { authorization: `Bearer dev:${who}` }), "content-type": "application/json" },
@@ -157,10 +158,16 @@ test("finding people shows names and nothing else", async () => {
 
 test("real tokens are checked with the sign-in service, dev tokens only work in dev", async () => {
   const env = { DB: openDb(), AUTH_URL: "http://auth.test", AUTH_FETCH: async (_url, init) =>
-    init.headers.authorization === "Bearer good" ? Response.json({ id: "u-real" }) : new Response("no", { status: 401 }) };
+    {
+    if (init.headers.authorization === "Bearer cut") throw new Error("no network");
+    if (init.headers.authorization === "Bearer down") return new Response("boom", { status: 500 });
+    return init.headers.authorization === "Bearer good" ? Response.json({ id: "u-real" }) : new Response("no", { status: 401 });
+  } };
   const call = (token) => worker.fetch(new Request("http://cove.test/api/me", { headers: { authorization: `Bearer ${token}` } }), env);
   assert.equal((await call("good")).status, 200);
   assert.equal((await call("bad")).status, 401);
+  assert.equal((await call("down")).status, 503, "the sign-in service being ill isn't a reason to sign someone out");
+  assert.equal((await call("cut")).status, 503);
   assert.equal((await call("dev:u-ana")).status, 401);
   assert.doesNotMatch(readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8"), /DEV_AUTH/);
 });
@@ -485,7 +492,7 @@ test("a post's photos are for the people who can see the post", async () => {
 
   // deleting the post takes the pictures out of the bucket too
   assert.equal((await ana("DELETE", `/posts/${post.id}`)).ok, true);
-  assert.deepEqual(env.PHOTOS.keys(), []);
+  assert.deepEqual(await files(env), []);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM photos").first()).n, 0);
 });
 
@@ -501,20 +508,20 @@ test("a profile picture shows on your card, and everything goes when you go", as
   // a new picture replaces the old one for real
   await ana("PUT", "/me", { face: two.id });
   assert.equal((await fetchPhoto(env, "u-cy", one.id)).status, 404);
-  assert.deepEqual(env.PHOTOS.keys().sort(), [two.id, bens.id].sort());
+  assert.deepEqual((await files(env)).sort(), [two.id, bens.id].sort());
   // blocked people don't get her face either
   await ana("POST", "/blocks/cyrus");
   assert.equal((await fetchPhoto(env, "u-cy", two.id)).status, 404);
   // editing her name keeps the picture; null removes it
   assert.equal((await ana("PUT", "/me", { name: "Ana R." })).face, two.id);
   assert.equal((await ana("PUT", "/me", { face: null })).face, undefined);
-  assert.deepEqual(env.PHOTOS.keys(), [bens.id]);
+  assert.deepEqual(await files(env), [bens.id]);
   // leaving empties the bucket of your photos
   const p = await upload(env, "u-ben");
   await ben("POST", "/posts", { body: "Loaf.", photos: [p.id] });
   await ben("PUT", "/me", { face: bens.id });
   await ben("DELETE", "/me");
-  assert.deepEqual(env.PHOTOS.keys(), []);
+  assert.deepEqual(await files(env), []);
 });
 
 test("staff removing a post or an account removes its photos", async () => {
@@ -524,10 +531,10 @@ test("staff removing a post or an account removes its photos", async () => {
   await ana("POST", "/posts", { body: "Another.", photos: [b.id] });
   await ben("POST", "/reports", { kind: "post", id: post.id, reason: "private" });
   await mod("POST", "/reports/1", { action: "remove" });
-  assert.deepEqual(env.PHOTOS.keys(), [b.id]);
+  assert.deepEqual(await files(env), [b.id]);
   await ben("POST", "/reports", { kind: "member", handle: "ana", reason: "private" });
   await mod("POST", "/reports/2", { action: "expel" });
-  assert.deepEqual(env.PHOTOS.keys(), []);
+  assert.deepEqual(await files(env), []);
 });
 
 // ---------- groups ----------
@@ -620,7 +627,7 @@ test("who runs a group: rename, remove, hand over, close", async () => {
   const ph = await upload(env, "u-ana");
   await ana("POST", "/posts", { photos: [ph.id], group: solo.id });
   await ana("DELETE", "/me");
-  assert.deepEqual(env.PHOTOS.keys(), []);
+  assert.deepEqual(await files(env), []);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM groups WHERE name = 'Just me'").first()).n, 0);
   // the last person out closes it
   assert.equal((await ben("DELETE", `/groups/${group.id}/members/ben`)).closed, true);
@@ -820,6 +827,7 @@ test("the page can be added to a home screen, and keeps nothing private offline"
   assert.equal(kept("/", "GET", "navigate"), true);
   for (const path of ["/api/feed", "/api/photos/abc", "/api/messages/ben", "/api/me"]) assert.equal(kept(path), false, path);
   assert.equal(kept("/app.js", "POST"), false);
+  for (const path of ["/privacy", "/rules"]) assert.equal(kept(path, "GET", "navigate"), false, path);
 });
 
 // ---------- mute ----------
@@ -867,12 +875,12 @@ test("a photo in a message is for the two of them, and goes when the message goe
   assert.equal((await fetchPhoto(env, "u-ben", p.id)).status, 200);
   assert.equal((await ana("DELETE", `/messages/ben/${sent.id}`)).status, 200);
   assert.equal((await fetchPhoto(env, "u-ana", p.id)).status, 404, "deleted with the message");
-  assert.equal(await env.PHOTOS.get(p.id), null, "and gone from the bucket");
+  assert.equal(await file(env, p.id), null, "and the picture itself is gone");
   // a photo sent to someone who leaves goes with them
   const q = await upload(env, "u-ana");
   await ana("POST", "/messages/ben", { body: "look", photo: q.id });
   await ben("DELETE", "/me");
-  assert.equal(await env.PHOTOS.get(q.id), null);
+  assert.equal(await file(env, q.id), null);
 });
 
 test("saving a post is private, and only shows what you can still see", async () => {
@@ -1305,4 +1313,97 @@ test("a message you started is kept per friend, apart from post drafts", async (
   assert.deepEqual([readDraft(store, toBen), readDraft(store, toCy)], ["Are you fr", ""]);
   clearDrafts(store);
   assert.equal(data.size, 0);
+});
+
+// ---------- what only shows up once it is live ----------
+
+test("the database stand-in refuses what D1 refuses", () => {
+  const db = openDb();
+  assert.throws(() => db.prepare(`SELECT 1 WHERE 1 IN (${Array(101).fill("?").join(",")})`).bind(...Array(101).fill(1)), /bound parameters/);
+  assert.throws(() => db.prepare("SELECT 1 WHERE 'a' LIKE ?").bind("a".repeat(60)), /LIKE/);
+});
+
+test("more than a hundred saved posts still load", async () => {
+  const { env, ana } = await three();
+  for (let i = 1; i <= 120; i++) { // straight into the tables: the hourly post limit is not what's on trial
+    await env.DB.prepare("INSERT INTO posts (author, body, created_at) VALUES ('u-ana', ?, ?)").bind(`post ${i}`, i).run();
+    await env.DB.prepare("INSERT INTO saves (member_id, post_id, created_at) VALUES ('u-ana', ?, ?)").bind(i, i).run();
+  }
+  const saved = await ana("GET", "/saved");
+  assert.equal(saved.status, 200);
+  assert.equal(saved.posts.length, 120);
+  assert.equal(saved.posts[0].body, "post 120");
+});
+
+test("an account with more than a hundred photos can still be deleted", async () => {
+  const { env, ana } = await three();
+  for (let i = 0; i < 120; i++) {
+    await env.DB.prepare("INSERT INTO photo_files (id, data) VALUES (?, ?)").bind(`p${i}`, JPEG).run();
+    await env.DB.prepare("INSERT INTO photos (id, owner, bytes, created_at) VALUES (?, 'u-ana', 10, ?)").bind(`p${i}`, Date.now()).run();
+  }
+  assert.equal((await ana("DELETE", "/me")).status, 200);
+  assert.deepEqual(await files(env), []);
+});
+
+test("a long search works", async () => {
+  const { ana } = await three();
+  const line = "the long walk out past the lighthouse and back again before the tide came in";
+  await ana("POST", "/posts", { body: `We did ${line}.` });
+  const found = await ana("GET", `/people?q=${encodeURIComponent(line)}`);
+  assert.equal(found.status, 200);
+  assert.equal(found.posts.length, 1);
+});
+
+test("a paused person can't slip new words in by editing", async () => {
+  const { env, ana } = await three();
+  const post = await ana("POST", "/posts", { body: "Fine." });
+  await env.DB.prepare("UPDATE members SET paused_until = ? WHERE id = 'u-ana'").bind(Date.now() + 1000000).run();
+  assert.equal((await ana("PUT", `/posts/${post.id}`, { body: "Not fine." })).status, 403);
+  assert.equal((await ana("PUT", `/posts/${post.id}/pin`)).status, 200);
+  assert.equal((await ana("DELETE", `/posts/${post.id}`)).status, 200, "taking something down is always allowed");
+});
+
+test("staff can open a photo on something reported, and only while the report is open", async () => {
+  const { env, as, ana, ben } = await three();
+  env.STAFF = "u-mod"; const mod = as("u-mod");
+  await mod("PUT", "/me", { handle: "mod", name: "Mo Derator" });
+  await befriend(ana, ben, "ana", "ben");
+  const a = await upload(env, "u-ana"), b = await upload(env, "u-ana"), c = await upload(env, "u-ana");
+  const post = await ana("POST", "/posts", { photos: [a.id] });
+  await ana("POST", "/posts", { photos: [b.id] });
+  const sent = await ana("POST", "/messages/ben", { photo: c.id });
+  const see = async (who, id) => (await worker.fetch(new Request(`http://cove.test/api/photos/${id}`, { headers: { authorization: `Bearer dev:${who}` } }), env)).status;
+  assert.equal(await see("u-mod", a.id), 404, "not reported, not theirs to see");
+  await ben("POST", "/reports", { kind: "post", id: post.id, reason: "private" });
+  await ben("POST", "/reports", { kind: "message", id: sent.id, reason: "cruelty" });
+  const { reports } = await mod("GET", "/reports");
+  assert.deepEqual(reports.map((r) => r.photos), [[a.id], [c.id]]);
+  assert.equal(await see("u-mod", a.id), 200);
+  assert.equal(await see("u-mod", c.id), 200);
+  assert.equal(await see("u-mod", b.id), 404);
+  assert.equal(await see("u-cy", a.id), 404);
+  await mod("POST", `/reports/${reports[0].id}`, { action: "dismiss" });
+  assert.equal(await see("u-mod", a.id), 404);
+});
+
+test("the rules and privacy pages are there, say what RULES.md says, and are linked from the front door", () => {
+  const read = (f) => readFileSync(new URL(`../site/${f}`, import.meta.url), "utf8");
+  for (const f of ["privacy.html", "rules.html"]) { assert.match(read(f), /<h1>/); assert.doesNotMatch(read(f), /<script|style=/); }
+  assert.match(read("privacy.html"), /info@jaybulb\.com/);
+  assert.match(read("app.js"), /13 and up/);
+  assert.match(read("app.js"), /"\/privacy"/);
+  const rules = readFileSync(new URL("../RULES.md", import.meta.url), "utf8").split("## For builders")[0];
+  for (const [, title] of rules.matchAll(/^\d+\. \*\*(.+?)\*\*/gm)) assert.ok(read("rules.html").includes(title), title);
+});
+
+test("a photo comes back byte for byte, and one person's photo space has an end", async () => {
+  const { env, ana } = await three();
+  const { id } = await upload(env, "u-ana");
+  const res = await worker.fetch(new Request(`http://cove.test/api/photos/${id}`, { headers: { authorization: "Bearer dev:u-ana" } }), env);
+  assert.deepEqual(new Uint8Array(await res.arrayBuffer()), JPEG);
+  await env.DB.prepare("UPDATE photos SET bytes = 200000000 WHERE id = ?").bind(id).run();
+  const full = await upload(env, "u-ana");
+  assert.equal(full.status, 413);
+  assert.match(full.error, /photo space/);
+  assert.equal((await upload(env, "u-ben")).status, 200, "your full space is yours alone");
 });

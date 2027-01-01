@@ -7,7 +7,7 @@ const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
 const LIMITS = { posts: [30, HOUR], replies: [120, HOUR], messages: [300, HOUR], photos: [60, HOUR], asks: [30, DAY], reports: [30, DAY], groups: [10, DAY], invites: [60, DAY], events: [10, DAY], links: [10, DAY] };
-const MAX_PHOTO = 1_500_000, MAX_PHOTOS = 4, MAX_ANSWER = 60, MAX_GROUP = 50, MAX_GROUP_NAME = 40, MAX_TITLE = 80, MAX_PLACE = 120;
+const MAX_PHOTO = 1_500_000, MAX_KEPT = 200_000_000, MAX_PHOTOS = 4, MAX_ANSWER = 60, MAX_GROUP = 50, MAX_GROUP_NAME = 40, MAX_TITLE = 80, MAX_PLACE = 120;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -28,8 +28,9 @@ async function whoami(req, env) {
   if (env.DEV_AUTH === "1" && token.startsWith("dev:")) return token.slice(4); // local only, see dev.mjs
   const hit = seen.get(token);
   if (hit && hit.until > Date.now()) return hit.id;
-  const res = await (env.AUTH_FETCH ?? fetch)(`${env.AUTH_URL}/auth/user`, { headers: { authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new HttpError(401, "Sign in again.");
+  const res = await (env.AUTH_FETCH ?? fetch)(`${env.AUTH_URL}/auth/user`, { headers: { authorization: `Bearer ${token}` } }).catch(() => null);
+  if (res?.status === 401 || res?.status === 403) throw new HttpError(401, "Sign in again.");
+  if (!res?.ok) throw new HttpError(503, "Sign-in isn't answering. Try again in a minute."); // an outage shouldn't sign anyone out
   const user = await res.json();
   if (!user?.id) throw new HttpError(401, "Sign in again.");
   if (seen.size > 500) seen.clear();
@@ -87,6 +88,7 @@ async function visiblePost(db, me, id) {
 // Posts with the names of who liked them and their replies. Names, never numbers.
 async function dress(db, me, rows, hidden = new Set()) {
   if (!rows.length) return [];
+  if (rows.length > 90) return [...(await dress(db, me, rows.slice(0, 90), hidden)), ...(await dress(db, me, rows.slice(90), hidden))]; // D1 takes 100 values a query
   const ids = rows.map((r) => r.id), marks = ids.map(() => "?").join(",");
   const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name, m.face FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
   const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, c.edited_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
@@ -139,13 +141,8 @@ async function closeGroup(env, id) {
   await run(env.DB, "DELETE FROM groups WHERE id = ?", id); // its posts and member rows go with it
 }
 
-// Photos leave the bucket and the table together, so deleting really deletes.
-async function dropPhotos(env, where, ...args) {
-  const ids = (await all(env.DB, `SELECT id FROM photos WHERE ${where}`, ...args)).map((r) => r.id);
-  if (!ids.length) return;
-  await env.PHOTOS.delete(ids);
-  await run(env.DB, `DELETE FROM photos WHERE id IN (${ids.map(() => "?").join(",")})`, ...ids);
-}
+// The one way a photo goes. A trigger in schema.sql takes the picture with the row, so deleting really deletes.
+const dropPhotos = (env, where, ...args) => run(env.DB, `DELETE FROM photos WHERE ${where}`, ...args);
 
 const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, p.group_id, p.close, p.pinned, g.name AS group_name, m.handle, m.name, m.face FROM posts p JOIN members m ON m.id = p.author LEFT JOIN groups g ON g.id = p.group_id";
 const CLOSE_OK = "(p.close = 0 OR p.author IN (SELECT owner FROM close_friends WHERE friend = ?1))"; // a close-friends post, only if its author picked you
@@ -185,7 +182,8 @@ async function route(req, env, url) {
     return { handle, name, bio, ...(town && { town }), ...(face && { face }) };
   }
   if (!profile) throw new HttpError(409, "Pick a handle first.");
-  if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages" || top === "groups" || top === "invites" || (top === "events" && !sub)))
+  const writes = method === "POST" || (method === "PUT" && sub !== "quiet" && sub !== "pin"); // an edit is writing too
+  if (profile.paused_until > Date.now() && writes && (top === "posts" || top === "friends" || top === "messages" || top === "groups" || top === "invites" || (top === "events" && !sub)))
     throw new HttpError(403, `Your account is paused until ${new Date(profile.paused_until).toDateString()}. You can still read.`);
   // everyone I blocked or who blocked me: to each other, we are not here
   const hidden = new Set((await all(db, "SELECT CASE WHEN blocker = ?1 THEN blocked ELSE blocker END AS id FROM blocks WHERE blocker = ?1 OR blocked = ?1", me)).map((r) => r.id));
@@ -355,11 +353,11 @@ async function route(req, env, url) {
   }
 
   if (top === "people" && method === "GET") {
-    const q = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/[%_\\]/g, "\\$&");
+    const q = (url.searchParams.get("q") || "").trim().toLowerCase().slice(0, 100);
     if (q.length < 2) return { people: [], posts: [] };
     // posts too, but only the ones already yours to see: your own, friends', your groups'
-    const found = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND lower(p.body) LIKE ?2 ESCAPE '\\' ORDER BY p.id DESC LIMIT 20`, me, `%${q}%`);
-    const rows = await all(db, "SELECT id, handle, name, face FROM members WHERE (handle LIKE ?1 ESCAPE '\\' OR lower(name) LIKE ?1 ESCAPE '\\') AND id != ?2 ORDER BY handle LIMIT 20", `%${q}%`, me);
+    const found = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND instr(lower(p.body), ?2) > 0 ORDER BY p.id DESC LIMIT 20`, me, q); // instr, not LIKE: D1 caps a LIKE pattern at 50 bytes
+    const rows = await all(db, "SELECT id, handle, name, face FROM members WHERE (instr(handle, ?1) > 0 OR instr(lower(name), ?1) > 0) AND id != ?2 ORDER BY handle LIMIT 20", q, me);
     return { people: await Promise.all(rows.filter((r) => !hidden.has(r.id)).map(async (r) => ({ ...card(r), relation: await relation(db, me, r.id) }))), posts: await dress(db, me, found, hidden) };
   }
 
@@ -580,24 +578,30 @@ async function route(req, env, url) {
     if (!bytes.length || bytes.length > MAX_PHOTO) throw new HttpError(413, "That photo is too big.");
     if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new HttpError(400, "Photos need to be JPEGs.");
     await dropPhotos(env, "owner = ? AND post_id IS NULL AND message_id IS NULL AND kind = 'post' AND created_at < ?", me, Date.now() - DAY); // uploads that were never posted
+    const { kept } = await first(db, "SELECT COALESCE(SUM(bytes), 0) AS kept FROM photos WHERE owner = ?", me);
+    if (kept + bytes.length > MAX_KEPT) throw new HttpError(413, "You've filled your photo space. Delete some older photos first.");
     const id = crypto.randomUUID();
-    await env.PHOTOS.put(id, bytes, { httpMetadata: { contentType: "image/jpeg" } });
-    await run(db, "INSERT INTO photos (id, owner, bytes, created_at) VALUES (?, ?, ?, ?)", id, me, bytes.length, Date.now());
+    await db.batch([
+      db.prepare("INSERT INTO photos (id, owner, bytes, created_at) VALUES (?, ?, ?, ?)").bind(id, me, bytes.length, Date.now()),
+      db.prepare("INSERT INTO photo_files (id, data) VALUES (?, ?)").bind(id, bytes),
+    ]);
     return { id };
   }
   if (top === "photos" && arg && method === "GET") {
     // a face is for anyone here who isn't blocked; a post's photo is for whoever can see the post
     const ph = await first(db, "SELECT id, owner, post_id, message_id, kind FROM photos WHERE id = ?", arg);
-    if (!ph || hidden.has(ph.owner)) throw new HttpError(404, "That photo isn't here.");
-    if (ph.kind === "post" && ph.owner !== me && ph.message_id) { // sent in a message: only the friend it was sent to
+    // staff can open a photo on something reported and still open, and nothing else
+    const reported = staff && ph && !!(await first(db, "SELECT 1 AS y FROM reports WHERE state = 'open' AND ((kind = 'post' AND target_id = ?1) OR (kind = 'message' AND target_id = ?2))", String(ph.post_id), String(ph.message_id)));
+    if (!ph || (!reported && hidden.has(ph.owner))) throw new HttpError(404, "That photo isn't here.");
+    if (!reported && ph.kind === "post" && ph.owner !== me && ph.message_id) { // sent in a message: only the friend it was sent to
       if (!(await first(db, "SELECT 1 AS y FROM messages WHERE id = ? AND to_id = ?", ph.message_id, me)) || (await relation(db, me, ph.owner)) !== "friends") throw new HttpError(404, "That photo isn't here.");
-    } else if (ph.kind === "post" && ph.owner !== me) {
+    } else if (!reported && ph.kind === "post" && ph.owner !== me) {
       if (!ph.post_id) throw new HttpError(404, "That photo isn't here.");
       await visiblePost(db, me, ph.post_id).catch(() => { throw new HttpError(404, "That photo isn't here."); });
     }
-    const file = await env.PHOTOS.get(ph.id);
+    const file = await first(db, "SELECT data FROM photo_files WHERE id = ?", ph.id);
     if (!file) throw new HttpError(404, "That photo isn't here.");
-    return new Response(file.body, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=31536000, immutable", vary: "authorization", "x-content-type-options": "nosniff" } }); // never reused for another account on the same browser
+    return new Response(new Uint8Array(file.data), { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=31536000, immutable", vary: "authorization", "x-content-type-options": "nosniff" } }); // never reused for another account on the same browser
   }
 
   // News: what friends did with your posts, and who said yes. Read from the rows that already exist, nothing extra is logged.
@@ -724,10 +728,11 @@ async function route(req, env, url) {
   if (top === "reports" && staff) {
     if (!arg && method === "GET") {
       const rows = await all(db, `SELECT r.id, r.kind, r.target_id, r.reason, r.note, r.created_at, rm.handle AS r_handle, rm.name AS r_name, am.handle AS a_handle, am.name AS a_name,
-        CASE r.kind WHEN 'post' THEN (SELECT body FROM posts WHERE id = r.target_id) WHEN 'reply' THEN (SELECT body FROM comments WHERE id = r.target_id) WHEN 'message' THEN (SELECT body FROM messages WHERE id = r.target_id) WHEN 'event' THEN (SELECT title || ' / ' || place || ' / ' || note FROM events WHERE id = r.target_id) END AS words
+        CASE r.kind WHEN 'post' THEN (SELECT body FROM posts WHERE id = r.target_id) WHEN 'reply' THEN (SELECT body FROM comments WHERE id = r.target_id) WHEN 'message' THEN (SELECT body FROM messages WHERE id = r.target_id) WHEN 'event' THEN (SELECT title || ' / ' || place || ' / ' || note FROM events WHERE id = r.target_id) WHEN 'member' THEN am.bio END AS words,
+        (SELECT group_concat(id) FROM photos WHERE (r.kind = 'post' AND post_id = CAST(r.target_id AS INTEGER)) OR (r.kind = 'message' AND message_id = CAST(r.target_id AS INTEGER)) OR (r.kind = 'member' AND id = am.face)) AS pics
         FROM reports r JOIN members rm ON rm.id = r.reporter LEFT JOIN members am ON am.id = r.about WHERE r.state = 'open' ORDER BY r.id LIMIT 100`);
       return { reports: rows.map((r) => ({ id: r.id, kind: r.kind, reason: r.reason, note: r.note, at: r.created_at, from: { handle: r.r_handle, name: r.r_name },
-        about: r.a_handle ? { handle: r.a_handle, name: r.a_name } : null, words: r.words ?? null })) };
+        about: r.a_handle ? { handle: r.a_handle, name: r.a_name } : null, words: r.words ?? null, ...(r.pics && { photos: r.pics.split(",") }) })) };
     }
     if (arg && method === "POST") {
       const r = await first(db, "SELECT * FROM reports WHERE id = ? AND state = 'open'", Number(arg) || 0);

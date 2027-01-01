@@ -170,7 +170,8 @@ function door() {
         h("label", {}, "Password", pass),
         err,
         h("button", { class: "btn", value: "in" }, "Sign in"),
-        h("button", { class: "btn quiet", value: "new" }, "Create an account")),
+        h("button", { class: "btn quiet", value: "new" }, "Create an account"),
+        h("p", { class: "note" }, "For people 13 and up. Making an account means you agree to the ", h("a", { href: "/rules" }, "rules"), ". Here is ", h("a", { href: "/privacy" }, "what Cove keeps"), ".")),
       dev))));
 }
 
@@ -201,7 +202,8 @@ function shell(here, ...content) {
         link("#/chat", "Chat", "chat", shell.unread, "A friend wrote to you"),
         me.staff && link("#/reports", "Reports", "reports"),
         link(`#/u/${me.handle}`, "Me", "me")))),
-    h("main", {}, content));
+    h("main", {}, content),
+    h("footer", { class: "foot" }, h("a", { href: "/rules" }, "Rules"), h("a", { href: "/privacy" }, "Privacy")));
 }
 
 // ---------- posts ----------
@@ -653,7 +655,8 @@ async function reports() {
     reports.length ? reports.map((r) => h("article", { class: "card stack" },
       h("div", {}, h("span", { class: "who" }, why[r.reason]), h("div", { class: "at" }, `${r.from.name} reported ${r.kind === "member" ? "" : `a ${r.kind} by `}${r.about ? r.about.name : "someone who has left"} · ${ago(r.at)}`)),
       r.note && h("p", { class: "note" }, `"${r.note}"`),
-      r.kind !== "member" && h("p", { class: "bubble" }, r.words ?? "Its author already deleted it."),
+      (r.words || (r.words == null && r.kind !== "member")) && h("p", { class: "bubble" }, r.words || "Its author already deleted it."),
+      r.photos && h("div", { class: `photos n${Math.min(r.photos.length, 4)}` }, r.photos.map((id, n) => h("button", { class: "photo", "aria-label": `Open reported photo ${n + 1}`, onclick: () => viewer(r.photos, n) }, pic(id)))),
       h("div", { class: "end wrap" }, decide(r, "dismiss", "Nothing wrong"),
         r.kind !== "member" && r.words != null && decide(r, "remove", `Remove the ${r.kind}`),
         r.about && decide(r, "pause", "Pause a week"),
@@ -689,7 +692,7 @@ async function start() {
     me = who;
     if (sessionStorage.coveInvite && !location.hash.startsWith("#/i/")) location.hash = `#/i/${sessionStorage.coveInvite}`; // came in by a link, then signed up
     route();
-  } catch (e) { if (e.status === 401) { delete localStorage.coveDev; await sb.auth.signOut?.(); } door(); }
+  } catch (e) { if (e.status === 401) { delete localStorage.coveDev; await sb.auth.signOut?.(); } door(); if (e.status === 503) app.querySelector(".door .error").textContent = e.message; }
 }
 if (/^#\/i\/[0-9a-f]{32}$/.test(location.hash)) sessionStorage.coveInvite = location.hash.slice(4); // keep it through sign-in
 addEventListener("hashchange", route);
