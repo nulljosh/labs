@@ -1,7 +1,7 @@
 // Lets Cove open from the home screen with no signal. It keeps the page itself and nothing else:
 // never posts, people, photos or anything from /api, so nothing private sits in a cache.
-const SHELL = "cove-shell-3";
-const FILES = ["/", "/app.css", "/app.js", "/spark.js", "/links.js", "/draft.js", "/mark.svg"];
+const SHELL = "cove-shell-4";
+const FILES = ["/", "/app.css", "/app.js", "/spark.js", "/links.js", "/draft.js", "/ics.js", "/mark.svg"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
