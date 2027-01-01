@@ -370,7 +370,8 @@ async function route(req, env, url) {
     const open = rel === "self" || rel === "friends";
     const rows = open ? await all(db, `${POSTS} WHERE p.author = ?2 AND p.group_id IS NULL AND (p.author = ?1 OR ${CLOSE_OK}) ORDER BY p.pinned DESC, p.id DESC LIMIT ${PAGE}`, me, m.id) : [];
     const muted = rel === "friends" && !!(await first(db, "SELECT 1 AS y FROM mutes WHERE owner = ? AND muted = ?", me, m.id));
-    return { ...card(m), bio: m.bio, ...(open && m.town && { town: m.town }), ...(open && m.birthday && { birthday: m.birthday }), ...(muted && { muted: true }), relation: rel, posts: await dress(db, me, rows, hidden) };
+    const since = rel === "friends" && (await first(db, "SELECT since FROM friendships WHERE a = ? AND b = ? AND state = 'friends'", ...pair(me, m.id)))?.since; // only the two of you are shown this
+    return { ...card(m), bio: m.bio, ...(since && { since }), ...(open && m.town && { town: m.town }), ...(open && m.birthday && { birthday: m.birthday }), ...(muted && { muted: true }), relation: rel, posts: await dress(db, me, rows, hidden) };
   }
 
   // Invite links. Handing someone your link is your yes; opening it and agreeing is theirs. One use, one week.
