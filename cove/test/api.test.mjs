@@ -1036,3 +1036,27 @@ test("a poll shows who picked what by name, one pick each", async () => {
   assert.deepEqual((await ana("GET", "/feed")).posts[0].poll[1].pickedBy.map((p) => p.handle), ["ana"]);
   assert.equal((await ana("POST", "/posts", { body: "No poll here" })).poll, undefined);
 });
+
+test("the download covers your picks and lists, and still only your own words", async () => {
+  const { env, ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  await ana("PUT", "/close/ben"); await ana("PUT", "/mutes/ben");
+  const shot = await upload(env, "u-ana"), sent = await upload(env, "u-ana");
+  const q = await ana("POST", "/posts", { body: "Tea or coffee?", poll: ["Tea", "Coffee"], photos: [shot.id], close: true });
+  await ana("PUT", `/posts/${q.id}/pin`);
+  const bens = await ben("POST", "/posts", { body: "Ben's secret recipe", poll: ["Yes", "No"] });
+  await ana("PUT", `/posts/${bens.id}/pick`, { option: bens.poll[0].id });
+  await ana("POST", `/posts/${bens.id}/save`);
+  await ana("POST", "/messages/ben", { photo: sent.id });
+  const g = await ana("POST", "/groups", { name: "Book club" });
+  const out = await ana("GET", "/me/export");
+  assert.deepEqual(out.posts.map(({ at, ...rest }) => rest), [{ body: "Tea or coffee?", close: true, pinned: true, photos: [shot.id], poll: ["Tea", "Coffee"] }]);
+  assert.deepEqual(out.pollAnswers.map((a) => a.answer), ["Yes"]);
+  assert.equal(out.saved.length, 1);
+  assert.deepEqual(out.groups, [{ name: "Book club", yours: true }]);
+  assert.deepEqual(out.closeFriends, ["ben"]);
+  assert.deepEqual(out.muted, ["ben"]);
+  assert.equal(out.messages[0].photo, sent.id);
+  assert.doesNotMatch(JSON.stringify(out), /secret recipe/, "a saved post is not yours to take away");
+  assert.ok(g.id);
+});

@@ -216,11 +216,23 @@ async function route(req, env, url) {
     return { posts: await dress(db, me, rows, hidden) };
   }
   if (top === "me" && arg === "export" && method === "GET") {
+    const mine = await all(db, "SELECT p.id, p.body, p.created_at, p.close, p.pinned, g.name AS group_name FROM posts p LEFT JOIN groups g ON g.id = p.group_id WHERE p.author = ? ORDER BY p.id", me);
+    const shots = await all(db, "SELECT id, post_id FROM photos WHERE owner = ? AND post_id IS NOT NULL ORDER BY position", me);
+    const asked = await all(db, "SELECT o.post_id, o.label FROM poll_options o JOIN posts p ON p.id = o.post_id WHERE p.author = ? ORDER BY o.position", me);
     return {
       you: { handle: profile.handle, name: profile.name, bio: profile.bio, joined: profile.created_at },
-      posts: (await all(db, "SELECT body, created_at FROM posts WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
+      posts: mine.map((r) => ({ at: r.created_at, body: r.body, ...(r.group_name && { group: r.group_name }), ...(r.close && { close: true }), ...(r.pinned && { pinned: true }),
+        ...(shots.some((x) => x.post_id === r.id) && { photos: shots.filter((x) => x.post_id === r.id).map((x) => x.id) }),
+        ...(asked.some((o) => o.post_id === r.id) && { poll: asked.filter((o) => o.post_id === r.id).map((o) => o.label) }) })),
+      // your own picks and lists. Other people's words stay theirs: a saved post is listed by when you saved it, not what it says.
+      pollAnswers: (await all(db, "SELECT o.label, k.created_at FROM poll_picks k JOIN poll_options o ON o.id = k.option_id WHERE k.member_id = ? ORDER BY k.created_at", me)).map((r) => ({ at: r.created_at, answer: r.label })),
+      saved: (await all(db, "SELECT created_at FROM saves WHERE member_id = ? ORDER BY created_at", me)).map((r) => ({ at: r.created_at })),
+      groups: (await all(db, "SELECT g.name, g.owner FROM group_members gm JOIN groups g ON g.id = gm.group_id WHERE gm.member_id = ? AND gm.state = 'in' ORDER BY g.id", me)).map((r) => ({ name: r.name, ...(r.owner === me && { yours: true }) })),
+      closeFriends: (await all(db, "SELECT m.handle FROM close_friends c JOIN members m ON m.id = c.friend WHERE c.owner = ? ORDER BY m.handle", me)).map((r) => r.handle),
+      muted: (await all(db, "SELECT m.handle FROM mutes x JOIN members m ON m.id = x.muted WHERE x.owner = ? ORDER BY m.handle", me)).map((r) => r.handle),
+      eventAnswers: (await all(db, "SELECT e.title, eg.answer FROM event_guests eg JOIN events e ON e.id = eg.event_id WHERE eg.member_id = ? AND eg.answer IS NOT NULL ORDER BY e.id", me)).map((r) => ({ event: r.title, answer: r.answer })),
       replies: (await all(db, "SELECT body, created_at FROM comments WHERE author = ? ORDER BY id", me)).map((r) => ({ at: r.created_at, body: r.body })),
-      messages: (await all(db, "SELECT x.body, x.created_at, m.handle FROM messages x JOIN members m ON m.id = x.to_id WHERE x.from_id = ? ORDER BY x.id", me)).map((r) => ({ at: r.created_at, to: r.handle, body: r.body })),
+      messages: (await all(db, "SELECT x.body, x.created_at, m.handle, (SELECT id FROM photos WHERE message_id = x.id) AS photo FROM messages x JOIN members m ON m.id = x.to_id WHERE x.from_id = ? ORDER BY x.id", me)).map((r) => ({ at: r.created_at, to: r.handle, body: r.body, ...(r.photo && { photo: r.photo }) })),
       birthday: profile.birthday ?? null,
       events: (await all(db, "SELECT title, place, note, starts_at FROM events WHERE host = ? ORDER BY id", me)).map((r) => ({ at: r.starts_at, title: r.title, place: r.place, note: r.note })),
       friends: (await all(db, `SELECT handle, name, face FROM members WHERE id IN (${FRIENDS_OF}) ORDER BY name`, me)).map(card),
