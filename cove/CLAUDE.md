@@ -15,6 +15,6 @@ A friends-only social network. Read `SOUL.md` and `RULES.md` before changing any
 - A friend request that was turned down stays as a `no` row so it can't be re-sent; `reads()` decides what each side is shown. Never tell the asker.
 - Photos live in D1: one row in `photos`, the bytes in `photo_files` (R2 isn't switched on for the account). A trigger removes the bytes with the row, so cascades are covered too. D1 takes 100 values a query and 50 bytes in a `LIKE`; `test/d1.mjs` refuses more. The page fetches photos with the token, never a bare `<img src>`.
 - Limits live in `LIMITS` and count existing rows; there is no activity log.
-- Not deployed yet. The first deploy is the next roadmap item.
+- Live at cove.jaybulb.com since 2027-01-01. `wrangler deploy` from here; the database has real people in it now, so a schema change needs a migration, not an edit to `CREATE TABLE`.
 
 Done means `node --test test/*.test.mjs` passes and the changed screen was looked at (`~/.claude/skills/ui/shot.swift` against `node dev.mjs`).

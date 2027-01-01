@@ -53,7 +53,10 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Poll answers in News, and a Close friends filter on the feed (still newest first)
 
 ## Before anyone real signs up
-- [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live
+- [x] First deploy: D1, cove.jaybulb.com (2027-01-01)
+- [ ] Own repo, out of labs
+- [ ] Move photos to R2 once it is switched on for the account (until then D1, 200 MB a person)
+- [ ] Tell staff a report is waiting
 
 ## Then
 - [ ] Real iPhone and Android apps
