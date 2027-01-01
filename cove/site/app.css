@@ -199,3 +199,5 @@ a.link { display: inline-block; }
 .bubble .edited { opacity: 0.7; font-size: 13px; }
 .filter { justify-content: flex-start; gap: 16px; }
 .filter .link.on { color: var(--sea); text-decoration: underline; }
+.find { margin-bottom: 12px; }
+.find[hidden] { display: none; }

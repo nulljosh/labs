@@ -515,9 +515,18 @@ async function chat(handle) {
     try { if (chooser.files[0]) { const blob = await shrink(chooser.files[0], 1600); if (held) URL.revokeObjectURL(held.url); held = { blob, url: URL.createObjectURL(blob) }; drawTray(); } } catch (e) { say(e.message); }
     chooser.value = "";
   } });
+  let finding = false;
+  const findBox = h("input", { name: "q", type: "search", placeholder: "Find in this chat", maxlength: 100, autocomplete: "off", "aria-label": "Find in this chat" });
+  const finder = h("form", { class: "reply-box find", hidden: true, onsubmit: act(async () => {
+    const q = findBox.value.trim(); if (!q) return;
+    const found = await api("GET", `/messages/${handle}?q=${encodeURIComponent(q)}`);
+    finding = true; if (older) older.hidden = true;
+    list.replaceChildren(...(found.messages.length ? found.messages.map(bubble) : [h("p", { class: "caught" }, `Nothing with "${q}" in this chat.`)]));
+  }) }, findBox, h("button", { class: "btn quiet" }, "Find"), h("button", { class: "link", type: "button", onclick: () => { chat.keep = true; route(); } }, "Done"));
   const view = shell("chat",
-    h("div", { class: "card row" }, face(t.with), h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${t.with.handle}` }, t.with.name), h("div", { class: "at" }, "Only the two of you see this."))),
-    older, list, slot,
+    h("div", { class: "card row" }, face(t.with), h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${t.with.handle}` }, t.with.name), h("div", { class: "at" }, "Only the two of you see this.")),
+      h("button", { class: "link", type: "button", onclick: () => { finder.hidden = false; findBox.focus(); } }, "Find")),
+    finder, older, list, slot,
     h("form", { class: "reply-box send", onsubmit: act(async () => {
       if (!box.value.trim() && !held) return;
       await api("POST", `/messages/${handle}`, { body: box.value, ...(held && { photo: await upload(held.blob) }) }); chat.keep = true; route();
@@ -526,7 +535,7 @@ async function chat(handle) {
   clearInterval(chat.timer);
   chat.timer = setInterval(async () => {
     if (location.hash !== `#/chat/${handle}`) return clearInterval(chat.timer);
-    if (document.hidden || document.activeElement === box && box.value || held || slot.firstChild) return;
+    if (document.hidden || document.activeElement === box && box.value || held || slot.firstChild || finding || !finder.hidden) return;
     const now = await api("GET", `/messages/${encodeURIComponent(handle)}`).catch(() => null);
     if (now && now.messages.at(-1)?.id !== t.messages.at(-1)?.id) { chat.keep = true; route(); }
   }, 8000);
