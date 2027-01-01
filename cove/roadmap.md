@@ -31,6 +31,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Saved posts: keep a post to find again; only you know
 - [x] On this day: your own posts from this date in earlier years, shown only to you
 - [x] Search posts: the Friends search also finds posts you can already see
+- [x] Pinned post: keep one of your own posts at the top of your page
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live

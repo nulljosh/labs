@@ -214,14 +214,16 @@ function postCard(p, redraw) {
   }) }, h("input", { name: "body", placeholder: "Write a reply", maxlength: 1000, "aria-label": `Reply to ${p.author.name}` }), h("button", { class: "btn quiet" }, "Reply"));
   return h("article", { class: "card post" },
     h("div", { class: "row" }, face(p.author),
-      h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited", p.close && " \u00b7 close friends", p.group && [" \u00b7 in ", h("a", { href: `#/g/${p.group.id}` }, p.group.name)]))),
+      h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited", p.pinned && location.hash.startsWith("#/u/") && " \u00b7 pinned", p.close && " \u00b7 close friends", p.group && [" \u00b7 in ", h("a", { href: `#/g/${p.group.id}` }, p.group.name)]))),
     p.body ? words : null,
     p.photos.length > 0 && h("div", { class: `photos n${p.photos.length}` }, p.photos.map((id, n) =>
       h("button", { class: "photo", "aria-label": `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n) }, pic(id)))),
     h("div", { class: "acts" },
       h("button", { class: `link ${p.liked ? "on" : ""}`, "aria-pressed": String(p.liked), onclick: act(async () => { await api(p.liked ? "DELETE" : "POST", `/posts/${p.id}/like`); redraw(); }) }, p.liked ? "Liked" : "Like"),
       h("button", { class: `link ${p.saved ? "on" : ""}`, "aria-pressed": String(p.saved), title: "Only you see what you save.", onclick: act(async () => { await api(p.saved ? "DELETE" : "POST", `/posts/${p.id}/save`); redraw(); }) }, p.saved ? "Saved" : "Save"),
-      p.mine ? h("span", { class: "push acts" }, h("button", { class: "link", type: "button", onclick: edit }, "Edit"),
+      p.mine ? h("span", { class: "push acts" },
+          !p.group && h("button", { class: "link", type: "button", title: "Keep this at the top of your page.", onclick: act(async () => { await api(p.pinned ? "DELETE" : "PUT", `/posts/${p.id}/pin`); redraw(); }) }, p.pinned ? "Unpin" : "Pin"),
+          h("button", { class: "link", type: "button", onclick: edit }, "Edit"),
           h("button", { class: "link", onclick: act(async () => { if (confirm("Delete this post for good?")) { await api("DELETE", `/posts/${p.id}`); redraw(); } }) }, "Delete"))
         : h("span", { class: "push" }, reportLink({ kind: "post", id: p.id }, slot))),
     slot,

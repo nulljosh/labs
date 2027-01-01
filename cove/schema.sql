@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS posts (
   created_at INTEGER NOT NULL,
   edited_at INTEGER,
   group_id INTEGER REFERENCES groups(id) ON DELETE CASCADE, -- set when it was posted to a group, not to friends
-  close INTEGER NOT NULL DEFAULT 0 -- 1 when it is only for the author's close friends
+  close INTEGER NOT NULL DEFAULT 0, -- 1 when it is only for the author's close friends
+  pinned INTEGER NOT NULL DEFAULT 0 -- 1 on the one post its author keeps at the top of their own page
 );
 CREATE INDEX IF NOT EXISTS posts_author ON posts(author, id);
 CREATE INDEX IF NOT EXISTS posts_group ON posts(group_id, id);

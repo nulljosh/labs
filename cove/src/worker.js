@@ -93,7 +93,7 @@ async function dress(db, me, rows, hidden = new Set()) {
   const photos = await all(db, `SELECT id, post_id FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
   const kept = new Set((await all(db, `SELECT post_id FROM saves WHERE member_id = ? AND post_id IN (${marks})`, me, ...ids)).map((x) => x.post_id));
   return rows.map((r) => ({
-    id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), ...(r.close && { close: true }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
+    id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), ...(r.close && { close: true }), ...(r.pinned && { pinned: true }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me), saved: kept.has(r.id),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
     replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, author: card(c), mine: c.author === me })),
@@ -144,7 +144,7 @@ async function dropPhotos(env, where, ...args) {
   await run(env.DB, `DELETE FROM photos WHERE id IN (${ids.map(() => "?").join(",")})`, ...ids);
 }
 
-const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, p.group_id, p.close, g.name AS group_name, m.handle, m.name, m.face FROM posts p JOIN members m ON m.id = p.author LEFT JOIN groups g ON g.id = p.group_id";
+const POSTS = "SELECT p.id, p.author, p.body, p.created_at, p.edited_at, p.group_id, p.close, p.pinned, g.name AS group_name, m.handle, m.name, m.face FROM posts p JOIN members m ON m.id = p.author LEFT JOIN groups g ON g.id = p.group_id";
 const CLOSE_OK = "(p.close = 0 OR p.author IN (SELECT owner FROM close_friends WHERE friend = ?1))"; // a close-friends post, only if its author picked you
 const MY_GROUPS = "SELECT group_id FROM group_members WHERE member_id = ?1 AND state = 'in'";
 const NOT_BLOCKED = "p.author NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1 UNION SELECT blocker FROM blocks WHERE blocked = ?1)";
@@ -281,6 +281,13 @@ async function route(req, env, url) {
       return (await dress(db, me, await all(db, `${POSTS} WHERE p.id = ?`, post.id), hidden))[0];
     }
     if (sub === "like" && method === "POST") { await run(db, "INSERT OR IGNORE INTO likes (post_id, member_id, created_at) VALUES (?, ?, ?)", post.id, me, Date.now()); return { ok: true }; }
+    // One post of your own at the top of your own page. Pinning another lets the last one go.
+    if (sub === "pin" && (method === "PUT" || method === "DELETE")) {
+      if (post.author !== me || post.group_id) throw new HttpError(404, "Only your own posts, outside groups, can be pinned.");
+      await run(db, "UPDATE posts SET pinned = 0 WHERE author = ? AND pinned = 1", me);
+      if (method === "PUT") await run(db, "UPDATE posts SET pinned = 1 WHERE id = ?", post.id);
+      return { ok: true };
+    }
     // Saving is private: the author isn't told and nobody else can see it.
     if (sub === "save" && method === "POST") { await run(db, "INSERT OR IGNORE INTO saves (member_id, post_id, created_at) VALUES (?, ?, ?)", me, post.id, Date.now()); return { ok: true }; }
     if (sub === "save" && method === "DELETE") { await run(db, "DELETE FROM saves WHERE member_id = ? AND post_id = ?", me, post.id); return { ok: true }; }
@@ -315,7 +322,7 @@ async function route(req, env, url) {
     if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
     const rel = await relation(db, me, m.id);
     const open = rel === "self" || rel === "friends";
-    const rows = open ? await all(db, `${POSTS} WHERE p.author = ?2 AND p.group_id IS NULL AND (p.author = ?1 OR ${CLOSE_OK}) ORDER BY p.id DESC LIMIT ${PAGE}`, me, m.id) : [];
+    const rows = open ? await all(db, `${POSTS} WHERE p.author = ?2 AND p.group_id IS NULL AND (p.author = ?1 OR ${CLOSE_OK}) ORDER BY p.pinned DESC, p.id DESC LIMIT ${PAGE}`, me, m.id) : [];
     const muted = rel === "friends" && !!(await first(db, "SELECT 1 AS y FROM mutes WHERE owner = ? AND muted = ?", me, m.id));
     return { ...card(m), bio: m.bio, ...(open && m.birthday && { birthday: m.birthday }), ...(muted && { muted: true }), relation: rel, posts: await dress(db, me, rows, hidden) };
   }
