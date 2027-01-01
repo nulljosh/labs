@@ -1219,3 +1219,22 @@ test("an event can be saved as a calendar file, without anyone's name in it", as
   assert.ok(long.every((l) => new TextEncoder().encode(l).length <= 75), "folded");
   assert.equal(long.filter((l) => l.startsWith("LOCATION") || l.startsWith("DESCRIPTION")).length, 0, "empty fields left out");
 });
+
+test("you can keep a group out of Home without leaving it, and nobody is told", async () => {
+  const { ana, ben, group } = await withGroup();
+  await ana("POST", `/groups/${group.id}/members/ben`); await ben("POST", `/groups/${group.id}/join`);
+  await ana("POST", "/posts", { body: "Row at six", group: group.id });
+  await ana("POST", "/posts", { body: "Plain post" });
+  const home = (who) => who("GET", "/feed").then((f) => f.posts.map((p) => p.body));
+  assert.deepEqual(await home(ben), ["Plain post", "Row at six"]);
+  assert.deepEqual(await ben("PUT", `/groups/${group.id}/quiet`), { status: 200, ok: true });
+  assert.deepEqual(await home(ben), ["Plain post"]);
+  await ben("POST", "/posts", { body: "My own row note", group: group.id });
+  assert.deepEqual(await home(ben), ["My own row note", "Plain post"], "your own still shows");
+  const page = await ben("GET", `/groups/${group.id}`);
+  assert.deepEqual([page.quiet, page.posts.map((p) => p.body)], [true, ["My own row note", "Row at six"]], "all still on its page");
+  assert.equal((await ana("GET", `/groups/${group.id}`)).quiet, undefined, "Ana sees nothing of it");
+  assert.deepEqual(await home(ana), ["My own row note", "Plain post", "Row at six"]);
+  await ben("DELETE", `/groups/${group.id}/quiet`);
+  assert.deepEqual(await home(ben), ["My own row note", "Plain post", "Row at six"]);
+});

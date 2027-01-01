@@ -252,7 +252,7 @@ async function route(req, env, url) {
     const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
     // ?only=close narrows it to the people you picked as close friends. Still newest first, still nothing ranked.
     const only = url.searchParams.get("only") === "close" ? "AND p.group_id IS NULL AND p.author IN (SELECT friend FROM close_friends WHERE owner = ?1)" : "";
-    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.author NOT IN (SELECT muted FROM mutes WHERE owner = ?1) ${only} AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
+    const rows = await all(db, `${POSTS} WHERE ((p.group_id IS NULL AND (p.author = ?1 OR (p.author IN (${FRIENDS_OF}) AND ${CLOSE_OK}))) OR (p.group_id IN (${MY_GROUPS}) AND ${NOT_BLOCKED})) AND p.author NOT IN (SELECT muted FROM mutes WHERE owner = ?1) AND (p.group_id IS NULL OR p.author = ?1 OR p.group_id NOT IN (SELECT group_id FROM group_members WHERE member_id = ?1 AND quiet = 1)) ${only} AND p.id < ?2 ORDER BY p.id DESC LIMIT ${PAGE}`, me, before);
     return { posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
   }
 
@@ -467,7 +467,7 @@ async function route(req, env, url) {
     return { id: r.meta.last_row_id, name };
   }
   if (top === "groups" && arg) {
-    const g = await first(db, "SELECT g.id, g.name, g.owner, x.state FROM groups g JOIN group_members x ON x.group_id = g.id AND x.member_id = ? WHERE g.id = ?", me, Number(arg) || 0);
+    const g = await first(db, "SELECT g.id, g.name, g.owner, x.state, x.quiet FROM groups g JOIN group_members x ON x.group_id = g.id AND x.member_id = ? WHERE g.id = ?", me, Number(arg) || 0);
     if (!g || g.state === "no") throw new HttpError(404, "That group isn't here.");
     const inside = g.state === "in", gone = new HttpError(404, "That group isn't here.");
     // an invited person can only say yes or no
@@ -487,12 +487,16 @@ async function route(req, env, url) {
       return { ok: true };
     }
     if (!inside) throw gone;
+    if (sub === "quiet" && (method === "PUT" || method === "DELETE")) { // keep this group's posts out of your Home; it is still all there on its page
+      await run(db, "UPDATE group_members SET quiet = ? WHERE group_id = ? AND member_id = ?", method === "PUT" ? 1 : 0, g.id, me);
+      return { ok: true };
+    }
     if (!sub && method === "GET") {
       const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
       const people = await all(db, "SELECT x.state, m.id, m.handle, m.name, m.face FROM group_members x JOIN members m ON m.id = x.member_id WHERE x.group_id = ? ORDER BY x.created_at", g.id);
       const rows = await all(db, `${POSTS} WHERE p.group_id = ?2 AND ${NOT_BLOCKED} AND p.id < ?3 ORDER BY p.id DESC LIMIT ${PAGE}`, me, g.id, before);
       const shown = people.filter((x) => !hidden.has(x.id));
-      return { id: g.id, name: g.name, mine: g.owner === me, owner: shown.filter((x) => x.id === g.owner).map(card)[0] ?? null,
+      return { id: g.id, name: g.name, mine: g.owner === me, ...(g.quiet && { quiet: true }), owner: shown.filter((x) => x.id === g.owner).map(card)[0] ?? null,
         members: shown.filter((x) => x.state === "in").map(card), invited: shown.filter((x) => x.state !== "in").map(card),
         posts: await dress(db, me, rows, hidden), more: rows.length === PAGE };
     }
