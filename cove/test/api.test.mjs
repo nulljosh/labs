@@ -1262,3 +1262,17 @@ test("a group you hid from Home says so in your own list and your download", asy
   assert.deepEqual((await ben("GET", "/me/export")).groups, [{ name: "Saturday rowers", hiddenFromHome: true }]);
   assert.deepEqual((await ana("GET", "/me/export")).groups, [{ name: "Saturday rowers", yours: true }]);
 });
+
+test("a photo can carry words for a friend who can't see it", async () => {
+  const { env, ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const one = (await upload(env, "u-ana")).id, two = (await upload(env, "u-ana")).id, bens = (await upload(env, "u-ben")).id;
+  assert.equal((await ana("POST", "/posts", { photos: [one], photoWords: { [one]: "x".repeat(201) } })).status, 400);
+  const post = await ana("POST", "/posts", { body: "The beach", photos: [one, two], photoWords: { [one]: "  Two dogs   on wet sand ", [bens]: "not hers", [two]: " " } });
+  assert.deepEqual(post.photoWords, { [one]: "Two dogs on wet sand" });
+  assert.deepEqual((await ben("GET", "/feed")).posts[0].photoWords, { [one]: "Two dogs on wet sand" });
+  const plain = await ana("POST", "/posts", { body: "No photo words", photos: [(await upload(env, "u-ana")).id] });
+  assert.equal(plain.photoWords, undefined);
+  const mine = (await ana("GET", "/me/export")).posts.find((p) => p.body === "The beach");
+  assert.deepEqual(mine.photoWords, ["Two dogs on wet sand", ""]);
+});

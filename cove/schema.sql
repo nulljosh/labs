@@ -124,7 +124,8 @@ CREATE TABLE IF NOT EXISTS photos (
   kind TEXT NOT NULL DEFAULT 'post',
   position INTEGER NOT NULL DEFAULT 0,
   bytes INTEGER NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  words TEXT NOT NULL DEFAULT '' -- what is in the photo, for someone who can't see it
 );
 CREATE INDEX IF NOT EXISTS photos_post ON photos(post_id, position);
 CREATE INDEX IF NOT EXISTS photos_message ON photos(message_id);

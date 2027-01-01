@@ -65,12 +65,13 @@ async function upload(blob) {
   if (!res.ok) throw new Error(data.error || "That photo didn't upload. Try again.");
   return data.id;
 }
-function viewer(ids, at) {
-  const img = h("img", { alt: "" }), show = (n) => { at = (n + ids.length) % ids.length; photoUrl(ids[at]).then((u) => { img.src = u; }); };
+function viewer(ids, at, words = {}) {
+  const img = h("img", { alt: "" }), said = h("p", { class: "caption" });
+  const show = (n) => { at = (n + ids.length) % ids.length; img.alt = words?.[ids[at]] ?? ""; said.textContent = img.alt; said.hidden = !img.alt; photoUrl(ids[at]).then((u) => { img.src = u; }); };
   const close = () => { box.remove(); removeEventListener("keydown", keys); };
   const keys = (e) => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
   const box = h("div", { class: "viewer", role: "dialog", "aria-label": "Photo", onclick: (e) => { if (e.target === box) close(); } },
-    h("button", { class: "btn quiet", onclick: close }, "Close"), img,
+    h("button", { class: "btn quiet", onclick: close }, "Close"), img, said,
     ids.length > 1 && h("div", { class: "end" }, h("button", { class: "btn quiet", onclick: () => show(at - 1) }, "Back"), h("button", { class: "btn quiet", onclick: () => show(at + 1) }, "Next")));
   addEventListener("keydown", keys); show(at); document.body.append(box); box.querySelector("button").focus();
 }
@@ -222,7 +223,7 @@ function postCard(p, redraw) {
       h("div", { class: "grow" }, h("a", { class: "who", href: `#/u/${p.author.handle}` }, p.author.name), h("div", { class: "at" }, ago(p.at), p.edited && " \u00b7 edited", p.pinned && location.hash.startsWith("#/u/") && " \u00b7 pinned", p.close && " \u00b7 close friends", p.group && [" \u00b7 in ", h("a", { href: `#/g/${p.group.id}` }, p.group.name)]))),
     p.body ? words : null,
     p.photos.length > 0 && h("div", { class: `photos n${p.photos.length}` }, p.photos.map((id, n) =>
-      h("button", { class: "photo", "aria-label": `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n) }, pic(id)))),
+      h("button", { class: "photo", "aria-label": p.photoWords?.[id] ? `Open photo: ${p.photoWords[id]}` : `Open photo ${n + 1}`, onclick: () => viewer(p.photos, n, p.photoWords) }, pic(id, p.photoWords?.[id] ?? "")))),
     p.poll && h("div", { class: "poll" }, p.poll.map((o) => h("div", { class: "answer" },
       h("button", { class: `btn quiet ${o.mine ? "on" : ""}`, type: "button", "aria-pressed": String(o.mine), onclick: act(async () => { await api(o.mine ? "DELETE" : "PUT", `/posts/${p.id}/pick`, o.mine ? undefined : { option: o.id }); redraw(); }) }, o.label),
       o.pickedBy.length > 0 && h("span", { class: "at" }, names(o.pickedBy))))),
@@ -260,6 +261,7 @@ function composer(group) {
   box.addEventListener("input", () => saveDraft(localStorage, draft, box.value));
   const picked = [], tray = h("div", { class: "tray" });
   const drawTray = () => tray.replaceChildren(...picked.map((x, n) => h("div", { class: "thumb" }, h("img", { src: x.url, alt: `Photo ${n + 1}` }),
+    h("input", { class: "alt", maxlength: 200, value: x.words ?? "", placeholder: "What's in it?", "aria-label": `Describe photo ${n + 1} for someone who can't see it`, oninput: (e) => { x.words = e.target.value; } }),
     h("button", { class: "link", type: "button", "aria-label": `Take out photo ${n + 1}`, onclick: () => { URL.revokeObjectURL(x.url); picked.splice(n, 1); drawTray(); } }, "Remove"))));
   const chooser = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, "aria-label": "Choose photos", onchange: async () => {
     try {
@@ -273,9 +275,9 @@ function composer(group) {
   const note = h("span", {}, "Close friends only"), close = h("input", { type: "checkbox", "aria-label": "Close friends only" });
   return h("form", { class: "card stack", onsubmit: act(async () => {
     if (!box.value.trim() && !picked.length) return;
-    const photos = []; for (const x of picked) photos.push(await upload(x.blob));
+    const photos = [], photoWords = {}; for (const x of picked) { const id = await upload(x.blob); photos.push(id); if (x.words?.trim()) photoWords[id] = x.words; }
     const answers = poll.hidden ? [] : [...poll.querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean);
-    await api("POST", "/posts", { body: box.value, photos, ...(answers.length && { poll: answers }), ...(group ? { group: group.id } : close.checked && { close: true }) }); saveDraft(localStorage, draft, ""); route();
+    await api("POST", "/posts", { body: box.value, photos, photoWords, ...(answers.length && { poll: answers }), ...(group ? { group: group.id } : close.checked && { close: true }) }); saveDraft(localStorage, draft, ""); route();
   }) },
     box, poll, tray, chooser, h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => chooser.click() }, "Photos"),
       h("button", { class: "link", type: "button", onclick: (e) => { poll.hidden = !poll.hidden; e.target.textContent = poll.hidden ? "Poll" : "No poll"; if (!poll.hidden) poll.querySelector("input").focus(); } }, "Poll"),
