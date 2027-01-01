@@ -1252,3 +1252,13 @@ test("a friend writing @you in a reply shows up in your News, if you can see the
   assert.deepEqual(items.filter((i) => i.kind === "mention").map((i) => [i.who.handle, i.post, i.words]), [["ben", bens.id, "I think @ana does"]], "not on a post she can't see, not doubled on her own");
   assert.equal(items.filter((i) => i.kind === "reply").length, 1);
 });
+
+test("a group you hid from Home says so in your own list and your download", async () => {
+  const { ana, ben, group } = await withGroup();
+  await ana("POST", `/groups/${group.id}/members/ben`); await ben("POST", `/groups/${group.id}/join`);
+  await ben("PUT", `/groups/${group.id}/quiet`);
+  assert.deepEqual((await ben("GET", "/groups")).groups, [{ id: group.id, name: "Saturday rowers", quiet: true }]);
+  assert.deepEqual((await ana("GET", "/groups")).groups, [{ id: group.id, name: "Saturday rowers" }]);
+  assert.deepEqual((await ben("GET", "/me/export")).groups, [{ name: "Saturday rowers", hiddenFromHome: true }]);
+  assert.deepEqual((await ana("GET", "/me/export")).groups, [{ name: "Saturday rowers", yours: true }]);
+});
