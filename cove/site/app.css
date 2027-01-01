@@ -185,3 +185,4 @@ a.link { display: inline-block; }
 .memories summary { cursor: pointer; font-weight: 650; }
 .memories[open] summary { margin-bottom: 10px; }
 .memories .post { box-shadow: none; }
+.body a, .bubble a:not(.who) { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
