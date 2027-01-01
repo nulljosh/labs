@@ -397,7 +397,7 @@ async function friends() {
     group("You asked", f.requested, "requested"),
     !f.incoming.length && !f.friends.length && !f.requested.length && h("p", { class: "caught" }, "No friends here yet. Search for someone you know."),
     h("h2", {}, "Your groups"),
-    h("div", { class: "card stack" }, g.groups.map((x) => h("a", { class: "who grouplink", href: `#/g/${x.id}` }, x.name)), start),
+    h("div", { class: "card stack" }, g.groups.map((x) => h("a", { class: "who grouplink", href: `#/g/${x.id}` }, x.name, x.quiet && h("span", { class: "at" }, " \u00b7 hidden from Home"))), start),
     h("h2", {}, "Coming up"), ev.events.map(eventRow), h("div", {}, h("a", { class: "btn quiet", href: "#/e/new" }, "Plan something")),
     h("h2", {}, "Invite someone"), inviteBox(), openLinks);
 }

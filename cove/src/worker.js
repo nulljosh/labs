@@ -229,7 +229,7 @@ async function route(req, env, url) {
       // your own picks and lists. Other people's words stay theirs: a saved post is listed by when you saved it, not what it says.
       pollAnswers: (await all(db, "SELECT o.label, k.created_at FROM poll_picks k JOIN poll_options o ON o.id = k.option_id WHERE k.member_id = ? ORDER BY k.created_at", me)).map((r) => ({ at: r.created_at, answer: r.label })),
       saved: (await all(db, "SELECT created_at FROM saves WHERE member_id = ? ORDER BY created_at", me)).map((r) => ({ at: r.created_at })),
-      groups: (await all(db, "SELECT g.name, g.owner FROM group_members gm JOIN groups g ON g.id = gm.group_id WHERE gm.member_id = ? AND gm.state = 'in' ORDER BY g.id", me)).map((r) => ({ name: r.name, ...(r.owner === me && { yours: true }) })),
+      groups: (await all(db, "SELECT g.name, g.owner, gm.quiet FROM group_members gm JOIN groups g ON g.id = gm.group_id WHERE gm.member_id = ? AND gm.state = 'in' ORDER BY g.id", me)).map((r) => ({ name: r.name, ...(r.owner === me && { yours: true }), ...(r.quiet && { hiddenFromHome: true }) })),
       closeFriends: (await all(db, "SELECT m.handle FROM close_friends c JOIN members m ON m.id = c.friend WHERE c.owner = ? ORDER BY m.handle", me)).map((r) => r.handle),
       muted: (await all(db, "SELECT m.handle FROM mutes x JOIN members m ON m.id = x.muted WHERE x.owner = ? ORDER BY m.handle", me)).map((r) => r.handle),
       eventAnswers: (await all(db, "SELECT e.title, eg.answer FROM event_guests eg JOIN events e ON e.id = eg.event_id WHERE eg.member_id = ? AND eg.answer IS NOT NULL ORDER BY e.id", me)).map((r) => ({ event: r.title, answer: r.answer })),
@@ -453,9 +453,9 @@ async function route(req, env, url) {
 
   // Groups. Small on purpose. You get in when someone inside who is your friend invites you and you say yes.
   if (top === "groups" && !arg && method === "GET") {
-    const rows = await all(db, "SELECT g.id, g.name, x.state, m.handle, m.name AS by_name, m.face FROM group_members x JOIN groups g ON g.id = x.group_id JOIN members m ON m.id = x.invited_by WHERE x.member_id = ? AND x.state IN ('in', 'asked') ORDER BY g.name", me);
+    const rows = await all(db, "SELECT g.id, g.name, x.state, x.quiet, m.handle, m.name AS by_name, m.face FROM group_members x JOIN groups g ON g.id = x.group_id JOIN members m ON m.id = x.invited_by WHERE x.member_id = ? AND x.state IN ('in', 'asked') ORDER BY g.name", me);
     return {
-      groups: rows.filter((r) => r.state === "in").map((r) => ({ id: r.id, name: r.name })),
+      groups: rows.filter((r) => r.state === "in").map((r) => ({ id: r.id, name: r.name, ...(r.quiet && { quiet: true }) })),
       invites: rows.filter((r) => r.state === "asked").map((r) => ({ id: r.id, name: r.name, from: { handle: r.handle, name: r.by_name, ...(r.face && { face: r.face }) } })),
     };
   }
