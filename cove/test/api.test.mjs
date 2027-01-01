@@ -1112,3 +1112,15 @@ test("a friend answering your poll shows up in News", async () => {
   await ben("DELETE", `/posts/${post.id}/pick`);
   assert.equal((await ana("GET", "/news")).items.filter((i) => i.kind === "pick").length, 0, "taken back, gone");
 });
+
+test("the feed can be narrowed to the close friends you picked", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben"); await befriend(ana, cy, "ana", "cyrus");
+  await ana("PUT", "/close/ben");
+  await ben("POST", "/posts", { body: "From ben" }); await cy("POST", "/posts", { body: "From cy" }); await ana("POST", "/posts", { body: "From ana" });
+  assert.deepEqual((await ana("GET", "/feed")).posts.map((p) => p.body), ["From ana", "From cy", "From ben"]);
+  assert.deepEqual((await ana("GET", "/feed?only=close")).posts.map((p) => p.body), ["From ben"]);
+  assert.deepEqual((await ben("GET", "/feed?only=close")).posts, [], "being picked doesn't pick back");
+  await ana("PUT", "/mutes/ben");
+  assert.deepEqual((await ana("GET", "/feed?only=close")).posts, [], "a mute still holds");
+});

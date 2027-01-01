@@ -305,13 +305,14 @@ async function saved() {
       : h("div", { class: "card empty" }, h("h3", {}, "Nothing saved yet."), h("p", {}, "Press Save on a post to keep it here. Only you see this list.")));
 }
 async function home() {
-  const feed = await api("GET", "/feed");
+  const only = sessionStorage.coveOnly === "close" ? "close" : "", q = only ? "only=close&" : "";
+  const feed = await api("GET", `/feed?${q}`);
   const list = h("div", { class: "stack" }, feed.posts.map((p) => postCard(p, route)));
   let last = feed.posts.at(-1)?.id;
   const tail = h("div", { class: "caught" });
   const setTail = (more) => tail.replaceChildren(more
     ? h("button", { class: "btn quiet", onclick: act(async () => {
-        const next = await api("GET", `/feed?before=${last}`);
+        const next = await api("GET", `/feed?${q}before=${last}`);
         list.append(...next.posts.map((p) => postCard(p, route))); last = next.posts.at(-1)?.id ?? last; setTail(next.more);
       }) }, "Older posts")
     : "You're all caught up.");
@@ -321,8 +322,9 @@ async function home() {
   const memories = old.posts.length > 0 && h("details", { class: "card memories" }, h("summary", {}, "On this day", h("span", { class: "at" }, " \u00b7 only you see this")),
     old.posts.map((p) => h("div", { class: "stack" }, h("p", { class: "at" }, years(p)), postCard(p, route))));
   return shell("home", (events.length > 0 || people.length > 0) && [h("h2", {}, "Coming up"), people.map(birthdayRow), events.slice(0, 3).map(eventRow)], composer(), memories,
+    h("div", { class: "end filter" }, [["", "Everyone"], ["close", "Close friends"]].map(([v, label]) => h("button", { class: `link ${only === v ? "on" : ""}`, "aria-pressed": String(only === v), onclick: () => { sessionStorage.coveOnly = v; route(); } }, label))),
     feed.posts.length ? [list, tail] : h("div", { class: "card empty" },
-      h("h3", {}, "It's quiet in here."), h("p", {}, "Cove only shows posts from friends. Find someone you know."),
+      h("h3", {}, "It's quiet in here."), h("p", {}, only ? "Nothing from your close friends yet. Pick them on the Friends page." : "Cove only shows posts from friends. Find someone you know."),
       h("a", { class: "btn", href: "#/friends" }, "Find friends")));
 }
 
