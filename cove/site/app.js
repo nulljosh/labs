@@ -578,6 +578,7 @@ async function profile(handle) {
   const head = h("section", { class: "card profile" }, face(p, "big"), h("h1", {}, p.name), h("div", { class: "at" }, `@${p.handle}`),
     p.bio && h("p", { class: "bio" }, p.bio),
     p.town && h("p", { class: "at" }, `Lives in ${p.town}`),
+    p.since && h("p", { class: "at" }, `Friends since ${new Date(p.since).toLocaleDateString(undefined, { month: "long", year: "numeric" })}`),
     p.birthday && h("p", { class: "at" }, `Birthday: ${dayName(p.birthday)}`),
     (mine || p.relation === "friends") && h("a", { class: "link", href: `#/u/${p.handle}/photos` }, "Photos"),
     h("div", { class: "end" }, mine

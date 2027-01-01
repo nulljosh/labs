@@ -1146,3 +1146,16 @@ test("@name in what you write becomes a link to that person", async () => {
   assert.deepEqual(parts("mail me at ana@example.com or @ab"), ["mail me at ana@example.com or @ab"], "not an email, not too short");
   assert.deepEqual(parts("see https://example.com/@ben ok"), ["see ", { url: "https://example.com/@ben" }, " ok"], "a link stays a link");
 });
+
+test("a friend's page says when you became friends, to the two of you only", async () => {
+  const { ana, ben, cy } = await three();
+  const before = Date.now();
+  await befriend(ana, ben, "ana", "ben");
+  const seen = await ana("GET", "/members/ben");
+  assert.ok(seen.since >= before && seen.since <= Date.now());
+  assert.equal((await ben("GET", "/members/ana")).since, seen.since);
+  assert.equal((await cy("GET", "/members/ben")).since, undefined, "not a friend");
+  assert.equal((await ana("GET", "/members/ana")).since, undefined, "not on your own page");
+  await ana("DELETE", "/friends/ben");
+  assert.equal((await ana("GET", "/members/ben")).since, undefined, "unfriended");
+});
