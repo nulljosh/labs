@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS group_members (
   state TEXT NOT NULL,
   invited_by TEXT NOT NULL,
   created_at INTEGER NOT NULL,
+  quiet INTEGER NOT NULL DEFAULT 0, -- your own choice to keep this group out of Home; nobody else is shown it
   PRIMARY KEY (group_id, member_id)
 );
 CREATE INDEX IF NOT EXISTS group_members_member ON group_members(member_id, state);

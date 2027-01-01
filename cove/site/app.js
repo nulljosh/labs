@@ -478,7 +478,8 @@ async function groupPage(id) {
   return shell("friends",
     h("section", { class: "card stack grouphead" }, h("h1", {}, g.name),
       h("div", { class: "chips" }, g.members.map((p) => person(p, g.owner?.handle === p.handle && g.members.length > 1 ? "started it" : "")), g.invited.map((p) => person(p, "invited"))),
-      h("div", { class: "end wrap" }, pals.length > 0 && pick, h("a", { class: "link", href: `#/e/new/${g.id}` }, "Plan something"), g.mine && h("button", { class: "link", onclick: rename }, "Rename"), g.mine && h("button", { class: "link", onclick: close }, "Close group"), h("button", { class: "link", onclick: leave }, "Leave"))),
+      h("div", { class: "end wrap" }, pals.length > 0 && pick, h("a", { class: "link", href: `#/e/new/${g.id}` }, "Plan something"), h("button", { class: "link", "aria-pressed": String(!!g.quiet), title: "Keeps this group's posts out of Home. Nobody is told.", onclick: act(async () => { await api(g.quiet ? "DELETE" : "PUT", `/groups/${id}/quiet`); route(); }) }, g.quiet ? "Show in Home" : "Hide from Home"),
+        g.mine && h("button", { class: "link", onclick: rename }, "Rename"), g.mine && h("button", { class: "link", onclick: close }, "Close group"), h("button", { class: "link", onclick: leave }, "Leave"))),
     composer({ id: g.id, name: g.name }),
     g.posts.length ? [list, older] : h("p", { class: "caught" }, "Nothing here yet. Say the first thing."));
 }
