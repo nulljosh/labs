@@ -979,3 +979,16 @@ test("a person's photos page has the same doors as their posts", async () => {
   assert.equal((await cy("GET", "/members/ana/photos")).status, 404);
   assert.ok(loose.id);
 });
+
+test("you can edit your own reply, and it says so", async () => {
+  const { ana, ben } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const post = await ana("POST", "/posts", { body: "Potluck Saturday" });
+  const r = await ben("POST", `/posts/${post.id}/replies`, { body: "I'll bring bred" });
+  assert.equal((await ana("PUT", `/posts/${post.id}/replies/${r.id}`, { body: "changed by ana" })).status, 404, "not even the post's author");
+  assert.equal((await ben("PUT", `/posts/${post.id}/replies/${r.id}`, { body: " " })).status, 400);
+  assert.equal((await ben("PUT", `/posts/${post.id}/replies/${r.id}`, { body: "I'll bring bread" })).status, 200);
+  const seen = (await ana("GET", "/feed")).posts[0].replies[0];
+  assert.equal(seen.body, "I'll bring bread");
+  assert.equal(seen.edited, true);
+});
