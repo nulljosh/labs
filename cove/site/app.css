@@ -186,3 +186,6 @@ a.link { display: inline-block; }
 .memories[open] summary { margin-bottom: 10px; }
 .memories .post { box-shadow: none; }
 .body a, .bubble a:not(.who) { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; border-radius: 12px; overflow: hidden; }
+.grid .photo { aspect-ratio: 1; padding: 0; }
+.grid .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }

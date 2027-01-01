@@ -317,7 +317,15 @@ async function route(req, env, url) {
     return { people: await Promise.all(rows.filter((r) => !hidden.has(r.id)).map(async (r) => ({ ...card(r), relation: await relation(db, me, r.id) }))), posts: await dress(db, me, found, hidden) };
   }
 
-  if (top === "members" && arg && method === "GET") {
+  // Every photo someone has posted, newest first. Same doors as their posts: friends only, close ones for close friends.
+  if (top === "members" && arg && sub === "photos" && method === "GET") {
+    const m = await first(db, "SELECT id, handle, name, face FROM members WHERE handle = ?", arg.toLowerCase());
+    if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
+    const rel = await relation(db, me, m.id);
+    const rows = rel === "self" || rel === "friends" ? await all(db, `SELECT ph.id FROM photos ph JOIN posts p ON p.id = ph.post_id WHERE p.author = ?2 AND p.group_id IS NULL AND (p.author = ?1 OR ${CLOSE_OK}) ORDER BY p.id DESC, ph.position LIMIT 120`, me, m.id) : [];
+    return { ...card(m), relation: rel, photos: rows.map((r) => r.id) };
+  }
+  if (top === "members" && arg && !sub && method === "GET") {
     const m = await first(db, "SELECT * FROM members WHERE handle = ?", arg.toLowerCase());
     if (!m || hidden.has(m.id)) throw new HttpError(404, "Nobody here by that name.");
     const rel = await relation(db, me, m.id);
