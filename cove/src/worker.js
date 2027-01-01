@@ -571,12 +571,12 @@ async function route(req, env, url) {
 
   // Messages. Two friends, nobody else. The thread is only there while they are friends.
   if (top === "messages" && !arg && method === "GET") {
-    const rows = await all(db, `SELECT x.id, x.body, x.created_at, x.from_id, (SELECT 1 FROM photos WHERE message_id = x.id) AS pic, m.id AS other, m.handle, m.name, m.face, COALESCE(r.seen_at, 0) AS seen
+    const rows = await all(db, `SELECT x.id, x.body, x.created_at, x.from_id, x.post_id, (SELECT 1 FROM photos WHERE message_id = x.id) AS pic, m.id AS other, m.handle, m.name, m.face, COALESCE(r.seen_at, 0) AS seen
       FROM messages x JOIN members m ON m.id = CASE WHEN x.from_id = ?1 THEN x.to_id ELSE x.from_id END
       LEFT JOIN thread_reads r ON r.member_id = ?1 AND r.other_id = m.id
       WHERE x.id IN (SELECT MAX(id) FROM messages WHERE from_id = ?1 OR to_id = ?1 GROUP BY CASE WHEN from_id = ?1 THEN to_id ELSE from_id END)
         AND m.id IN (${FRIENDS_OF}) ORDER BY x.id DESC`, me);
-    const threads = rows.map((r) => ({ with: card(r), at: r.created_at, mine: r.from_id === me, words: !r.body && r.pic ? "A photo" : r.body.length > 80 ? `${r.body.slice(0, 80).trimEnd()}...` : r.body, fresh: r.from_id !== me && r.created_at > r.seen }));
+    const threads = rows.map((r) => ({ with: card(r), at: r.created_at, mine: r.from_id === me, words: !r.body && r.pic ? "A photo" : !r.body ? "A post" : r.body.length > 80 ? `${r.body.slice(0, 80).trimEnd()}...` : r.body, fresh: r.from_id !== me && r.created_at > r.seen }));
     return { threads, fresh: threads.some((t) => t.fresh) };
   }
   if (top === "messages" && arg) {
@@ -584,18 +584,29 @@ async function route(req, env, url) {
     if (!other || hidden.has(other.id) || (await relation(db, me, other.id)) !== "friends") throw new HttpError(404, "You can only message friends.");
     if (!sub && method === "GET") {
       const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
-      const rows = await all(db, `SELECT id, from_id, body, created_at, (SELECT id FROM photos WHERE message_id = messages.id) AS photo FROM messages WHERE ((from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)) AND id < ?3 ORDER BY id DESC LIMIT ${PAGE}`, me, other.id, before);
+      const rows = await all(db, `SELECT id, from_id, body, created_at, post_id, (SELECT id FROM photos WHERE message_id = messages.id) AS photo FROM messages WHERE ((from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)) AND id < ?3 ORDER BY id DESC LIMIT ${PAGE}`, me, other.id, before);
       await run(db, "INSERT INTO thread_reads (member_id, other_id, seen_at) VALUES (?, ?, ?) ON CONFLICT(member_id, other_id) DO UPDATE SET seen_at = excluded.seen_at", me, other.id, Date.now());
-      return { with: card(other), messages: rows.reverse().map((r) => ({ id: r.id, body: r.body, at: r.created_at, mine: r.from_id === me, ...(r.photo && { photo: r.photo }) })), more: rows.length === PAGE };
+      // a post passed along shows only while this reader can still see it; otherwise just that one was sent
+      const shared = new Map();
+      for (const id of new Set(rows.map((r) => r.post_id).filter(Boolean))) {
+        const ok = await visiblePost(db, me, id).catch(() => null);
+        const p = ok && await first(db, "SELECT p.id, p.body, m.id AS author, m.handle, m.name, m.face, (SELECT id FROM photos WHERE post_id = p.id ORDER BY position LIMIT 1) AS photo FROM posts p JOIN members m ON m.id = p.author WHERE p.id = ?", id);
+        if (p && !hidden.has(p.author)) shared.set(id, { id: p.id, author: card(p), words: p.body.length > 140 ? `${p.body.slice(0, 140).trimEnd()}...` : p.body, ...(p.photo && { photo: p.photo }) });
+      }
+      const wasPost = new Set((await all(db, "SELECT id FROM messages WHERE ((from_id = ?1 AND to_id = ?2) OR (from_id = ?2 AND to_id = ?1)) AND body = '' AND id NOT IN (SELECT message_id FROM photos WHERE message_id IS NOT NULL)", me, other.id)).map((r) => r.id));
+      return { with: card(other), messages: rows.reverse().map((r) => ({ id: r.id, body: r.body, at: r.created_at, mine: r.from_id === me, ...(r.photo && { photo: r.photo }), ...(shared.has(r.post_id) ? { post: shared.get(r.post_id) } : (r.post_id || wasPost.has(r.id)) && { post: null }) })), more: rows.length === PAGE };
     }
     if (!sub && method === "POST") {
       await slowDown(db, "messages", "messages", "from_id", me);
       const photo = body.photo == null ? null : String(body.photo); // one photo a message, and it can stand alone
       if (photo && !(await first(db, "SELECT id FROM photos WHERE id = ? AND owner = ? AND post_id IS NULL AND message_id IS NULL AND kind = 'post'", photo, me))) throw new HttpError(400, "That photo didn't upload. Try again.");
-      const b = photo && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A message"), at = Date.now();
-      const r = await run(db, "INSERT INTO messages (from_id, to_id, body, created_at) VALUES (?, ?, ?, ?)", me, other.id, b, at);
+      // passing a post along: both of you must already be able to see it, so nothing reaches anyone new
+      const passed = body.post == null ? null : (await visiblePost(db, me, body.post)).id;
+      if (passed && !(await visiblePost(db, other.id, passed).catch(() => null))) throw new HttpError(400, `${other.name.split(" ")[0]} can't see that post, so it can't be sent to them.`);
+      const b = (photo || passed) && !String(body.body ?? "").trim() ? "" : text(body.body, MAX_POST, "A message"), at = Date.now();
+      const r = await run(db, "INSERT INTO messages (from_id, to_id, body, post_id, created_at) VALUES (?, ?, ?, ?, ?)", me, other.id, b, passed, at);
       if (photo) await run(db, "UPDATE photos SET message_id = ? WHERE id = ?", r.meta.last_row_id, photo);
-      return { id: r.meta.last_row_id, body: b, at, mine: true, ...(photo && { photo }) };
+      return { id: r.meta.last_row_id, body: b, at, mine: true, ...(photo && { photo }), ...(passed && { post: { id: passed } }) };
     }
     if (sub && method === "DELETE") { // only what you sent
       if (!(await first(db, "SELECT id FROM messages WHERE id = ? AND from_id = ? AND to_id = ?", Number(sub) || 0, me, other.id))) throw new HttpError(404, "That message isn't yours to delete.");

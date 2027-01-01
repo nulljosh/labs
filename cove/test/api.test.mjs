@@ -992,3 +992,25 @@ test("you can edit your own reply, and it says so", async () => {
   assert.equal(seen.body, "I'll bring bread");
   assert.equal(seen.edited, true);
 });
+
+test("a post can be passed to a friend in a message, only if they could already see it", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben"); await befriend(ben, cy, "ben", "cyrus");
+  const post = await ana("POST", "/posts", { body: "Garage sale Sunday, everything must go" });
+  assert.equal((await ben("POST", "/messages/cyrus", { post: post.id })).status, 400, "cy isn't ana's friend");
+  assert.equal((await cy("POST", "/messages/ben", { post: post.id })).status, 404, "cy can't see it to send it");
+  await befriend(ana, cy, "ana", "cyrus");
+  const sent = await ben("POST", "/messages/cyrus", { post: post.id });
+  assert.equal(sent.status, 200, "no words needed");
+  assert.equal((await cy("GET", "/messages")).threads[0].words, "A post");
+  const got = (await cy("GET", "/messages/ben")).messages[0];
+  assert.deepEqual(got.post, { id: post.id, author: { handle: "ana", name: "Ana Reyes" }, words: "Garage sale Sunday, everything must go" });
+  await ana("DELETE", "/friends/cyrus");
+  assert.equal((await cy("GET", "/messages/ben")).messages[0].post, null, "unfriended: the post is hidden again");
+  assert.ok(!JSON.stringify(await cy("GET", "/messages/ben")).includes("Garage"));
+  await befriend(ana, cy, "ana", "cyrus");
+  await ana("DELETE", `/posts/${post.id}`);
+  assert.equal((await cy("GET", "/messages/ben")).messages[0].post, null, "deleted: gone here too");
+  const plain = await ben("POST", "/messages/cyrus", { body: "never mind" });
+  assert.equal((await cy("GET", "/messages/ben")).messages.find((m) => m.id === plain.id).post, undefined);
+});
