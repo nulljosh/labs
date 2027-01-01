@@ -89,14 +89,14 @@ async function dress(db, me, rows, hidden = new Set()) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id), marks = ids.map(() => "?").join(",");
   const likes = (await all(db, `SELECT l.post_id, l.member_id, m.handle, m.name, m.face FROM likes l JOIN members m ON m.id = l.member_id WHERE l.post_id IN (${marks}) ORDER BY l.created_at`, ...ids)).filter((l) => !hidden.has(l.member_id));
-  const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
+  const replies = (await all(db, `SELECT c.id, c.post_id, c.author, c.body, c.created_at, c.edited_at, m.handle, m.name, m.face FROM comments c JOIN members m ON m.id = c.author WHERE c.post_id IN (${marks}) ORDER BY c.id`, ...ids)).filter((c) => !hidden.has(c.author));
   const photos = await all(db, `SELECT id, post_id FROM photos WHERE post_id IN (${marks}) ORDER BY position`, ...ids);
   const kept = new Set((await all(db, `SELECT post_id FROM saves WHERE member_id = ? AND post_id IN (${marks})`, me, ...ids)).map((x) => x.post_id));
   return rows.map((r) => ({
     id: r.id, body: r.body, at: r.created_at, ...(r.group_id && { group: { id: r.group_id, name: r.group_name } }), ...(r.close && { close: true }), ...(r.pinned && { pinned: true }), photos: photos.filter((x) => x.post_id === r.id).map((x) => x.id), ...(r.edited_at && { edited: true }), author: card(r), mine: r.author === me,
     liked: likes.some((l) => l.post_id === r.id && l.member_id === me), saved: kept.has(r.id),
     likedBy: likes.filter((l) => l.post_id === r.id).map(card),
-    replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, author: card(c), mine: c.author === me })),
+    replies: replies.filter((c) => c.post_id === r.id).map((c) => ({ id: c.id, body: c.body, at: c.created_at, ...(c.edited_at && { edited: true }), author: card(c), mine: c.author === me })),
   }));
 }
 
@@ -297,6 +297,12 @@ async function route(req, env, url) {
       const b = text(body.body, MAX_COMMENT, "A reply"), at = Date.now();
       const r = await run(db, "INSERT INTO comments (post_id, author, body, created_at) VALUES (?, ?, ?, ?)", post.id, me, b, at);
       return { id: r.meta.last_row_id, body: b, at, author: card(profile), mine: true };
+    }
+    if (sub === "replies" && subId && method === "PUT") { // only your own words, and it says it was edited
+      const b = text(body.body, MAX_COMMENT, "A reply");
+      const r = await run(db, "UPDATE comments SET body = ?, edited_at = ? WHERE id = ? AND post_id = ? AND author = ?", b, Date.now(), Number(subId) || 0, post.id, me);
+      if (!r.meta.changes) throw new HttpError(404, "That reply isn't yours to edit.");
+      return { id: Number(subId), body: b, edited: true };
     }
     if (sub === "replies" && subId && method === "DELETE") {
       // your own reply, or any reply on your own post

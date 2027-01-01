@@ -233,7 +233,14 @@ function postCard(p, redraw) {
     p.likedBy.length > 0 && h("p", { class: "likers" }, `${names(p.likedBy)} liked this`),
     h("div", { class: "replies" },
       p.replies.map((r) => h("div", { class: "reply" }, face(r.author, "small"),
-        h("div", { class: "bubble" }, h("a", { class: "who", href: `#/u/${r.author.handle}` }, r.author.name), rich(r.body)),
+        h("div", { class: "bubble" }, h("a", { class: "who", href: `#/u/${r.author.handle}` }, r.author.name), rich(r.body), r.edited && h("span", { class: "at" }, " \u00b7 edited")),
+        r.mine && h("button", { class: "link", "aria-label": "Edit reply", onclick: (e) => {
+          const box = h("input", { name: "body", value: r.body, maxlength: 1000, "aria-label": "Edit your reply" });
+          const row = e.target.closest(".reply");
+          const form = h("form", { class: "reply-box grow", onsubmit: act(async () => { if (!box.value.trim()) return; await api("PUT", `/posts/${p.id}/replies/${r.id}`, { body: box.value }); redraw(); }) },
+            box, h("button", { class: "btn quiet" }, "Save"), h("button", { class: "link", type: "button", onclick: redraw }, "Cancel"));
+          row.replaceChildren(form); box.focus();
+        } }, "Edit"),
         (r.mine || p.mine) && h("button", { class: "link", "aria-label": "Delete reply", onclick: act(async () => { await api("DELETE", `/posts/${p.id}/replies/${r.id}`); redraw(); }) }, "Delete"),
         !r.mine && reportLink({ kind: "reply", id: r.id }, slot))),
       replyBox));

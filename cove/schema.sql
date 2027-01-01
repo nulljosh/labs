@@ -51,7 +51,8 @@ CREATE TABLE IF NOT EXISTS comments (
   post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
   author TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
   body TEXT NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  edited_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id, id);
 -- A block hides two people from each other, both ways.
