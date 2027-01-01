@@ -5,20 +5,18 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import worker from "./src/worker.js";
 import { openDb } from "./test/d1.mjs";
-import { openBucket } from "./test/r2.mjs";
 
 const root = new URL("./site/", import.meta.url).pathname;
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const dbFile = process.env.COVE_DB ?? new URL("./.dev.db", import.meta.url).pathname;
 const env = {
   DB: openDb(dbFile),
-  PHOTOS: openBucket(`${dbFile}.photos`),
   DEV_AUTH: "1",
   STAFF: process.env.COVE_STAFF ?? "u-mod", // come in locally as "mod" to read reports
   AUTH_URL: "https://api.jaybulb.com",
   ASSETS: { async fetch(req) {
     const path = normalize(new URL(req.url).pathname).replace(/^(\.\.[/\\])+/, "");
-    const file = join(root, path === "/" ? "index.html" : path);
+    const file = join(root, path === "/" ? "index.html" : extname(path) ? path : `${path}.html`); // /privacy is privacy.html, as on Cloudflare
     try { return new Response(await readFile(file), { headers: { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" } }); }
     catch { return new Response("Not found", { status: 404 }); }
   } },
