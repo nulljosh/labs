@@ -1060,3 +1060,17 @@ test("the download covers your picks and lists, and still only your own words", 
   assert.doesNotMatch(JSON.stringify(out), /secret recipe/, "a saved post is not yours to take away");
   assert.ok(g.id);
 });
+
+test("where you live is yours to share, and only friends see it", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  assert.equal((await ana("PUT", "/me", { town: "x".repeat(61) })).status, 400);
+  assert.equal((await ana("PUT", "/me", { town: "  East   Vancouver " })).town, "East Vancouver");
+  assert.equal((await ana("GET", "/me")).town, "East Vancouver");
+  assert.equal((await ben("GET", "/members/ana")).town, "East Vancouver");
+  assert.equal((await cy("GET", "/members/ana")).town, undefined, "not a friend");
+  assert.equal((await ana("PUT", "/me", { name: "Ana R." })).town, "East Vancouver", "kept when not sent");
+  assert.equal((await ana("GET", "/me/export")).you.town, "East Vancouver");
+  assert.equal((await ana("PUT", "/me", { town: "" })).town, undefined);
+  assert.equal((await ben("GET", "/members/ana")).town, undefined);
+});

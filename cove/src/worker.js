@@ -2,7 +2,7 @@
 // RULES.md binds this file: only friends see posts, no counts of people, newest first.
 
 const HANDLE = /^[a-z0-9_]{3,20}$/;
-const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_NOTE = 500, PAGE = 30;
+const MAX_POST = 2000, MAX_COMMENT = 1000, MAX_NAME = 60, MAX_BIO = 300, MAX_TOWN = 60, MAX_NOTE = 500, PAGE = 30;
 const REASONS = ["cruelty", "minors", "private", "spam", "pretending", "other"];
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 // How much one person can do before Cove asks them to slow down.
@@ -161,13 +161,15 @@ async function route(req, env, url) {
   const profile = await first(db, "SELECT * FROM members WHERE id = ?", me);
 
   const staff = (env.STAFF || "").split(",").map((x) => x.trim()).filter(Boolean).includes(me);
-  if (top === "me" && !arg && method === "GET") return profile ? { ...card(profile), bio: profile.bio, ...(profile.birthday && { birthday: profile.birthday }), ...(staff && { staff: true }) } : { new: true };
+  if (top === "me" && !arg && method === "GET") return profile ? { ...card(profile), bio: profile.bio, ...(profile.town && { town: profile.town }), ...(profile.birthday && { birthday: profile.birthday }), ...(staff && { staff: true }) } : { new: true };
   if (top === "me" && !arg && method === "PUT") {
     const handle = String(body.handle ?? profile?.handle ?? "").trim().toLowerCase();
     if (!HANDLE.test(handle)) throw new HttpError(400, "A handle is 3 to 20 letters, numbers or underscores.");
     const name = text(body.name ?? profile?.name, MAX_NAME, "Your name");
     const bio = typeof body.bio === "string" ? body.bio.trim() : profile?.bio ?? "";
     if (bio.length > MAX_BIO) throw new HttpError(400, `Keep your bio under ${MAX_BIO} characters.`);
+    const town = typeof body.town === "string" ? body.town.trim().replace(/\s+/g, " ") : profile?.town ?? "";
+    if (town.length > MAX_TOWN) throw new HttpError(400, `Keep your town under ${MAX_TOWN} characters.`);
     const taken = await first(db, "SELECT id FROM members WHERE handle = ?", handle);
     if (taken && taken.id !== me) throw new HttpError(409, "Someone has that handle.");
     // a new picture has to be one you uploaded and haven't used; null takes the picture away
@@ -179,8 +181,8 @@ async function route(req, env, url) {
       face = body.face;
       if (face) await run(db, "UPDATE photos SET kind = 'face' WHERE id = ?", face);
     }
-    await run(db, "INSERT INTO members (id, handle, name, bio, face, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET handle = excluded.handle, name = excluded.name, bio = excluded.bio, face = excluded.face", me, handle, name, bio, face, Date.now());
-    return { handle, name, bio, ...(face && { face }) };
+    await run(db, "INSERT INTO members (id, handle, name, bio, town, face, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET handle = excluded.handle, name = excluded.name, bio = excluded.bio, town = excluded.town, face = excluded.face", me, handle, name, bio, town, face, Date.now());
+    return { handle, name, bio, ...(town && { town }), ...(face && { face }) };
   }
   if (!profile) throw new HttpError(409, "Pick a handle first.");
   if (profile.paused_until > Date.now() && method === "POST" && (top === "posts" || top === "friends" || top === "messages" || top === "groups" || top === "invites" || (top === "events" && !sub)))
@@ -220,7 +222,7 @@ async function route(req, env, url) {
     const shots = await all(db, "SELECT id, post_id FROM photos WHERE owner = ? AND post_id IS NOT NULL ORDER BY position", me);
     const asked = await all(db, "SELECT o.post_id, o.label FROM poll_options o JOIN posts p ON p.id = o.post_id WHERE p.author = ? ORDER BY o.position", me);
     return {
-      you: { handle: profile.handle, name: profile.name, bio: profile.bio, joined: profile.created_at },
+      you: { handle: profile.handle, name: profile.name, bio: profile.bio, ...(profile.town && { town: profile.town }), joined: profile.created_at },
       posts: mine.map((r) => ({ at: r.created_at, body: r.body, ...(r.group_name && { group: r.group_name }), ...(r.close && { close: true }), ...(r.pinned && { pinned: true }),
         ...(shots.some((x) => x.post_id === r.id) && { photos: shots.filter((x) => x.post_id === r.id).map((x) => x.id) }),
         ...(asked.some((o) => o.post_id === r.id) && { poll: asked.filter((o) => o.post_id === r.id).map((o) => o.label) }) })),
@@ -365,7 +367,7 @@ async function route(req, env, url) {
     const open = rel === "self" || rel === "friends";
     const rows = open ? await all(db, `${POSTS} WHERE p.author = ?2 AND p.group_id IS NULL AND (p.author = ?1 OR ${CLOSE_OK}) ORDER BY p.pinned DESC, p.id DESC LIMIT ${PAGE}`, me, m.id) : [];
     const muted = rel === "friends" && !!(await first(db, "SELECT 1 AS y FROM mutes WHERE owner = ? AND muted = ?", me, m.id));
-    return { ...card(m), bio: m.bio, ...(open && m.birthday && { birthday: m.birthday }), ...(muted && { muted: true }), relation: rel, posts: await dress(db, me, rows, hidden) };
+    return { ...card(m), bio: m.bio, ...(open && m.town && { town: m.town }), ...(open && m.birthday && { birthday: m.birthday }), ...(muted && { muted: true }), relation: rel, posts: await dress(db, me, rows, hidden) };
   }
 
   // Invite links. Handing someone your link is your yes; opening it and agreeing is theirs. One use, one week.
