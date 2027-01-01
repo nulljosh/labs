@@ -40,6 +40,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Fuller download: the file of everything you wrote now has your polls, picks, photos, groups and lists
 - [x] Where you live: an optional line on your page, seen only by friends
 - [x] Edit a message: fix the words of something you sent; it is marked edited
+- [x] Post page: News and passed-along posts open the post itself
 
 ## Before anyone real signs up
 - [ ] First deploy: D1, cove.jaybulb.com, own repo once the domain is live

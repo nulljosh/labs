@@ -284,6 +284,7 @@ async function route(req, env, url) {
   }
   if (top === "posts" && arg) {
     const post = await visiblePost(db, me, arg);
+    if (!sub && method === "GET") return (await dress(db, me, await all(db, `${POSTS} WHERE p.id = ?`, post.id), hidden))[0]; // one post on its own page, for whoever could already see it
     if (!sub && method === "DELETE") {
       if (post.author !== me) throw new HttpError(403, "Only the person who wrote it can delete it.");
       await dropPhotos(env, "post_id = ?", post.id);

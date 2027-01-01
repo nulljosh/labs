@@ -1087,3 +1087,16 @@ test("you can edit a message you sent, and it says so", async () => {
   assert.equal(got.edited, true);
   assert.equal((await ben("GET", "/messages")).threads[0].words, "See you at 7");
 });
+
+test("a post has its own page, for the same people who could already see it", async () => {
+  const { ana, ben, cy } = await three();
+  await befriend(ana, ben, "ana", "ben");
+  const post = await ana("POST", "/posts", { body: "Keys are under the blue pot" });
+  await ben("POST", `/posts/${post.id}/replies`, { body: "Got them" });
+  const seen = await ben("GET", `/posts/${post.id}`);
+  assert.equal(seen.body, "Keys are under the blue pot");
+  assert.deepEqual(seen.replies.map((r) => r.body), ["Got them"]);
+  assert.equal((await cy("GET", `/posts/${post.id}`)).status, 404);
+  assert.equal((await ben("GET", "/posts/99999")).status, 404);
+  assert.equal((await ana("GET", "/news")).items[0].post, post.id, "news points at the post");
+});
