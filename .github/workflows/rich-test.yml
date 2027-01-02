@@ -1,0 +1,56 @@
+name: rich Tests
+on:
+  push:
+    branches: [main]
+    paths: ["rich/**", ".github/workflows/rich-test.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["rich/**", ".github/workflows/rich-test.yml"]
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults: {run: {working-directory: rich/ios}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen, ready built
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xg.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP"; "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+      - name: Test
+        run: |
+          u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('iPhone')))")
+          echo "PHONE=$u" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus $u -b > /dev/null
+          xcodebuild test -project Rich.xcodeproj -scheme Rich -destination "platform=iOS Simulator,id=$u" -derivedDataPath dd CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|✘|failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
+          grep -E "✔|passed" build.log | tail -12
+      - name: Screenshots
+        run: |
+          mkdir -p out; id=com.heyitsmejosh.rich
+          xcrun simctl install $PHONE dd/Build/Products/Debug-iphonesimulator/Rich.app
+          xcrun simctl status_bar $PHONE override --time 9:41 --batteryState charged --batteryLevel 100
+          # A launch argument in <hex> is read as Data, so the app finds a saved book with no test code in it.
+          python3 - <<'PY'
+          import json
+          def book(name, on=(), **plan):
+              p = dict(income=4800, spending=3600, savings=15000, debt=4000, debtRate=20, growth=5, ownTarget=0) | plan
+              m = [("debt","Pay debt with savings","clearDebt",0),("raise","Get a 5% raise","earnMore",240),("roommate","Get a roommate","spendLess",600),("car","Sell a car","spendLess",500),("side","Take a small side job","earnMore",300),("cook","Eat out once less a week","spendLess",120),("subs","Cancel subscriptions","spendLess",40)]
+              b = dict(plan=p, moves=[dict(id=i, title=t, kind=k, amount=a, isOn=i in on) for i, t, k, a in m])
+              open(f"out/{name}.hex", "w").write("<" + json.dumps(b).encode().hex() + ">")
+          book("home"); book("trying", on=("roommate", "cook")); book("nodate", income=3500, savings=500, debt=0)
+          PY
+          snap() { xcrun simctl launch --terminate-running-process $PHONE $id "${@:2}"; sleep 7; xcrun simctl io $PHONE screenshot --type=jpeg "out/$1.jpg"; }
+          snap warm; snap first
+          for n in home trying nodate; do snap $n -book "$(cat out/$n.hex)"; done
+          xcrun simctl ui $PHONE appearance dark; snap trying-dark -book "$(cat out/trying.hex)"
+          xcrun simctl ui $PHONE content_size accessibility-extra-large; snap trying-large -book "$(cat out/trying.hex)"
+          rm out/*.hex out/warm.jpg
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: rich-shots, path: rich/ios/out, if-no-files-found: warn}
