@@ -5,6 +5,7 @@ import SwiftUI
 struct TopicsView: View {
     @State private var search = ""
     @ScaledMetric(relativeTo: .largeTitle) private var picture = 40
+    @ScaledMetric(relativeTo: .headline) private var tile = 150   // one column once the words get big
 
     private var found: [Tip] { Tip.matching(search) }
 
@@ -13,7 +14,7 @@ struct TopicsView: View {
             Group {
                 if search.isEmpty {
                     ScrollView {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: min(tile, 300)), spacing: 12)], spacing: 12) {
                             ForEach(Tip.Topic.allCases) { topic in
                                 NavigationLink(value: topic) {
                                     VStack(spacing: 12) {
