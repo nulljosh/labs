@@ -1,0 +1,28 @@
+name: Seymour tests
+on:
+  push:
+    branches: [main]
+    paths: ['seymour/ios/**', 'seymour/web/**', 'seymour/web.test.mjs', '.github/workflows/seymour-test.yml']
+  pull_request:
+    paths: ['seymour/ios/**', 'seymour/web/**', 'seymour/web.test.mjs', '.github/workflows/seymour-test.yml']
+permissions: {contents: read}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test seymour/web.test.mjs
+  test:
+    runs-on: macos-26
+    timeout-minutes: 20
+    defaults: {run: {working-directory: seymour/ios}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild test -project Seymour.xcodeproj -scheme Seymour -destination 'platform=macOS' CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+      - run: xcodebuild build -project Seymour.xcodeproj -scheme Seymour -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
