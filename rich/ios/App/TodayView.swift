@@ -25,7 +25,7 @@ struct TodayView: View {
                     .frame(maxWidth: .infinity)
                     .id("top")
                 }
-                .background(Color(.systemGroupedBackground))
+                .background(Color.page)
                 .safeAreaInset(edge: .bottom) {
                     TipBar(tip: tip) {
                         withAnimation(.easeIn(duration: reduceMotion ? 0.2 : 0.45)) { ahead += 1 }
@@ -35,16 +35,16 @@ struct TodayView: View {
                 }
             }
             .navigationTitle("Rich")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineTitle()
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigation) {
                     if ahead > 0 {
                         Button("Back to today", systemImage: "calendar") { withAnimation(.easeInOut(duration: 0.2)) { ahead = 0 } }
                     } else {
                         ReminderButton()
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .primaryAction) {
                     ShareLink(item: "\(tip.title). \(tip.line)\n\nhttps://rich.jaybulb.com")
                 }
             }
@@ -108,7 +108,7 @@ struct TipPage: View {
                         .font(.title3.weight(.medium))
                         .padding(16)
                         .frame(maxWidth: .infinity)
-                        .background(Color(.tertiarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+                        .background(Color.field, in: .rect(cornerRadius: 20))
                         .accessibilityLabel("Say: \(say)")
                 }
             }
@@ -117,7 +117,7 @@ struct TipPage: View {
             .frame(maxWidth: .infinity, minHeight: 360)
             .padding(24)
         }
-        .background(Color(.secondarySystemGroupedBackground))
+        .background(Color.card)
         .overlay(alignment: .topTrailing) {
             if notebook.tried.contains(tip.id) {
                 Image("Coin").resizable().frame(width: 72, height: 72).padding(.top, 88).padding(.trailing, 16)
@@ -144,30 +144,32 @@ struct TipBar: View {
             } label: {
                 Label("Tried it", systemImage: isTried ? "checkmark.circle.fill" : "circle")
                     // White on the dark-mode green is too faint to read.
-                    .foregroundStyle(Color(.systemBackground))
+                    .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 40)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .accessibilityAddTraits(isTried ? .isSelected : [])
-            if let tear { circle("Next tip", "arrow.down", action: tear) }
+            if let tear { circle("Next tip", "arrow.down", action: tear).keyboardShortcut(.downArrow) }
         }
         .font(.headline)
         .frame(maxWidth: 528)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(Color.page)
         .sensoryFeedback(.success, trigger: isTried) { _, now in now }
     }
 
     private func circle(_ label: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(label, systemImage: symbol, action: action)
             .labelStyle(.iconOnly)
+            .buttonStyle(.plain)
             .foregroundStyle(Color.accentColor)
             .frame(width: 52, height: 52)
-            .background(Color(.secondarySystemGroupedBackground), in: .circle)
+            .background(Color.card, in: .circle)
             .contentShape(.circle)
+            .help(label)
     }
 }
 

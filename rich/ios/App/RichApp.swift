@@ -5,6 +5,10 @@ struct RichApp: App {
     @State private var notebook = Notebook()
 
     var body: some Scene {
+        #if os(macOS)
+        Window("Rich", id: "main") { MacView().environment(notebook) }
+            .defaultSize(width: 900, height: 720)
+        #else
         WindowGroup {
             TabView {
                 TodayView().tabItem { Label("Today", systemImage: "calendar") }
@@ -13,5 +17,6 @@ struct RichApp: App {
             }
             .environment(notebook)
         }
+        #endif
     }
 }

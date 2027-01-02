@@ -47,6 +47,10 @@ struct Tip: Codable, Identifiable, Hashable {
         return tips
     }()
 
+    static func matching(_ words: String) -> [Tip] {
+        all.filter { "\($0.title) \($0.line) \($0.topic.name)".localizedStandardContains(words) }
+    }
+
     /// Everyone gets the same page on the same day. Stepping by 27 changes the topic daily and still visits all 64.
     static func on(_ date: Date, calendar: Calendar = .current) -> Tip {
         let first = calendar.date(from: DateComponents(year: 2027, month: 1, day: 1)) ?? date

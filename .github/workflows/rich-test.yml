@@ -43,6 +43,9 @@ jobs:
           kill -INT $film; wait $film || true
           [ $ok = 0 ]
           grep -E "✔|passed" build.log | tail -12
+      - name: Mac
+        run: |
+          xcodebuild test -project Rich.xcodeproj -scheme RichMac -destination "platform=macOS" -derivedDataPath ddmac -resultBundlePath mac.xcresult CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= > mac.log 2>&1 || { grep -E "error:|failed" mac.log | sort -u | head -30; tail -20 mac.log; exit 1; }
       - name: Dark, large text and iPad
         run: |
           id=com.heyitsmejosh.rich; app=dd/Build/Products/Debug-iphonesimulator/Rich.app
@@ -55,7 +58,7 @@ jobs:
           xcrun simctl install $u $app; snap $u ipad
       - name: Pictures from the walk
         if: always()
-        run: mkdir -p out/walk && xcrun xcresulttool export attachments --path test.xcresult --output-path out/walk
+        run: mkdir -p out/walk && xcrun xcresulttool export attachments --path test.xcresult --output-path out/walk; if [ -d mac.xcresult ]; then mkdir -p out/mac && xcrun xcresulttool export attachments --path mac.xcresult --output-path out/mac; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: rich-shots, path: rich/ios/out, if-no-files-found: warn}

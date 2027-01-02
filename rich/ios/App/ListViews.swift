@@ -1,13 +1,12 @@
 import SwiftUI
 
+#if os(iOS)
 /// Eight big tiles. Search finds any tip.
 struct TopicsView: View {
     @State private var search = ""
     @ScaledMetric(relativeTo: .largeTitle) private var picture = 40
 
-    private var found: [Tip] {
-        Tip.all.filter { "\($0.title) \($0.line) \($0.topic.name)".localizedStandardContains(search) }
-    }
+    private var found: [Tip] { Tip.matching(search) }
 
     var body: some View {
         NavigationStack {
@@ -29,20 +28,20 @@ struct TopicsView: View {
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity, minHeight: 128)
                                     .padding(8)
-                                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+                                    .background(Color.card, in: .rect(cornerRadius: 20))
                                 }
                             }
                         }
                         .padding(16)
                     }
-                    .background(Color(.systemGroupedBackground))
+                    .background(Color.page)
                 } else {
                     List(found) { TipRow(tip: $0) }
                         .overlay { if found.isEmpty { ContentUnavailableView.search(text: search) } }
                 }
             }
             .navigationTitle("Tips")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineTitle()
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
             .navigationDestination(for: Tip.Topic.self) { topic in
                 List(Tip.all.filter { $0.topic == topic }) { TipRow(tip: $0) }.navigationTitle(topic.name)
@@ -51,6 +50,7 @@ struct TopicsView: View {
         }
     }
 }
+#endif
 
 struct TipRow: View {
     let tip: Tip
@@ -83,10 +83,10 @@ struct TipDetail: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color.page)
         .safeAreaInset(edge: .bottom) { TipBar(tip: tip) }
         .toolbar { ShareLink(item: "\(tip.title). \(tip.line)\n\nhttps://rich.jaybulb.com") }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineTitle()
     }
 }
 
@@ -131,5 +131,4 @@ struct CoinsView: View {
     }
 }
 
-#Preview("Topics") { TopicsView().environment(Notebook()) }
 #Preview("Coins") { CoinsView().environment(Notebook()) }

@@ -17,7 +17,7 @@ struct ReminderButton: View {
         .labelStyle(.iconOnly)
         .task { await Reminder.refresh(isOn: isOn) }   // opening the app tops up the next 30 mornings
         .alert("Notifications are off", isPresented: $isBlocked) {
-            Button("Open Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+            Button("Open Settings") { openURL(.notificationSettings) }
             Button("Not now", role: .cancel) {}
         } message: {
             Text("Turn them on in Settings to get a tip at 9 every morning.")

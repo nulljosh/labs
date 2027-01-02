@@ -13,6 +13,6 @@ Each tip is a picture, a title and one line. Try it and a coin lands on the page
 Live at [rich.jaybulb.com](https://rich.jaybulb.com). Ideas, not financial advice.
 
 ## Build
-`cd ios && xcodegen && open Rich.xcodeproj`. iPhone and iPad, iOS 17 and up.
+`cd ios && xcodegen && open Rich.xcodeproj`. iPhone, iPad (iOS 17) and Mac (macOS 14).
 
 Site icons from [Lucide](https://lucide.dev), ISC license. Everything else MIT, 2026 Joshua Trommel.

@@ -13,7 +13,7 @@ h1, h2, h3 { font-weight: 600; text-wrap: balance; }
 .bar .brand { gap: var(--s2); margin-right: auto; font-weight: 600; font-size: 17px; }
 
 .hero { display: grid; grid-template-columns: 1fr 440px; gap: 64px; align-items: center; padding: 64px 0 96px; }
-h1 { font-size: clamp(44px, 6.4vw, 76px); line-height: 1.05; letter-spacing: -.025em; }
+h1 { font-size: clamp(40px, 6.4vw, 76px); line-height: 1.05; letter-spacing: -.025em; }
 .lead { margin-top: var(--s5); max-width: 440px; font-size: clamp(19px, 2vw, 22px); line-height: 1.4; color: var(--text-2); text-wrap: pretty; }
 
 /* The calendar is the icon: green binding, two rings, and a coin once you've tried the tip. */
