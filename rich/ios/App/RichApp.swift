@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct RichApp: App {
     @State private var book = Store.load()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -12,11 +13,13 @@ struct RichApp: App {
                 } else {
                     NumbersView(plan: book.plan, isFirstRun: true) { plan in
                         book.plan = plan
+                        book.updated = .now
                         book.addMissingStarters()
                     }
                 }
             }
             .onChange(of: book) { Store.save(book) }
+            .onChange(of: scenePhase, initial: true) { if scenePhase == .active { book.catchUp() } }
         }
     }
 }
@@ -46,5 +49,5 @@ extension Int {
         return DateComponentsFormatter.localizedString(from: parts, unitsStyle: .full) ?? ""
     }
 
-    var monthsFromNow: Date { Calendar.current.date(byAdding: .month, value: self, to: .now) ?? .now }
+    func months(from start: Date) -> Date { Calendar.current.date(byAdding: .month, value: self, to: start) ?? start }
 }

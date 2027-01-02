@@ -17,13 +17,16 @@ struct HomeView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 24) {
                         headline(before: before.months, after: after.months, trying: trying)
-                        WorthChart(before: trying ? before.worth : [], after: after.worth, target: book.tried.target)
+                        WorthChart(before: trying ? before.worth : [], after: after.worth, target: book.tried.target, start: book.updated)
                     }
                     .padding(.vertical, 8)
                 }
 
                 Section {
                     ForEach(book.shown) { row($0) }
+                    if book.shown.isEmpty {
+                        Button("Bring back the ideas", systemImage: "arrow.uturn.backward") { change { $0.addMissingStarters() } }
+                    }
                     Button("Add your own", systemImage: "plus") {
                         editingMove = Move(title: "", kind: .spendLess)
                     }
@@ -51,7 +54,7 @@ struct HomeView: View {
                 } header: {
                     Text("Your numbers")
                 } footer: {
-                    Text("An estimate in today's money, not financial advice. It assumes steady growth of \(book.plan.growth.formatted())% a year after inflation, and real markets go up and down.")
+                    Text("An estimate in today's money, not financial advice. It assumes steady growth of \(book.plan.growth.formatted())% a year after inflation, and real markets go up and down. Your savings move along with the plan each month, so edit them when they're off.")
                 }
             }
             .navigationTitle("How to Get Rich")
@@ -59,7 +62,7 @@ struct HomeView: View {
             .toolbar {
                 if let months = after.months, months > 0 {
                     ToolbarItem(placement: .topBarLeading) {
-                        ShareLink(item: "I'll be rich in \(months.monthsFromNow.formatted(.dateTime.month(.wide).year())).")
+                        ShareLink(item: "I'll be rich in \(months.months(from: book.updated).formatted(.dateTime.month(.wide).year())).")
                     }
                 }
                 ToolbarItem(placement: .primaryAction) {
@@ -68,11 +71,11 @@ struct HomeView: View {
             }
             .sheet(isPresented: $editingNumbers) {
                 NumbersView(plan: book.plan, isFirstRun: false) { plan in
-                    change { $0.plan = plan; $0.addMissingStarters() }
+                    change { $0.plan = plan; $0.updated = .now }
                 }
             }
             .sheet(item: $editingMove) { move in
-                MoveEditor(move: move) { saved in
+                MoveEditor(move: move, spending: book.plan.spending) { saved in
                     change { book in
                         if let i = book.moves.firstIndex(where: { $0.id == saved.id }) {
                             book.moves[i] = saved
@@ -98,7 +101,7 @@ struct HomeView: View {
                     Text("You already have what you need.").foregroundStyle(.secondary)
                 } else {
                     Text("You'll be rich in").foregroundStyle(.secondary)
-                    Text(after.monthsFromNow, format: .dateTime.month(.wide).year())
+                    Text(after.months(from: book.updated), format: .dateTime.month(.wide).year())
                         .font(.largeTitle.bold())
                         .contentTransition(.numericText())
                     Text("\(after.asYearsAndMonths) from now").foregroundStyle(.secondary)
@@ -110,13 +113,18 @@ struct HomeView: View {
                 }
             } else {
                 Text("No date yet").font(.largeTitle.bold())
-                Text(book.tried.income <= book.tried.spending
-                     ? "You spend everything you make. Free up a little each month and a date shows up here."
-                     : "It's more than 100 years away. Try a few changes below.")
-                    .foregroundStyle(.secondary)
+                Text(noDateReason).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var noDateReason: String {
+        if book.tried.spending <= 0 { return "That cuts more than you spend. Switch one off." }
+        if book.tried.income <= book.tried.spending {
+            return "You spend everything you make. Free up a little each month and a date shows up here."
+        }
+        return "It's more than 100 years away. Try a few changes below."
     }
 
     private func row(_ move: Move) -> some View {
@@ -179,11 +187,12 @@ struct WorthChart: View {
     let before: [Double]
     let after: [Double]
     let target: Double
+    let start: Date
 
     private struct Point: Identifiable {
         let id: Int
         let worth: Double
-        var date: Date { id.monthsFromNow }
+        let date: Date
     }
 
     /// About 60 points is plenty for a smooth line. Paths with no end stop at 40 years.
@@ -191,7 +200,7 @@ struct WorthChart: View {
         let last = worth.count > 1200 ? 480 : worth.count - 1
         guard last >= 0 else { return [] }
         let step = max(1, last / 60)
-        return (Array(stride(from: 0, to: last, by: step)) + [last]).map { Point(id: $0, worth: worth[$0]) }
+        return (Array(stride(from: 0, to: last, by: step)) + [last]).map { Point(id: $0, worth: worth[$0], date: $0.months(from: start)) }
     }
 
     var body: some View {

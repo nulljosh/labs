@@ -74,8 +74,10 @@ struct NumbersView: View {
 
 struct MoveEditor: View {
     @State var move: Move
+    let spending: Double
     let save: (Move) -> Void
     @Environment(\.dismiss) private var dismiss
+    private var tooBig: Bool { move.kind == .spendLess && move.amount >= spending }
 
     var body: some View {
         NavigationStack {
@@ -86,7 +88,11 @@ struct MoveEditor: View {
                     Text("Make more").tag(Move.Kind.earnMore)
                 }
                 .pickerStyle(.segmented)
-                MoneyField("Each month", value: $move.amount)
+                Section {
+                    MoneyField("Each month", value: $move.amount)
+                } footer: {
+                    if tooBig { Text("That's as much as you spend now. Try a smaller amount.") }
+                }
             }
             .navigationTitle("Change")
             .navigationBarTitleDisplayMode(.inline)
@@ -94,7 +100,7 @@ struct MoveEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save(move); dismiss() }
-                        .disabled(move.amount <= 0 || move.title.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(move.amount <= 0 || tooBig || move.title.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
         }

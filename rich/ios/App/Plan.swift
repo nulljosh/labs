@@ -21,26 +21,27 @@ struct Plan: Codable, Equatable {
 
     // ponytail: one flat growth rate and no tax on gains. Add a range if people ask how sure the date is.
     func forecast(limit: Int = 1200) -> Forecast {
-        let grow = pow(1 + growth / 100, 1.0 / 12)
-        let interest = 1 + debtRate / 100 / 12
-        var savings = savings, debt = debt
+        var plan = self
         var worth = [savings - debt]
         guard target > 0 else { return Forecast(months: nil, worth: worth) }
 
-        while savings - debt < target {
+        while plan.savings - plan.debt < target {
             guard worth.count <= limit else { return Forecast(months: nil, worth: worth) }
-            savings *= grow
-            debt *= interest
-            var spare = income - spending
-            // Whatever is left each month clears debt first, then gets saved.
-            let paid = min(max(spare, 0), debt)
-            debt -= paid
-            spare -= paid
-            savings += spare
-            worth.append(savings - debt)
-            if savings < 0 { return Forecast(months: nil, worth: worth) }
+            plan.passMonth()
+            worth.append(plan.savings - plan.debt)
+            if plan.savings < 0 { return Forecast(months: nil, worth: worth) }
         }
         return Forecast(months: worth.count - 1, worth: worth)
+    }
+
+    /// Whatever is left each month clears debt first, then gets saved.
+    mutating func passMonth() {
+        savings *= pow(1 + growth / 100, 1.0 / 12)
+        debt *= 1 + debtRate / 100 / 12
+        let spare = income - spending
+        let paid = min(max(spare, 0), debt)
+        debt -= paid
+        savings += spare - paid
     }
 
     func applying(_ moves: [Move]) -> Plan {
@@ -71,10 +72,10 @@ struct Move: Codable, Identifiable, Equatable {
         return plan
     }
 
-    /// Leaves out moves that make no sense for this plan, like cutting most of what someone lives on.
+    /// Nobody can cut more than they spend, or pay off debt they don't have.
     func fits(_ plan: Plan) -> Bool {
         switch kind {
-        case .spendLess: amount <= plan.spending * 0.4
+        case .spendLess: amount < plan.spending
         case .earnMore: true
         case .clearDebt: plan.debt > 0 && plan.savings > 0
         }
@@ -90,6 +91,8 @@ struct Move: Codable, Identifiable, Equatable {
             Move(id: "cook", title: "Eat out once less a week", kind: .spendLess, amount: 120),
             Move(id: "subs", title: "Cancel subscriptions", kind: .spendLess, amount: 40),
         ]
+        // Don't suggest cutting most of what someone lives on. Their own moves can be any size.
+        .filter { $0.kind != .spendLess || $0.amount <= plan.spending * 0.4 }
     }
 }
 
@@ -97,6 +100,7 @@ struct Move: Codable, Identifiable, Equatable {
 struct Book: Codable, Equatable {
     var plan = Plan()
     var moves: [Move] = []
+    var updated = Date.now   // the day the numbers in `plan` are true for
 
     var tried: Plan { plan.applying(moves.filter { $0.fits(plan) }) }
 
@@ -123,6 +127,16 @@ struct Book: Codable, Equatable {
         let done = Set(moves.filter { $0.isOn && $0.fits(plan) }.map(\.id))
         plan = tried
         moves.removeAll { done.contains($0.id) }
+    }
+
+    /// Moves the numbers along by the whole months that have gone by, so the date holds still instead of slipping a
+    /// day for every day the app isn't opened.
+    mutating func catchUp(to now: Date = .now) {
+        let months = Calendar.current.dateComponents([.month], from: updated, to: now).month ?? 0
+        guard plan.isReady, months > 0 else { return }
+        for _ in 0..<min(months, 1200) { plan.passMonth() }
+        plan.savings = max(0, plan.savings)
+        updated = Calendar.current.date(byAdding: .month, value: months, to: updated) ?? now
     }
 
     mutating func addMissingStarters() {
