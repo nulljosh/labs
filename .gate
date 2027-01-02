@@ -1,7 +1,7 @@
 # Runs before every push (dotfiles/git/hooks/pre-push). The slow half stays in CI.
 # Only the folders this push changes are tested.
 changed=$(git diff --name-only origin/main...HEAD | cut -d/ -f1 | sort -u)
-changed() { grep -qx "$1" <<<"$changed" && echo "== $1"; }
+changed() { [ -d "$1" ] && grep -qx "$1" <<<"$changed" && echo "== $1"; }
 if changed bagholder; then (cd bagholder
   node --test
 ); fi
@@ -26,6 +26,10 @@ if changed homeqi; then (cd homeqi
 if changed numen; then (cd numen
   [ -d node_modules ] || npm ci --silent --no-audit --no-fund --ignore-scripts
   npm test
+); fi
+if changed rich; then (cd rich
+  node --test test.mjs
+  cmp brand/tokens.css web/tokens.css
 ); fi
 if changed seymour; then (cd seymour
   node --test web.test.mjs
