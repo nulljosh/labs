@@ -6,7 +6,7 @@ Planets and Moon: NASA. Sun SDO 2010-08-19, Mercury PIA11364, Venus PIA00104, Ma
 Saturn PIA11141, Uranus PIA18182, Neptune PIA01492, Pluto PIA19952, Moon PIA14011."""
 import json, os, subprocess, sys, tempfile
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 Image.MAX_IMAGE_PIXELS = None
 
@@ -21,6 +21,23 @@ VIRGO = [
     [(45, 16.5), (47.5, 20), (51, 24), (56, 25.5), (62, 26), (62, 28), (52, 27.5), (44, 30), (36, 31), (28, 30.5), (32, 26.5), (38, 22), (42, 18)],
     [(67, 51), (77, 50), (74, 54), (69, 58.5), (65.5, 65), (60, 72), (56.5, 76), (52, 80), (50, 79), (50, 74.5), (57.5, 70.5), (59.5, 64), (63, 57)], # arm
     [(55.5, 68.5), (56.5, 69.5), (53, 76), (48, 82), (45, 87), (42, 89.5), (38, 87.5), (32.5, 82.5), (33, 80), (39, 77.5), (45, 77), (50, 73.5)]] # wheat
+
+# Neighbours and loose paper the lift brings along, in percent of the lifted figure.
+TRIM = {
+    'aries': [[(20, 0), (60, 0), (57, 25), (47, 27.8), (40, 26.5), (36, 26), (32.5, 25.6), (30, 26.2), (20, 26.2)]], # the fly, Musca Borealis
+    'aquarius': [[(20, 91), (45, 91), (50, 94.5), (52.3, 96.5), (54.5, 98.5), (56.5, 99), (64, 98.4), (64, 100), (20, 100)]], # Piscis Australis
+    'pisces': [
+        [(45, 28), (41.5, 31.5), (40.2, 33), (38.5, 36), (36.7, 38.2), (34.2, 41.2), (30.6, 43.5), (28.9, 43.8), (28.1, 46.3), (28.3, 50), (28.7, 54.8), (31.4, 56.4), (33.8, 60.6), (34.4, 64.6), (33.2, 67), (31.8, 65.4), (26.5, 65), (22, 66), (22, 80), (25.4, 80.5), (25.6, 78.5), (24.7, 76.5), (25.6, 74.6), (26.8, 74.3), (31.2, 75), (39.9, 75.8), (42.8, 77.9), (50, 77.7), (52.5, 75), (54, 72.7), (57, 71.2), (57.4, 69.4), (59.2, 66.6), (61.6, 66.2), (64, 66), (65, 67.8), (63.3, 69.9), (63.5, 71.8), (65.7, 72.3), (66.1, 76), (68.8, 78.4), (70.7, 78.3), (71.2, 77.6), (75.4, 76.4), (79.3, 75.8), (84, 77.6), (88.5, 79), (89, 80.3), (94.4, 81.4), (97, 76), (94, 70), (70, 60), (57, 25)],
+        [(19.5, 38.5), (19, 41), (17.4, 47), (16.5, 51), (14.8, 54.8), (13.8, 57.5), (10, 58), (10, 45), (15, 38.5)],
+        [(20.9, 42.5), (19.9, 45.5), (19.2, 50), (18, 53.6), (23, 53.6), (22.2, 50), (21.2, 45.5)]]}
+
+def trim(im, n):
+    cut = Image.new('L', im.size, 255); d = ImageDraw.Draw(cut)
+    for part in TRIM.get(n, []): d.polygon([(x * im.width / 100, y * im.height / 100) for x, y in part], fill=0)
+    im.putalpha(ImageChops.multiply(im.getchannel('A'), cut.filter(ImageFilter.GaussianBlur(1))))
+    return box(im)
+
+def box(im): return im.crop(im.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox())
 
 def find(n):
     return next(p for p in (f'{src}/hi-{n}.jpg', f'{src}/{n}.jpg') if os.path.exists(p) and os.path.getsize(p) > 1000)
@@ -51,12 +68,13 @@ def sign(n):
         m = np.maximum(m * (m > .5), np.asarray(t.filter(ImageFilter.GaussianBlur(1)), float) / 255)
     solid = m > .5
     lab, k = nd.label(solid); sizes = nd.sum(solid, lab, range(1, k + 1)); keep = np.isin(lab, 1 + np.where(sizes > sizes.max() * .03)[0])
-    m = m * nd.binary_dilation(keep, iterations=3)
+    e = max(1, round(max(im.size) / 700)) # edge work in paper widths, not pixels
+    m = m * nd.binary_dilation(keep, iterations=3 * e)
     # Pull the edge in a hair so no paper shows.
-    m = nd.gaussian_filter(nd.grey_erosion(m, size=(3, 3)), .8)
+    m = nd.gaussian_filter(nd.grey_erosion(m, size=(2 * e + 1, 2 * e + 1)), .8 * e)
     rgb = np.clip((a ** 1.12) * 1.04, 0, 1)
     out = Image.fromarray((np.dstack([rgb, np.clip(m, 0, 1)]) * 255).astype('uint8'), 'RGBA')
-    return out.crop(out.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox()), 1100
+    return trim(box(out), n), 1100
 
 def planet(n):
     im = Image.open(find(n)).convert('RGB')
@@ -66,7 +84,7 @@ def planet(n):
         al = np.clip((lum - .03) / .10, 0, 1); lab, k = nd.label(nd.binary_closing(al > .3, iterations=4))
         al = al * nd.binary_dilation(lab == 1 + np.argmax(nd.sum(al > .3, lab, range(1, k + 1))), iterations=2)
         out = Image.fromarray((np.dstack([np.clip(a * 1.15, 0, 1), al]) * 255).astype('uint8'), 'RGBA')
-        return out.crop(out.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox()), 900
+        return box(out), 900
     b = lum > {'sun': .5, 'moon': .1}.get(n, .09); lab, k = nd.label(b); b = lab == 1 + np.argmax(nd.sum(b, lab, range(1, k + 1)))
     b = nd.binary_fill_holes(b); ys, xs = np.where(b); cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
     w, h = xs.max() - xs.min(), ys.max() - ys.min(); r = max(w, h) / 2
