@@ -1,0 +1,81 @@
+name: rich Tests
+on:
+  push:
+    branches: [main]
+    paths: ["rich/**", ".github/workflows/rich-test.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["rich/**", ".github/workflows/rich-test.yml"]
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {contents: read}
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test rich/test.mjs && cmp rich/brand/tokens.css rich/web/tokens.css
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults: {run: {working-directory: rich/ios}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen, ready built
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xg.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP"; "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+      - name: Test
+        run: |
+          u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('iPhone')))")
+          echo "PHONE=$u" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus $u -b > /dev/null
+          run() { xcodebuild "$@" -project Rich.xcodeproj -scheme Rich -destination "platform=iOS Simulator,id=$u" -derivedDataPath dd CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|✘|failed" build.log | sort -u | head -30; tail -20 build.log; return 1; }; }
+          run build-for-testing
+          mkdir -p out; xcrun simctl status_bar $u override --time 9:41 --batteryState charged --batteryLevel 100
+          # Film the walk-through. Stopping with INT lets simctl finish the file.
+          xcrun simctl io $u recordVideo --codec h264 --force out/walk.mp4 & film=$!
+          ok=0; run test-without-building -resultBundlePath test.xcresult || ok=1
+          kill -INT $film; wait $film || true
+          [ $ok = 0 ]
+          grep -E "✔|passed" build.log | tail -12
+      - name: Dark, large text and iPad
+        if: always()
+        run: |
+          id=com.heyitsmejosh.rich; app=dd/Build/Products/Debug-iphonesimulator/Rich.app
+          snap() { xcrun simctl launch --terminate-running-process $1 $id > /dev/null; sleep 7; xcrun simctl io $1 screenshot --type=jpeg "out/$2.jpg"; }
+          xcrun simctl install $PHONE $app
+          xcrun simctl ui $PHONE appearance dark; snap $PHONE dark
+          xcrun simctl ui $PHONE content_size accessibility-extra-large; snap $PHONE large
+          u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('iPad')))")
+          xcrun simctl bootstatus $u -b > /dev/null
+          xcrun simctl install $u $app; snap $u ipad
+      - name: Pictures from the walk
+        if: always()
+        run: mkdir -p out/walk && xcrun xcresulttool export attachments --path test.xcresult --output-path out/walk
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: rich-shots, path: rich/ios/out, if-no-files-found: warn}
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults: {run: {working-directory: rich/ios}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen, ready built
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xg.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP"; "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+      - name: Walk through the Mac app
+        run: |
+          xcodebuild test -project Rich.xcodeproj -scheme RichMac -destination "platform=macOS" -derivedDataPath dd -resultBundlePath mac.xcresult CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= > mac.log 2>&1 || { grep -E "error:|failed" mac.log | sort -u | head -30; tail -20 mac.log; exit 1; }
+      - if: always()
+        run: mkdir -p mac && xcrun xcresulttool export attachments --path mac.xcresult --output-path mac
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: rich-mac, path: rich/ios/mac, if-no-files-found: warn}

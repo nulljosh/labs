@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Rich. A money tip a day.</title>
+<meta name="description" content="A money tip for every day, on a calendar you tear pages off. Flips, quick cash, deals and traps to skip. No account.">
+<meta property="og:title" content="Rich. A money tip a day.">
+<meta property="og:description" content="A money tip for every day. Flips, quick cash, deals and traps to skip.">
+<meta property="og:image" content="https://rich.jaybulb.com/og.png?v=4">
+<meta property="og:url" content="https://rich.jaybulb.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://rich.jaybulb.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<nav class="bar" aria-label="Main">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28">Rich</a>
+  <a class="link" href="#tips">Tips</a>
+  <a class="link" href="#iphone">iPhone</a>
+  <a class="link" href="#faq">Questions</a>
+</nav>
+<main id="top">
+<header class="hero wrap">
+  <div>
+    <h1>Get rich.<br>One page a day.</h1>
+    <p class="lead">Read it. Try it. Tear it off.</p>
+  </div>
+  <section class="cal" aria-label="Today's tip">
+    <article class="sheet" id="page">
+      <div class="band"><i class="hook" aria-hidden="true"></i><i class="hook" aria-hidden="true"></i><p id="day">&nbsp;</p></div>
+      <div class="tip" id="tip" aria-live="polite"><noscript>Turn on JavaScript to see today's tip.</noscript></div>
+      <img class="coin" src="coin.svg" alt="Tried" width="88" height="88">
+    </article>
+    <div class="acts">
+      <button class="round" id="back" type="button" aria-label="Back to today" disabled><svg class="icon" aria-hidden="true"><use href="icons.svg#undo-2"/></svg></button>
+      <button class="pill" id="try" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#circle-check"/></svg>Tried it</button>
+      <button class="round" id="tear" type="button" aria-label="Tear it off"><svg class="icon" aria-hidden="true"><use href="icons.svg#arrow-down"/></svg></button>
+    </div>
+  </section>
+</header>
+
+<section class="sec alt" id="tips">
+  <div class="wrap narrow">
+    <h2 class="big">64 ways in.</h2>
+    <div id="topics" role="group" aria-label="Topics"></div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section class="sec" id="iphone">
+  <div class="wrap">
+    <h2 class="big">Keep it in your pocket.</h2>
+    <p class="intro">Coming to iPhone, iPad and Mac.</p>
+    <div class="shots">
+      <figure><img src="shots/today.webp" alt="Today's page in the app, with a coin on it" width="603" height="1311" loading="lazy"></figure>
+      <figure><img src="shots/topics.webp" alt="The eight topics in the app" width="603" height="1311" loading="lazy"></figure>
+      <figure><img src="shots/tip.webp" alt="One tip in the app, with a line to say" width="603" height="1311" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="faq">
+  <div class="wrap narrow">
+    <h2 class="big">Questions.</h2>
+    <details><summary>Will this make me rich?</summary><div><p>Nobody can promise that. Run from anyone who does.</p></div></details>
+    <details><summary>Is it financial advice?</summary><div><p>No, they're ideas. Check the rules where you live, and ask a professional before anything big.</p></div></details>
+    <details><summary>Who sees my coins?</summary><div><p>Only you. They stay on your device, and there's no account.</p></div></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2 class="big">A coin for every try.</h2>
+    <div id="piles" aria-hidden="true"></div>
+    <p id="count" aria-live="polite"></p>
+    <nav aria-label="Footer"><a href="https://github.com/nulljosh/labs/tree/main/rich">Source</a><a href="/privacy">Privacy</a><a href="mailto:info@jaybulb.com?subject=Rich">Feedback</a><a href="https://jaybulb.com">More apps</a></nav>
+    <p class="legal">&copy; 2027 Joshua Trommel. MIT License.</p>
+  </div>
+</footer>
+</body>
+</html>

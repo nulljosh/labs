@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rich.jaybulb.com/sitemap.xml
