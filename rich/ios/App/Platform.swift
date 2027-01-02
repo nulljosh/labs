@@ -53,9 +53,9 @@ struct MacView: View {
                     ForEach(Tip.Topic.allCases) { Label($0.name, systemImage: $0.symbol).tag(Place.topic($0)) }
                 }
             }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 210)
             .searchable(text: $search, placement: .sidebar)
             .onChange(of: place) { search = "" }
+            .navigationSplitViewColumnWidth(min: 210, ideal: 220)   // wide enough for "Get properly rich"
         } detail: {
             if !search.isEmpty {
                 TipList(title: "Search", tips: Tip.matching(search))
@@ -67,7 +67,7 @@ struct MacView: View {
                 }
             }
         }
-        .frame(minWidth: 680, minHeight: 620)
+        .frame(minWidth: 720, minHeight: 620)
     }
 }
 

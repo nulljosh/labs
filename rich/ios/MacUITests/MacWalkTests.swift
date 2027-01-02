@@ -26,7 +26,7 @@ import XCTest
         snap("mac-3-next-page")
         app.buttons["Save"].firstMatch.click()
         app.staticTexts["Deals"].firstMatch.click()
-        let tip = app.staticTexts["Ask for the cash price"]
+        let tip = app.buttons["Ask for the cash price"]   // a row is a button on the Mac
         XCTAssertTrue(tip.waitForExistence(timeout: 5))
         snap("mac-4-deals")
         tip.click()

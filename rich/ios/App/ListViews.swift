@@ -105,6 +105,8 @@ struct TipDetail: View {
 struct CoinsView: View {
     @Environment(Notebook.self) private var notebook
     private let columns = [GridItem(.adaptive(minimum: 44), spacing: 8)]
+    private let smallPrint = Text("Ideas, not financial advice. [Privacy](https://rich.jaybulb.com/privacy)")
+    private var isEmpty: Bool { notebook.tried.isEmpty && notebook.saved.isEmpty }
 
     var body: some View {
         NavigationStack {
@@ -125,14 +127,16 @@ struct CoinsView: View {
                 if !notebook.tried.isEmpty {
                     Section("Tried") { ForEach(notebook.tips(notebook.tried)) { TipRow(tip: $0) } }
                 }
-                Section {} footer: { Text("Ideas, not financial advice. [Privacy](https://rich.jaybulb.com/privacy)") }
+                if !isEmpty { Section {} footer: { smallPrint } }
             }
             .overlay {
-                if notebook.tried.isEmpty && notebook.saved.isEmpty {
+                if isEmpty {
                     ContentUnavailableView {
                         Label { Text("No coins yet") } icon: { Image("Coin").resizable().frame(width: 96, height: 96) }
                     } description: {
                         Text("Try a tip to get one.")
+                    } actions: {
+                        smallPrint.font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }

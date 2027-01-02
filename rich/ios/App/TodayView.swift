@@ -76,6 +76,7 @@ struct TipPage: View {
     let tip: Tip
     var date: Date?
     @Environment(Notebook.self) private var notebook
+    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .largeTitle) private var picture = 88
 
     var body: some View {
@@ -116,15 +117,16 @@ struct TipPage: View {
             .fixedSize(horizontal: false, vertical: true)   // never cut a tip short
             .frame(maxWidth: .infinity, minHeight: 360)
             .padding(24)
-        }
-        .background(Color.card)
-        .overlay(alignment: .topTrailing) {
-            if notebook.tried.contains(tip.id) {
-                Image("Coin").resizable().frame(width: 72, height: 72).padding(.top, 88).padding(.trailing, 16)
-                    .accessibilityLabel("Tried")
-                    .transition(.scale(scale: 1.8).combined(with: .opacity))
+            .overlay(alignment: .topTrailing) {
+                if notebook.tried.contains(tip.id) {
+                    Image("Coin").resizable().frame(width: 72, height: 72)
+                        .offset(x: -16, y: textSize.isAccessibilitySize ? 8 : -18)   // never over a big date
+                        .accessibilityLabel("Tried")
+                        .transition(.scale(scale: 1.8).combined(with: .opacity))
+                }
             }
         }
+        .background(Color.card)
         .clipShape(.rect(cornerRadius: 28))
     }
 }
@@ -134,6 +136,8 @@ struct TipBar: View {
     let tip: Tip
     var tear: (() -> Void)?
     @Environment(Notebook.self) private var notebook
+    @Environment(\.dynamicTypeSize) private var textSize
+    @ScaledMetric(relativeTo: .headline) private var round = 52
 
     var body: some View {
         let isTried = notebook.tried.contains(tip.id), isSaved = notebook.saved.contains(tip.id)
@@ -142,13 +146,22 @@ struct TipBar: View {
             Button {
                 withAnimation(.easeOut(duration: 0.2)) { notebook.toggleTried(tip) }
             } label: {
-                Label("Tried it", systemImage: isTried ? "checkmark.circle.fill" : "circle")
+                Group {
+                    if !textSize.isAccessibilitySize {
+                        Label("Tried it", systemImage: isTried ? "checkmark.circle.fill" : "circle")
+                    } else if isTried {   // no room for both at the biggest sizes
+                        Image(systemName: "checkmark")
+                    } else {
+                        Text("Tried it").lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                }
                     // White on the dark-mode green is too faint to read.
                     .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 40)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
+            .accessibilityLabel("Tried it")
             .accessibilityAddTraits(isTried ? .isSelected : [])
             if let tear { circle("Next tip", "arrow.down", action: tear).keyboardShortcut(.downArrow) }
         }
@@ -166,7 +179,7 @@ struct TipBar: View {
             .labelStyle(.iconOnly)
             .buttonStyle(.plain)
             .foregroundStyle(Color.accentColor)
-            .frame(width: 52, height: 52)
+            .frame(width: min(round, 80), height: min(round, 80))
             .background(Color.card, in: .circle)
             .contentShape(.circle)
             .help(label)

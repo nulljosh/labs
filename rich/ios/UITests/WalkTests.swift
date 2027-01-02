@@ -61,13 +61,16 @@ import XCTest
     }
 
     func testLargeText() throws {
-        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launchArguments = ["-tried", "()", "-saved", "()", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         for tab in ["Today", "Tips", "Coins"] {
             XCTAssertTrue(app.tabBars.buttons[tab].waitForExistence(timeout: 30))
             app.tabBars.buttons[tab].tap()
             snap("large-\(tab)")
         }
+        app.tabBars.buttons["Today"].tap()
+        app.buttons["Tried it"].tap()
+        snap("large-tried")
     }
 
     func testAccessibilityAudit() throws {
