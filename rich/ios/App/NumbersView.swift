@@ -13,12 +13,12 @@ struct NumbersView: View {
                 if isFirstRun {
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
+                            Image("Coin").resizable().frame(width: 64, height: 64).accessibilityHidden(true)
                             Text("When will you be rich?").font(.largeTitle.bold())
                             Text("Put in your numbers to get a date. Then see what brings it closer.")
                                 .foregroundStyle(.secondary)
                         }
                         .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
                     }
                 }
                 Section("Each month") {
@@ -26,8 +26,8 @@ struct NumbersView: View {
                     MoneyField("You spend", value: $plan.spending)
                 }
                 Section("Right now") {
-                    MoneyField("Savings and investments", value: $plan.savings)
-                    MoneyField("Debt", value: $plan.debt)
+                    MoneyField("You have saved", value: $plan.savings)
+                    MoneyField("You owe", value: $plan.debt)
                     if plan.debt > 0 {
                         Stepper("Debt interest: \(plan.debtRate.formatted())%", value: $plan.debtRate, in: 0...40, step: 0.5)
                     }
@@ -45,7 +45,9 @@ struct NumbersView: View {
                 Section {
                     if isFirstRun {
                         Button { save(plan) } label: {
-                            Text("Show my date").font(.headline).frame(maxWidth: .infinity, minHeight: 36)
+                            Text("Show my date").font(.headline)
+                                // White on the dark-mode green is too faint to read.
+                                .foregroundStyle(plan.isReady ? Color(.systemBackground) : .secondary).frame(maxWidth: .infinity, minHeight: 36)
                         }
                         .buttonStyle(.borderedProminent)
                         .buttonBorderShape(.capsule)
@@ -61,6 +63,7 @@ struct NumbersView: View {
             .navigationTitle(isFirstRun ? "" : "Your numbers")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                DoneKey()
                 if !isFirstRun {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
@@ -97,6 +100,7 @@ struct MoveEditor: View {
             .navigationTitle("Change")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                DoneKey()
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save(move); dismiss() }
@@ -105,6 +109,18 @@ struct MoveEditor: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+/// The number pad has no return key, so give it a way to go away.
+struct DoneKey: ToolbarContent {
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .keyboard) {
+            Spacer()
+            Button("Done") {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            }
+        }
     }
 }
 

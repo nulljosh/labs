@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 @testable import Rich
 
 struct PlanTests {
@@ -59,6 +60,11 @@ struct PlanTests {
         let same = book
         book.catchUp(to: book.updated)
         #expect(book == same)
+    }
+
+    /// "1" in a colour file means 1 out of 255, which once made everything green invisible.
+    @Test(arguments: ["AccentColor", "BandTop", "BandBottom"]) func coloursAreSolid(_ name: String) {
+        #expect(UIColor(named: name)?.cgColor.alpha == 1)
     }
 
     @Test func aBigMoveOfYourOwnStaysInTheList() {

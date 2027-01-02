@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>How to Get Rich. When will you be rich?</title>
+<meta name="description" content="Put in four numbers and get the month you'll be rich. Then see what brings it closer. No account.">
+<meta property="og:title" content="When will you be rich?">
+<meta property="og:description" content="Put in four numbers and get a month. Then see what brings it closer.">
+<meta property="og:image" content="https://rich.jaybulb.com/og.png">
+<meta property="og:url" content="https://rich.jaybulb.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://rich.jaybulb.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<nav class="bar" aria-label="Main">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28">How to Get Rich</a>
+  <span id="pin" aria-hidden="true"></span>
+  <a class="link" href="#how">How it works</a>
+  <a class="link" href="#iphone">iPhone</a>
+  <a class="link" href="#faq">Questions</a>
+</nav>
+<main id="top">
+<header class="hero wrap">
+  <h1>When will you be rich?</h1>
+  <p class="lead">Put in four numbers and get a month. Then see what brings it closer.</p>
+</header>
+
+<section class="cal" aria-label="Work out your date">
+  <div class="band">
+    <i class="hook" aria-hidden="true"></i><i class="hook" aria-hidden="true"></i>
+    <div id="out" aria-live="polite">
+      <p id="kicker"></p>
+      <p id="date"></p>
+      <p id="sub"></p>
+    </div>
+  </div>
+  <div class="page">
+    <form id="numbers" autocomplete="off">
+      <h2>Your numbers</h2>
+      <label>You make a month<input name="income" inputmode="numeric"></label>
+      <label>You spend a month<input name="spending" inputmode="numeric"></label>
+      <label>You have saved<input name="savings" inputmode="numeric"></label>
+      <label>You owe<input name="debt" inputmode="numeric"></label>
+      <p class="note" id="example">These are made up. Type over them with yours, using pay after tax.</p>
+    </form>
+    <div id="chart"></div>
+    <div>
+      <h2>What if you</h2>
+      <ul id="moves"></ul>
+    </div>
+  </div>
+  <p class="note under">An estimate in today's money, not financial advice. Your numbers stay in this browser.</p>
+</section>
+
+<section class="sec alt" id="how">
+  <div class="wrap">
+    <h2 class="big">Rich is a number.</h2>
+    <p class="intro">Save 25 years of spending and, by a common rule of thumb, you can live off it. So two things set your date: how much you need, and how fast you get there.</p>
+    <div class="cards">
+      <article><b>25 years</b><h3>What you need</h3><p>A year of spending, 25 times over. In the app you can pick your own number.</p></article>
+      <article><b>5%</b><h3>What it grows</h3><p>A steady yearly guess, after inflation. Real markets go up and down.</p></article>
+      <article><b>2 for 1</b><h3>Why cuts win</h3><p>Spending less saves more each month and shrinks the number you need. A raise only does the first.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="iphone">
+  <div class="wrap">
+    <h2 class="big">Keep the date in your pocket.</h2>
+    <p class="intro">The iPhone and iPad app is on its way to the App Store. Add your own changes, set your own number, and tick off the ones you've done.</p>
+    <div class="shots"><!--shots--></div>
+  </div>
+</section>
+
+<section class="sec alt" id="faq">
+  <div class="wrap narrow">
+    <h2 class="big">Questions.</h2>
+    <details><summary>Will this make me rich?</summary><p>No, you will. It does the sums and shows which change moves the date most.</p></details>
+    <details><summary>Who can see my numbers?</summary><p>Only you. They're saved in this browser, or on your phone in the app. Nothing is sent anywhere and there's no account.</p></details>
+    <details><summary>Why is debt paid first?</summary><p>Card debt usually costs more than savings earn. The page assumes 20% interest. You can change that in the app.</p></details>
+    <details><summary>Why does it say "No date yet"?</summary><p>You spend as much as you make, or the date is more than 100 years off. Free up a little each month and a date appears.</p></details>
+    <details><summary>Is this financial advice?</summary><p>No. It's simple maths with one steady growth rate and no tax on gains. Talk to a professional before a big decision.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2 class="big">Start with one coin.</h2>
+    <button id="jar" type="button" aria-describedby="count"><span id="piles" aria-hidden="true"></span><span class="tap"><img src="coin.svg" alt="" width="24" height="24">Save a coin</span></button>
+    <p id="count" aria-live="polite">Nothing saved yet.</p>
+    <nav aria-label="Footer"><a href="https://github.com/nulljosh/labs/tree/main/rich">Source</a><a href="privacy.html">Privacy</a><a href="mailto:info@jaybulb.com?subject=How%20to%20Get%20Rich">Feedback</a><a href="https://jaybulb.com">More apps</a></nav>
+    <p class="legal">&copy; 2027 Joshua Trommel. MIT License.</p>
+  </div>
+</footer>
+</body>
+</html>

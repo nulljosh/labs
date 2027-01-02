@@ -12,6 +12,12 @@ concurrency:
   cancel-in-progress: true
 permissions: {contents: read}
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test rich/test.mjs && cmp rich/brand/tokens.css rich/web/tokens.css
   test:
     runs-on: macos-26
     timeout-minutes: 45
@@ -28,7 +34,14 @@ jobs:
           u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('iPhone')))")
           echo "PHONE=$u" >> "$GITHUB_ENV"
           xcrun simctl bootstatus $u -b > /dev/null
-          xcodebuild test -project Rich.xcodeproj -scheme Rich -destination "platform=iOS Simulator,id=$u" -derivedDataPath dd CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|✘|failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
+          run() { xcodebuild "$@" -project Rich.xcodeproj -scheme Rich -destination "platform=iOS Simulator,id=$u" -derivedDataPath dd CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|✘|failed" build.log | sort -u | head -30; tail -20 build.log; return 1; }; }
+          run build-for-testing
+          mkdir -p out; xcrun simctl status_bar $u override --time 9:41 --batteryState charged --batteryLevel 100
+          # Film the walk-through. Stopping with INT lets simctl finish the file.
+          xcrun simctl io $u recordVideo --codec h264 --force out/walk.mp4 & film=$!
+          ok=0; run test-without-building -resultBundlePath test.xcresult || ok=1
+          kill -INT $film; wait $film || true
+          [ $ok = 0 ]
           grep -E "✔|passed" build.log | tail -12
       - name: Screenshots
         run: |
@@ -50,7 +63,17 @@ jobs:
           for n in home trying nodate; do snap $n -book "$(cat out/$n.hex)"; done
           xcrun simctl ui $PHONE appearance dark; snap trying-dark -book "$(cat out/trying.hex)"
           xcrun simctl ui $PHONE content_size accessibility-extra-large; snap trying-large -book "$(cat out/trying.hex)"
-          rm out/*.hex out/warm.jpg
+          cp out/trying.hex . && rm out/*.hex out/warm.jpg
+      - name: iPad
+        run: |
+          u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('iPad')))")
+          xcrun simctl bootstatus $u -b > /dev/null
+          xcrun simctl install $u dd/Build/Products/Debug-iphonesimulator/Rich.app
+          xcrun simctl launch $u com.heyitsmejosh.rich -book "$(cat trying.hex)"; sleep 8
+          xcrun simctl io $u screenshot --type=jpeg out/ipad.jpg
+      - name: Pictures from the walk
+        if: always()
+        run: mkdir -p out/walk && xcrun xcresulttool export attachments --path test.xcresult --output-path out/walk
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: rich-shots, path: rich/ios/out, if-no-files-found: warn}

@@ -5,7 +5,9 @@ struct HomeView: View {
     @Binding var book: Book
     @State private var editingNumbers = false
     @State private var editingMove: Move?
+    @State private var dateInSight = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let before = book.plan.forecast()
@@ -15,11 +17,16 @@ struct HomeView: View {
         NavigationStack {
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 24) {
-                        headline(before: before.months, after: after.months, trying: trying)
-                        WorthChart(before: trying ? before.worth : [], after: after.worth, target: book.tried.target, start: book.updated)
+                    headline(before: before.months, after: after.months, trying: trying)
+                        .onAppear { dateInSight = true }
+                        .onDisappear { dateInSight = false }
+                        .listRowBackground(CalendarBand())
+                    // Going broke within a couple of years makes a chart of nothing.
+                    if after.worth.count > 24 || after.months != nil {
+                        WorthChart(before: trying ? before.worth : [], after: after, target: book.tried.target, start: book.updated)
+                            .padding(.vertical, 8)
+                            .listRowSeparator(.hidden)
                     }
-                    .padding(.vertical, 8)
                 }
 
                 Section {
@@ -57,7 +64,8 @@ struct HomeView: View {
                     Text("An estimate in today's money, not financial advice. It assumes steady growth of \(book.plan.growth.formatted())% a year after inflation, and real markets go up and down. Your savings move along with the plan each month, so edit them when they're off.")
                 }
             }
-            .navigationTitle("How to Get Rich")
+            // Scrolled down to the moves, the title becomes the date, so it can be seen moving.
+            .navigationTitle(dateInSight ? "How to Get Rich" : after.months.map { $0.months(from: book.updated).formatted(.dateTime.month(.wide).year()) } ?? "No date yet")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if let months = after.months, months > 0 {
@@ -94,28 +102,33 @@ struct HomeView: View {
 
     @ViewBuilder
     private func headline(before: Int?, after: Int?, trying: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: 4) {
             if let after {
                 if after == 0 {
                     Text("You're rich").font(.largeTitle.bold())
-                    Text("You already have what you need.").foregroundStyle(.secondary)
+                    Text("You already have what you need.")
                 } else {
-                    Text("You'll be rich in").foregroundStyle(.secondary)
+                    Text("You'll be rich in")
                     Text(after.months(from: book.updated), format: .dateTime.month(.wide).year())
                         .font(.largeTitle.bold())
                         .contentTransition(.numericText())
-                    Text("\(after.asYearsAndMonths) from now").foregroundStyle(.secondary)
+                    Text("\(after.asYearsAndMonths) from now")
                 }
                 if trying, let before, before > after {
-                    Text("\((before - after).asYearsAndMonths) sooner").font(.headline).foregroundStyle(.tint)
+                    Text("\((before - after).asYearsAndMonths) sooner").font(.headline)
                 } else if trying, before == nil {
-                    Text("Now there's a date").font(.headline).foregroundStyle(.tint)
+                    Text("Now there's a date").font(.headline)
                 }
             } else {
                 Text("No date yet").font(.largeTitle.bold())
-                Text(noDateReason).foregroundStyle(.secondary)
+                Text(noDateReason)
             }
         }
+        .foregroundStyle(.white)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 56)
+        .padding(.bottom, 16)
         .accessibilityElement(children: .combine)
     }
 
@@ -136,17 +149,17 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 Image(systemName: move.isOn ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(move.isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                    .foregroundStyle(move.isOn ? Color.accentColor : Color.secondary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(move.title).foregroundStyle(Color.primary)
-                    Text(detail(move)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(detail(move)).font(.subheadline).foregroundStyle(Color.secondary)
+                    if typeSize.isAccessibilitySize { gainText(move) }
                 }
-                Spacer(minLength: 8)
-                Text(gain(move))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.tint)
-                    .multilineTextAlignment(.trailing)
+                if !typeSize.isAccessibilitySize {
+                    Spacer(minLength: 8)
+                    gainText(move).multilineTextAlignment(.trailing)
+                }
             }
         }
         .accessibilityAddTraits(move.isOn ? .isSelected : [])
@@ -160,32 +173,59 @@ struct HomeView: View {
         }
     }
 
+    private func gainText(_ move: Move) -> some View {
+        Text(gain(move)).font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentColor)
+    }
+
     private func delete(_ move: Move) {
         change { $0.moves.removeAll { $0.id == move.id } }
     }
 
     private func detail(_ move: Move) -> String {
         switch move.kind {
-        case .spendLess: "Spend \(move.amount.money) less a month"
-        case .earnMore: "Make \(move.amount.money) more a month"
-        case .clearDebt: "Move \(min(book.plan.savings, book.plan.debt).money) across today"
+        case .spendLess: "Save \(move.amount.money) a month"
+        case .earnMore: "Earn \(move.amount.money) a month"
+        case .clearDebt: "Clears \(min(book.plan.savings, book.plan.debt).money) today"
         }
     }
 
     private func gain(_ move: Move) -> String {
         switch book.effect(of: move) {
         case (nil, _?): return "Gets you a date"
-        case let (without?, with?) where without > with:
+        case let (without?, with?) where without >= with:
             let months = without - with
+            if months == 0 { return "Under a month" }
             return months < 12 ? "\(months) mo sooner" : "\((Double(months) / 12).formatted(.number.precision(.fractionLength(0...1)))) yr sooner"
         default: return ""
         }
     }
 }
 
+/// The top of a wall calendar, the same one as the icon: green binding, two rings.
+struct CalendarBand: View {
+    var body: some View {
+        LinearGradient(colors: [Color("BandTop"), Color("BandBottom")], startPoint: .top, endPoint: .bottom)
+            .overlay(alignment: .top) {
+                HStack {
+                    Spacer(); ring; Spacer(); Spacer(); ring; Spacer()
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    private var ring: some View {
+        Circle().fill(.black.opacity(0.4)).frame(width: 24, height: 24).padding(.top, 20)
+            .overlay(alignment: .top) {
+                UnevenRoundedRectangle(bottomLeadingRadius: 6, bottomTrailingRadius: 6)
+                    .fill(LinearGradient(colors: [.white, Color(white: 0.6)], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: 12, height: 36)
+            }
+    }
+}
+
 struct WorthChart: View {
     let before: [Double]
-    let after: [Double]
+    let after: Plan.Forecast
     let target: Double
     let start: Date
 
@@ -195,13 +235,18 @@ struct WorthChart: View {
         let date: Date
     }
 
-    /// About 60 points is plenty for a smooth line. Paths with no end stop at 40 years.
+    /// About 60 points is plenty for a smooth line.
     private func points(_ worth: [Double]) -> [Point] {
-        let last = worth.count > 1200 ? 480 : worth.count - 1
+        let last = drawn(worth).count - 1
         guard last >= 0 else { return [] }
         let step = max(1, last / 60)
         return (Array(stride(from: 0, to: last, by: step)) + [last]).map { Point(id: $0, worth: worth[$0], date: $0.months(from: start)) }
     }
+
+    /// What gets drawn. Paths with no end stop at 40 years.
+    private func drawn(_ worth: [Double]) -> ArraySlice<Double> { worth.prefix(worth.count > 1200 ? 481 : worth.count) }
+    private var lowest: Double { min(drawn(before).min() ?? 0, drawn(after.worth).min() ?? 0) }
+    private var highest: Double { max(drawn(before).max() ?? 0, drawn(after.worth).max() ?? 0) }
 
     var body: some View {
         Chart {
@@ -210,9 +255,9 @@ struct WorthChart: View {
                     .foregroundStyle(Color.secondary.opacity(0.5))
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 4]))
             }
-            ForEach(points(after)) {
+            ForEach(points(after.worth)) {
                 LineMark(x: .value("Date", $0.date), y: .value("Worth", $0.worth), series: .value("Path", "Now"))
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(Color.accentColor)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
             }
             RuleMark(y: .value("You need", target))
@@ -221,16 +266,23 @@ struct WorthChart: View {
                 .annotation(position: .top, alignment: .leading) {
                     Text("Rich: \(target.money)").font(.footnote).foregroundStyle(.secondary)
                 }
+            if let months = after.months {
+                PointMark(x: .value("Date", months.months(from: start)), y: .value("Worth", target))
+                    .symbol { Image("Coin").resizable().frame(width: 32, height: 32) }
+            }
         }
         .chartYAxis {
-            AxisMarks(values: .automatic(desiredCount: 3)) { value in
+            AxisMarks(position: .leading, values: [0, target / 2]) { value in
                 AxisGridLine()
                 AxisValueLabel {
                     if let worth = value.as(Double.self) { Text(worth, format: .number.notation(.compactName)) }
                 }
             }
         }
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
+        .chartYScale(domain: min(0, lowest)...max(target, highest) * 1.04)
+        .chartXScale(range: .plotDimension(startPadding: 0, endPadding: 20))
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisValueLabel(anchor: .top) } }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(height: 200)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Chart of your money growing to \(target.money)")

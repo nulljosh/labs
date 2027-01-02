@@ -38,11 +38,23 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.rich.tests
         GENERATE_INFOPLIST_FILE: YES
+  RichUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Rich
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.rich.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Rich
 schemes:
   Rich:
     build:
       targets:
         Rich: all
         RichTests: [test]
+        RichUITests: [test]
     test:
-      targets: [RichTests]
+      targets: [RichTests, RichUITests]
