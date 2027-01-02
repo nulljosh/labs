@@ -1,0 +1,41 @@
+# Runs before every push (dotfiles/git/hooks/pre-push). The slow half stays in CI.
+# Only the folders this push changes are tested.
+changed=$(git diff --name-only origin/main...HEAD | cut -d/ -f1 | sort -u)
+changed() { grep -qx "$1" <<<"$changed" && echo "== $1"; }
+if changed bagholder; then (cd bagholder
+  node --test
+); fi
+if changed chudflare; then (cd chudflare
+  sh test/layout.sh
+  test -z "$(gofmt -l .)"
+  go vet ./...
+  go test ./...
+); fi
+if changed dominos; then (cd dominos
+  python3 -m unittest -v
+); fi
+if changed dream; then (cd dream
+  node --test
+); fi
+if changed fieldbook; then (cd fieldbook
+  node --test data.test.mjs
+); fi
+if changed homeqi; then (cd homeqi
+  node --test test.mjs
+); fi
+if changed numen; then (cd numen
+  [ -d node_modules ] || npm ci --silent --no-audit --no-fund --ignore-scripts
+  npm test
+); fi
+if changed seymour; then (cd seymour
+  node --test web.test.mjs
+); fi
+if changed tweets; then (cd tweets
+  node --test test/*.test.mjs
+); fi
+if changed yoho; then (cd yoho
+  cargo test
+); fi
+if changed grouse; then (cd grouse
+  python3 -I tools/gen-book.py --check
+); fi
