@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Seymour store pictures</title>
+<!-- Five App Store pictures: ?0 to ?4, each 1320 by 2868. Serve the repo root with the raw simulator screens in store/raw/, then photograph at 1320 by 2868. -->
+<link rel="stylesheet" href="../web/tokens.css">
+<style>
+* { margin: 0; box-sizing: border-box; }
+body { width: 1320px; background: var(--night); color: #fff; font-family: var(--font); }
+section[hidden] { display: none; }
+section { position: relative; width: 1320px; height: 2868px; overflow: hidden; background: linear-gradient(var(--dusk), var(--night)); text-align: center; }
+h1 { padding-top: 168px; height: 568px; font-size: 148px; line-height: 1.04; letter-spacing: -.03em; font-weight: 700; }
+.s { position: absolute; left: 120px; top: 600px; width: 1080px; border-radius: 120px; box-shadow: 0 0 0 3px rgba(255,255,255,.28), 0 48px 120px rgba(0,0,0,.5); display: block; }
+</style>
+<section><h1>Your sky,<br>in pictures.</h1><img class="s" src="raw/chart.png"></section>
+<section><h1>Tonight’s<br>real Moon.</h1><img class="s" src="raw/today.png"></section>
+<section><h1>Read less.<br>See more.</h1><img class="s" src="raw/detail.png"></section>
+<section><h1>Every planet,<br>every sign.</h1><img class="s" src="raw/signs.png"></section>
+<section><h1>No account.<br>Just you.</h1><img class="s" src="raw/born.png"></section>
+<script>document.querySelectorAll('section').forEach((e, i) => { e.hidden = i !== +location.search.slice(1); });</script>

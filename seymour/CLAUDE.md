@@ -1,5 +1,5 @@
 # Seymour
-Astrology for iPhone, SwiftUI, no backend, plus a site at seymour.jaybulb.com. Pictures first, as few words as possible. Named after Mount Seymour, above Vancouver, and because it says "see more". Was Decan for a day. Not reserved on the App Store yet. Bundle `com.nulljosh.seymour`.
+Astrology for iPhone, SwiftUI, no backend, plus a site at seymour.jaybulb.com. Pictures first, as few words as possible. Named after Mount Seymour, above Vancouver, and because it says "see more". Was Decan for a day. On the App Store as Seymour Astrology (id 6855370023). Bundle `com.nulljosh.seymour`.
 
 ## App (`ios/App`)
 - `Sky.swift`: the maths (planets, Moon, ascendant). `SkyTests` compares it with JPL Horizons, so run them after any change.
@@ -18,4 +18,6 @@ Astrology for iPhone, SwiftUI, no backend, plus a site at seymour.jaybulb.com. P
 - Deploy: `npx wrangler deploy`. A push deploys nothing.
 
 ## App Store
+Record 6855370023, free, every country but China. 1.0 build 1 sent for review 2027-01-02; `asc versions list --app 6855370023` is the truth. Words in `store/listing.md`, pictures in `store/shots/` (made from `store/pictures.html`). Build: `asc xcode archive`, then `asc xcode export` with `ios/ExportOptions.plist`.
+
 Guideline 4.3(b) names fortune telling as a full category. The pitch is the real sky, the star maps and the privacy, never daily horoscopes.
