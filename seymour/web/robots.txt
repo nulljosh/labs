@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://seymour.jaybulb.com/sitemap.xml

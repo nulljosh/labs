@@ -1,0 +1,11 @@
+name = "seymour"
+compatibility_date = "2026-12-01"
+
+workers_dev = false
+routes = [{ pattern = "seymour.jaybulb.com", custom_domain = true }]
+
+[assets]
+directory = "web"
+
+[observability]
+enabled = true
