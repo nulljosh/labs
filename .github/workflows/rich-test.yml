@@ -43,34 +43,16 @@ jobs:
           kill -INT $film; wait $film || true
           [ $ok = 0 ]
           grep -E "✔|passed" build.log | tail -12
-      - name: Screenshots
+      - name: Dark, large text and iPad
         run: |
-          mkdir -p out; id=com.heyitsmejosh.rich
-          xcrun simctl install $PHONE dd/Build/Products/Debug-iphonesimulator/Rich.app
-          xcrun simctl status_bar $PHONE override --time 9:41 --batteryState charged --batteryLevel 100
-          # A launch argument in <hex> is read as Data, so the app finds a saved book with no test code in it.
-          python3 - <<'PY'
-          import json, time
-          def book(name, on=(), **plan):
-              p = dict(income=4800, spending=3600, savings=15000, debt=4000, debtRate=20, growth=5, ownTarget=0) | plan
-              m = [("debt","Pay debt with savings","clearDebt",0),("raise","Get a 5% raise","earnMore",240),("roommate","Get a roommate","spendLess",600),("car","Sell a car","spendLess",500),("side","Take a small side job","earnMore",300),("cook","Eat out once less a week","spendLess",120),("subs","Cancel subscriptions","spendLess",40)]
-              b = dict(plan=p, updated=time.time() - 978307200, moves=[dict(id=i, title=t, kind=k, amount=a, isOn=i in on) for i, t, k, a in m])
-              open(f"out/{name}.hex", "w").write("<" + json.dumps(b).encode().hex() + ">")
-          book("home"); book("trying", on=("roommate", "cook")); book("nodate", income=3500, savings=500, debt=0)
-          PY
-          snap() { xcrun simctl launch --terminate-running-process $PHONE $id "${@:2}"; sleep 7; xcrun simctl io $PHONE screenshot --type=jpeg "out/$1.jpg"; }
-          snap warm; snap first
-          for n in home trying nodate; do snap $n -book "$(cat out/$n.hex)"; done
-          xcrun simctl ui $PHONE appearance dark; snap trying-dark -book "$(cat out/trying.hex)"
-          xcrun simctl ui $PHONE content_size accessibility-extra-large; snap trying-large -book "$(cat out/trying.hex)"
-          cp out/trying.hex . && rm out/*.hex out/warm.jpg
-      - name: iPad
-        run: |
+          id=com.heyitsmejosh.rich; app=dd/Build/Products/Debug-iphonesimulator/Rich.app
+          snap() { xcrun simctl launch --terminate-running-process $1 $id > /dev/null; sleep 7; xcrun simctl io $1 screenshot --type=jpeg "out/$2.jpg"; }
+          xcrun simctl install $PHONE $app
+          xcrun simctl ui $PHONE appearance dark; snap $PHONE dark
+          xcrun simctl ui $PHONE content_size accessibility-extra-large; snap $PHONE large
           u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('iPad')))")
           xcrun simctl bootstatus $u -b > /dev/null
-          xcrun simctl install $u dd/Build/Products/Debug-iphonesimulator/Rich.app
-          xcrun simctl launch $u com.heyitsmejosh.rich -book "$(cat trying.hex)"; sleep 8
-          xcrun simctl io $u screenshot --type=jpeg out/ipad.jpg
+          xcrun simctl install $u $app; snap $u ipad
       - name: Pictures from the walk
         if: always()
         run: mkdir -p out/walk && xcrun xcresulttool export attachments --path test.xcresult --output-path out/walk

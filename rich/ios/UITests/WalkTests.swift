@@ -5,86 +5,71 @@ import XCTest
     private let app = XCUIApplication()
 
     private func snap(_ name: String) {
+        Thread.sleep(forTimeInterval: 1)
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
     }
 
-    private func type(_ text: String, into label: String) {
-        let field = app.textFields[label]
-        XCTAssertTrue(field.waitForExistence(timeout: 10), label)
-        field.tap()
-        field.typeText(text)
-    }
-
-    func testFirstRunToFinishedMoves() throws {
+    func testWalk() throws {
         continueAfterFailure = false
+        // Empty lists, whatever ran before.
+        app.launchArguments = ["-saved", "()", "-tried", "()"]
         app.launch()
 
-        let show = app.buttons["Show my date"]
-        XCTAssertTrue(show.waitForExistence(timeout: 30))
-        XCTAssertFalse(show.isEnabled, "needs income and spending first")
-        snap("walk-1-first-run")
-        type("4800", into: "You make, after tax")
-        type("3600", into: "You spend")
-        type("15000", into: "You have saved")
-        type("4000", into: "You owe")
-        snap("walk-2-filled-in")
-        app.buttons["Done"].tap()
-        for _ in 0..<4 where !show.isHittable { app.swipeUp() }
-        show.tap()
-
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'rich in'")).firstMatch.waitForExistence(timeout: 10))
-        snap("walk-3-date")
-
-        let roommate = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Get a roommate'")).firstMatch
-        for _ in 0..<4 where !roommate.isHittable { app.swipeUp() }
-        roommate.tap()
-        XCTAssertTrue(roommate.isSelected)
-        snap("walk-4-trying")
-
-        let add = app.buttons["Add your own"]
-        for _ in 0..<4 where !add.isHittable { app.swipeUp() }
-        add.tap()
-        type("Move home", into: "What would you do?")
-        type("2000", into: "Each month")
-        snap("walk-5-add-your-own")
+        let tried = app.buttons["Tried it"]
+        XCTAssertTrue(tried.waitForExistence(timeout: 30))
+        let title = app.scrollViews.staticTexts.element(boundBy: 1).label
+        snap("1-today")
+        tried.tap()
+        XCTAssertTrue(tried.isSelected)
+        snap("2-tried")
+        app.buttons["Next tip"].tap()
+        XCTAssertTrue(app.buttons["Back to today"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(app.staticTexts[title].exists, "the next page is a different tip")
+        XCTAssertFalse(tried.isSelected)
+        snap("3-next-page")
         app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 5))
 
-        let done = app.buttons["I've done these"]
-        for _ in 0..<5 where !done.isHittable { app.swipeUp() }
-        snap("walk-6-scrolled")   // the title should be the date by now
-        done.tap()
-        XCTAssertFalse(done.waitForExistence(timeout: 2))
-        XCTAssertFalse(roommate.exists, "a finished move leaves the list")
-
-        app.buttons["Edit"].tap()
-        let spend = app.textFields["You spend"]
-        XCTAssertTrue(spend.waitForExistence(timeout: 10))
-        XCTAssertTrue((spend.value as? String ?? "").contains("3,000"), "3,600 less the roommate's 600")
-        snap("walk-7-edit")
-        app.buttons["Cancel"].tap()
-
-        // Saved for next time.
+        app.tabBars.buttons["Tips"].tap()
+        snap("4-topics")
+        app.buttons["Deals"].tap()
+        XCTAssertTrue(app.staticTexts["Ask one more question"].waitForExistence(timeout: 5))
+        snap("5-deals")
+        app.staticTexts["Ask for the cash price"].tap()
+        XCTAssertTrue(app.staticTexts["Cards cost the shop a fee. Split the saving."].waitForExistence(timeout: 5))
+        snap("6-tip")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        let search = app.searchFields.firstMatch   // always on show, so nobody has to find it
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("scam")
+        XCTAssertTrue(app.staticTexts["Run from \"guaranteed\""].waitForExistence(timeout: 5))
+        snap("7-search")
         app.terminate()
+
+        // Everything was saved for next time.
+        app.launchArguments = []
         app.launch()
-        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 20))
-        snap("walk-8-reopened")
+        app.tabBars.buttons["Coins"].tap()
+        XCTAssertTrue(app.staticTexts["Saved"].waitForExistence(timeout: 10))
+        snap("8-coins")
     }
 
     func testAccessibilityAudit() throws {
-        // Contrast is left out: it flags Apple's own grey placeholder and disabled button. Ours are listed in BRAND.md.
+        // Contrast is left out: it flags Apple's own greys. Ours are listed in BRAND.md.
         let checks: XCUIAccessibilityAuditType = [.dynamicType, .hitRegion, .sufficientElementDescription, .textClipped]
-        app.launchArguments = ["-book", "<>"]   // an empty book, so this starts at the first screen whatever ran before
         app.launch()
-        XCTAssertTrue(app.buttons["Show my date"].waitForExistence(timeout: 20))
-        try app.performAccessibilityAudit(for: checks)
-        type("4800", into: "You make, after tax")
-        type("3600", into: "You spend")
-        app.buttons["Done"].tap()
-        app.buttons["Show my date"].tap()
-        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
-        try app.performAccessibilityAudit(for: checks)
+        XCTAssertTrue(app.buttons["Tried it"].waitForExistence(timeout: 30))
+        for tab in ["Today", "Tips", "Coins"] {
+            app.tabBars.buttons[tab].tap()
+            try app.performAccessibilityAudit(for: checks) { issue in
+                issue.element?.elementType == .searchField   // Apple's own search bar, which we can't change
+            }
+        }
     }
 }

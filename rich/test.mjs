@@ -1,19 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { forecast, apply, moves, span } from './web/plan.js';
-const plan = o => ({ income: 0, spending: 0, savings: 0, debt: 0, debtRate: 20, growth: 5, ...o });
+import { readFileSync } from 'node:fs';
+import { tipOn, topics } from './web/tips.js';
+const tips = JSON.parse(readFileSync(new URL('web/tips.json', import.meta.url)));
 
-test('same answers as the app', () => {   // the figures in ios/Tests/PlanTests.swift
-  assert.equal(forecast(plan({ income: 2000, spending: 1000, growth: 0 })).months, 300);
-  assert.equal(forecast(plan({ income: 2000, spending: 1000 })).months, 197);
-  assert.equal(forecast(plan({ income: 1, spending: 1000, savings: 300000 })).months, 0);
-  assert.equal(forecast(plan({ income: 1000, spending: 1200, savings: 5000 })).months, null);
+test('eight finished tips in every topic', () => {
+  assert.equal(new Set(tips.map(t => t.id)).size, 64);
+  for (const topic of Object.keys(topics)) assert.equal(tips.filter(t => t.topic === topic).length, 8, topic);
+  for (const t of tips) {
+    assert.ok(t.title.length <= 32 && t.line.length <= 65 && t.symbol, t.id);
+    assert.doesNotMatch(JSON.stringify(t), /\u2014/, t.id);
+  }
 });
-test('no move sets you back', () => {
-  const p = plan({ income: 4800, spending: 3600, savings: 15000, debt: 4000 }), now = forecast(p).months;
-  for (const m of moves(p)) assert.ok(forecast(apply(p, m)).months <= now, m.title);
+test('every icon is in the sprite', () => {
+  const sprite = readFileSync(new URL('web/icons.svg', import.meta.url), 'utf8');
+  for (const icon of [...tips.map(t => t.icon), ...Object.values(topics).map(t => t[1]), 'arrow-down', 'undo-2', 'circle-check']) assert.ok(sprite.includes(`id="${icon}"`), icon);
 });
-test('spans read like English', () => {
-  assert.equal(span(13), '1 year, 1 month');
-  assert.equal(span(24), '2 years');
+test('same page as the app', () => {   // the dates in ios/Tests/TipTests.swift
+  assert.equal(tipOn(tips, new Date(2027, 0, 1)).id, 'free-pile');
+  assert.equal(tipOn(tips, new Date(2027, 0, 2)), tips[27]);
+  assert.equal(tipOn(tips, new Date(2027, 2, 14)), tips[24]);
+  assert.equal(tipOn(tips, new Date(2026, 11, 31)), tips[37]);
 });

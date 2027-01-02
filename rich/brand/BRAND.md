@@ -1,9 +1,9 @@
-# How to Get Rich: brand kit and design system
+# Rich: brand kit and design system
 
-The day you get rich is a day on the calendar, and it's smiling at you.
+A page-a-day calendar with a smiling coin on it. Try the tip, get the coin.
 
 ## The mark
-- **Icon:** a wall calendar page with a gold coin where the date goes. The coin has a face. No dollar sign, no words.
+- **Icon:** a wall calendar page with a gold coin on it. The coin has a face. No dollar sign, no words.
 - `../icon.svg` is the source. `../ios/App/AppIcon.icon` (Icon Composer) and `icon-1024.png` (no alpha) come from it.
 - `mark.svg` is the coin's face in one ink, in `currentColor`. `../web/coin.svg` is the coin alone in full colour.
 - Keep a clear space of a quarter of the mark's width. Smallest size is 16 px for the mark and 29 px for the icon.
@@ -21,18 +21,21 @@ The day you get rich is a day on the calendar, and it's smiling at you.
 | Calendar binding | `#08713a` with white text | the same |
 | Coin gold, art only | `#ffc928` to `#c87400` | the same |
 
-Green means closer to rich. Nothing is ever red: a bad number gets a plain sentence about what to try.
+Green is for pictures and actions. Gold only ever means a coin you earned. Nothing is red.
 
 ## Type
-The system font. Numbers that change use tabular figures. The date is always the biggest thing on the screen.
+The system font. The picture is the biggest thing on a page, then the title, then one line.
+
+## Icons
+One picture per tip, outline style, in the accent. SF Symbols in the app, Lucide on the site, because Apple doesn't allow SF Symbols on the web. Every button with no words has a spoken label.
 
 ## Space and shape
 Space is 4, 8, 12, 16, 24, 32 or 48. Radii are 28 for cards, 20 for lists, 12 for fields, and capsules for buttons. Controls are 48 points tall on the web and at least 44 in the app.
 
 ## Motion
-0.2 second ease when the date moves. Off with Reduce Motion.
+The page tears off and falls in under half a second, and the coin stamps down in 0.2. Both become a fade or nothing with Reduce Motion.
 
 ## Voice
-Short and plain, to one person. "Get a roommate", "4 years sooner", "No date yet". Never promise anyone will get rich, and always say it's an estimate.
+Short, plain and a bit cheeky. "Flip free stuff", "Fire the 2% guy". One line per tip, 65 characters at most. Never promise anyone will get rich.
 
 `tokens.css` holds all of this for the web. The app uses system colours plus `AccentColor` in the asset catalogue.

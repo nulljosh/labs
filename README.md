@@ -11,7 +11,7 @@ On the Mac Mini, `~/Documents/Code` is this repo, and the other repos sit inside
 - [dream](./dream): write down a dream, get back what it might mean
 - [fieldbook](./fieldbook): every field of science and math, explained plainly on one page
 - [homeqi](./homeqi): is your home any good? 24 questions, answered from *Good Fengshui*
-- [rich](./rich): when will you be rich? An iPhone app that gives you a date, then shows what brings it closer
+- [rich](./rich): a page-a-day calendar with one money tip on every page
 - [numen](./numen): a calculator with no rows, write anywhere on an infinite canvas
 - [things](./things): everything I use, one list
 - [tweets](./tweets): your saved tweets as a map you can search
