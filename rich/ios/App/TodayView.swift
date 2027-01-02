@@ -12,21 +12,26 @@ struct TodayView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                ZStack(alignment: .top) {
-                    TipPage(tip: tip, date: date)
-                        .id(ahead)
-                        .zIndex(Double(-ahead))   // the torn page falls in front of the next one
-                        .transition(.asymmetric(insertion: .identity, removal: reduceMotion ? .opacity : .tear))
+            ScrollViewReader { scroll in
+                ScrollView {
+                    ZStack(alignment: .top) {
+                        TipPage(tip: tip, date: date)
+                            .id(ahead)
+                            .zIndex(Double(-ahead))   // the torn page falls in front of the next one
+                            .transition(.asymmetric(insertion: .identity, removal: reduceMotion ? .opacity : .tear))
+                    }
+                    .padding(16)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
+                    .id("top")
                 }
-                .padding(16)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
-            }
-            .background(Color(.systemGroupedBackground))
-            .safeAreaInset(edge: .bottom) {
-                TipBar(tip: tip) {
-                    withAnimation(.easeIn(duration: reduceMotion ? 0.2 : 0.45)) { ahead += 1 }
+                .background(Color(.systemGroupedBackground))
+                .safeAreaInset(edge: .bottom) {
+                    TipBar(tip: tip) {
+                        withAnimation(.easeIn(duration: reduceMotion ? 0.2 : 0.45)) { ahead += 1 }
+                        scroll.scrollTo("top", anchor: .top)   // large text scrolls, and the next page starts at its top
+                        AccessibilityNotification.Announcement(tip.title).post()
+                    }
                 }
             }
             .navigationTitle("Rich")
