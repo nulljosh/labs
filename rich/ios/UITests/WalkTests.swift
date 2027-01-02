@@ -60,6 +60,16 @@ import XCTest
         snap("8-coins")
     }
 
+    func testLargeText() throws {
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        for tab in ["Today", "Tips", "Coins"] {
+            XCTAssertTrue(app.tabBars.buttons[tab].waitForExistence(timeout: 30))
+            app.tabBars.buttons[tab].tap()
+            snap("large-\(tab)")
+        }
+    }
+
     func testAccessibilityAudit() throws {
         // Contrast is left out: it flags Apple's own greys. Ours are listed in BRAND.md.
         let checks: XCUIAccessibilityAuditType = [.dynamicType, .hitRegion, .sufficientElementDescription, .textClipped]

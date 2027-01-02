@@ -5,7 +5,11 @@ import SwiftUI
 struct TopicsView: View {
     @State private var search = ""
     @ScaledMetric(relativeTo: .largeTitle) private var picture = 40
-    @ScaledMetric(relativeTo: .headline) private var tile = 150   // one column once the words get big
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.horizontalSizeClass) private var width
+
+    /// Two on a phone, four on an iPad, and half that once the words get big.
+    private var columns: Int { (width == .regular ? 4 : 2) / (textSize.isAccessibilitySize ? 2 : 1) }
 
     private var found: [Tip] { Tip.matching(search) }
 
@@ -14,22 +18,10 @@ struct TopicsView: View {
             Group {
                 if search.isEmpty {
                     ScrollView {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: min(tile, 300)), spacing: 12)], spacing: 12) {
-                            ForEach(Tip.Topic.allCases) { topic in
-                                NavigationLink(value: topic) {
-                                    VStack(spacing: 12) {
-                                        Image(systemName: topic.symbol)
-                                            .font(.system(size: min(picture, 72), weight: .medium))
-                                            .foregroundStyle(Color.accentColor)
-                                            .frame(height: min(picture, 72) * 1.2)
-                                            .accessibilityHidden(true)
-                                        Text(topic.name).font(.headline).foregroundStyle(Color.primary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                    .multilineTextAlignment(.center)
-                                    .frame(maxWidth: .infinity, minHeight: 128)
-                                    .padding(8)
-                                    .background(Color.card, in: .rect(cornerRadius: 20))
+                        Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                            ForEach(Array(stride(from: 0, to: Tip.Topic.allCases.count, by: columns)), id: \.self) { start in
+                                GridRow {
+                                    ForEach(Tip.Topic.allCases[start..<start + columns]) { tile($0) }
                                 }
                             }
                         }
@@ -48,6 +40,24 @@ struct TopicsView: View {
                 List(Tip.all.filter { $0.topic == topic }) { TipRow(tip: $0) }.navigationTitle(topic.name)
             }
             .navigationDestination(for: Tip.self) { TipDetail(tip: $0) }
+        }
+    }
+
+    private func tile(_ topic: Tip.Topic) -> some View {
+        NavigationLink(value: topic) {
+            VStack(spacing: 12) {
+                Image(systemName: topic.symbol)
+                    .font(.system(size: min(picture, 72), weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(height: min(picture, 72) * 1.2)
+                    .accessibilityHidden(true)
+                Text(topic.name).font(.headline).foregroundStyle(Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 128, maxHeight: .infinity)
+            .padding(8)
+            .background(Color.card, in: .rect(cornerRadius: 20))
         }
     }
 }
