@@ -1,0 +1,17 @@
+/* Decan design tokens. The one source: the site loads a copy, and ios/App/Art.swift carries the same values. */
+:root {
+  color-scheme: dark;
+  --accent: #ffb52e;          /* sun: actions, the hard angles, nothing else */
+  --on-accent: #070e25;
+  --night: #070e25;           /* page bottom */
+  --dusk: #132a66;            /* page top */
+  --card: #182751;            /* solid, so stars never sit behind a word */
+  --text: #ffffff;
+  --text2: rgba(255, 255, 255, .72);
+  --line: rgba(255, 255, 255, .24);
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --xs: 4px; --s: 8px; --m: 12px; --l: 16px; --xl: 24px; --xxl: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --r-card: 28px; --r-small: 20px; --r-pill: 999px;
+  --control: 48px;
+}

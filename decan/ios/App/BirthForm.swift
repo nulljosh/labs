@@ -17,37 +17,47 @@ struct BirthForm: View {
         _place = State(initialValue: existing.map { Place(name: $0.place, latitude: $0.latitude, longitude: $0.longitude, timeZone: $0.timeZone) })
     }
 
+    /// The picture follows the date: pick a birthday and your sign appears.
+    private var sunSign: Sign { Sign(longitude: Sky.longitude(.sun, at: wallClock)) }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker("Date", selection: $wallClock, in: Sky.range.lowerBound...Date.now, displayedComponents: .date)
-                    Toggle("I know the time", isOn: $timeKnown)
-                    if timeKnown { DatePicker("Time", selection: $wallClock, displayedComponents: .hourAndMinute) }
-                } footer: {
-                    Text(timeKnown ? "Use the time on the birth certificate if you have it." : "Without a time there's no rising sign or houses, and the Moon may be a few degrees off.")
-                }
-                .environment(\.timeZone, .gmt) // the picker edits a wall clock, see Birth
-                Section {
-                    NavigationLink { PlaceSearch(place: $place) } label: {
-                        LabeledContent("Born in", value: place?.name ?? "Choose")
+                    VStack(spacing: Space.s) {
+                        Figure(sign: sunSign).frame(height: 208).id(sunSign).transition(.opacity)
+                        Text(sunSign.name).font(.largeTitle.bold()).contentTransition(.opacity)
                     }
-                } footer: {
-                    Text("Your birth details stay on this device. Apple Maps looks up the town.")
+                    .frame(maxWidth: .infinity)
+                    .animation(.easeInOut(duration: 0.3), value: sunSign)
+                    .accessibilityElement(children: .combine)
                 }
+                .listRowBackground(Color.clear)
+                Section {
+                    DatePicker("Born", selection: $wallClock, in: Sky.range.lowerBound...Date.now, displayedComponents: .date)
+                    Toggle("I know the time", isOn: $timeKnown).tint(.accentColor)
+                    if timeKnown { DatePicker("Time", selection: $wallClock, displayedComponents: .hourAndMinute) }
+                    NavigationLink { PlaceSearch(place: $place) } label: { LabeledContent("Place", value: place?.name ?? "Choose") }
+                } footer: {
+                    Text(timeKnown ? "Stays on this device." : "No time, no rising sign. Stays on this device.")
+                }
+                .listRowBackground(Color.card)
+                .environment(\.timeZone, .gmt) // the picker edits a wall clock, see Birth
             }
             .formStyle(.grouped)
-            .navigationTitle(existing == nil ? "When were you born?" : "Birth details")
-            .toolbar {
-                if existing != nil { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        guard let place else { return }
-                        save(Birth(wallClock: wallClock, timeKnown: timeKnown, place: place.name, latitude: place.latitude, longitude: place.longitude, timeZone: place.timeZone))
-                        dismiss()
-                    }
+            .scrollContentBackground(.hidden)
+            .background { NightSky(seed: 7).ignoresSafeArea() }
+            .navigationTitle("").inlineTitle()
+            .toolbar { if existing != nil { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } } }
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    guard let place else { return }
+                    save(Birth(wallClock: wallClock, timeKnown: timeKnown, place: place.name, latitude: place.latitude, longitude: place.longitude, timeZone: place.timeZone))
+                    dismiss()
+                } label: { Text(existing == nil ? "See my chart" : "Save").font(.headline).frame(maxWidth: .infinity, minHeight: 32) }
+                    .buttonStyle(.glassProminent).controlSize(.large).foregroundStyle(place == nil ? Color.secondary : .night)
                     .disabled(place == nil)
-                }
+                    .padding(.horizontal, Space.l).padding(.bottom, Space.s)
             }
         }
     }
@@ -62,15 +72,17 @@ struct PlaceSearch: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var results: [Place] = []
-    @State private var message = "Type the town you were born in. If there's more than one, add the state or country."
+    @State private var message = "Common name? Add the state or country."
 
     var body: some View {
         List(results, id: \.self) { found in
-            Button(found.name) { place = found; dismiss() }.tint(.primary)
+            Button(found.name) { place = found; dismiss() }.tint(.primary).listRowBackground(Color.card)
         }
         .overlay { if results.isEmpty { Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center).padding() } }
         .searchable(text: $query, prompt: "Town or city")
-        .navigationTitle("Born in")
+        .scrollContentBackground(.hidden)
+        .background { NightSky(seed: 9).ignoresSafeArea() }
+        .navigationTitle("Born in").inlineTitle()
         .task(id: query) {
             guard query.count > 1 else { results = []; return }
             try? await Task.sleep(for: .milliseconds(350))

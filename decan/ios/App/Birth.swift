@@ -43,6 +43,8 @@ nonisolated struct Chart {
     struct Link: Identifiable {
         let a: Planet, b: Planet, aspect: Aspect, off: Double
         var id: Int { a.rawValue * 10 + b.rawValue }
+        /// The Sun is back where it was, which happens once a year.
+        var isBirthday: Bool { a == .sun && b == .sun && aspect == .conjunction && off < 0.6 }
     }
 
     /// Aspects inside the birth chart, closest first.
@@ -54,7 +56,8 @@ nonisolated struct Chart {
         }.sorted { $0.off < $1.off }
     }
 
-    /// Today's planets (a) against the birth chart (b), closest first.
+    /// Today's planets (a) against the birth chart (b), closest first. Uranus, Neptune and Pluto
+    /// sit in the same place for everyone your age, so they wait behind the personal ones.
     func transits(on date: Date) -> [Link] {
         Planet.allCases.flatMap { a -> [Link] in
             let now = Sky.longitude(a, at: date)
@@ -62,6 +65,12 @@ nonisolated struct Chart {
             return Planet.allCases.compactMap { b in
                 Sky.aspect(now, places[b]!, orb: orb).map { Link(a: a, b: b, aspect: $0.0, off: $0.1) }
             }
-        }.sorted { $0.off < $1.off }
+        }.sorted { rank($0) < rank($1) }
+    }
+    private func rank(_ l: Link) -> Double { l.isBirthday ? -1 : l.off + (l.b.rawValue >= Planet.uranus.rawValue ? 1 : 0) }
+
+    /// Aspects one planet makes in the birth chart, with that planet always first.
+    func aspects(of p: Planet) -> [Link] {
+        aspects.filter { $0.a == p || $0.b == p }.map { $0.a == p ? $0 : Link(a: p, b: $0.a, aspect: $0.aspect, off: $0.off) }
     }
 }
